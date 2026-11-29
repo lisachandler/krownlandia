@@ -25,5 +25,14 @@ export function installResidents({scene,camera,colliders,villages,pause,guideTo,
   button('Show me the gathering place','residentCommons',()=>{const c=villages.commons.find(c=>c.id===p.id);guideTo({x:c.x,z:c.z+5,name:c.name});dialog.close();});
   button('Guide me to village rewards','residentRewards',()=>{guideRewards(p.id);dialog.close();});dialog.showModal();return true;
  }
- return {people,open,collection:neighbors.collection,progress:neighbors.state,get near(){return nearest()},get isOpen(){return dialog.open},update(ms){for(const p of people){const d=Math.hypot(camera.position.x-p.x,camera.position.z-p.z);if(d<12)p.root.rotation.y=Math.atan2(camera.position.x-p.x,camera.position.z-p.z);p.arm.rotation.z=d<5?2.4+Math.sin(ms*.004)*.22:.08;p.root.position.y=Math.sin(ms*.0015)*.015;}}};
+ return {people,open,collection:neighbors.collection,progress:neighbors.state,get near(){return nearest()},get isOpen(){return dialog.open},update(ms,still=false){
+  const wave=still?.08:2.4+Math.sin(ms*.004)*.22,bob=still?0:Math.sin(ms*.0015)*.015;
+  for(const p of people){
+   const dx=camera.position.x-p.x,dz=camera.position.z-p.z,distance2=dx*dx+dz*dz;
+   if(!still&&distance2<144){const yaw=Math.atan2(dx,dz);if(p.root.rotation.y!==yaw)p.root.rotation.y=yaw;}
+   const arm=distance2<25?wave:.08;
+   if(p.arm.rotation.z!==arm)p.arm.rotation.z=arm;
+   if(p.root.position.y!==bob)p.root.position.y=bob;
+  }
+ }};
 }

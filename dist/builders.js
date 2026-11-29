@@ -27,6 +27,36 @@ export function installBuilders({scene,camera,colliders,pause,rewards,getCurrent
  chapters.forEach((chapter,i)=>{const b=document.createElement('button');b.id='buildersChapter-'+i;b.textContent=(i+1)+'. '+chapter[0];b.onclick=()=>{if(!canRead()||!dialog.open)return;page=i;rewards.recordBuildersPage(i);render();};buttons.push(b);tabs.append(b);});
  claim.onclick=()=>{if(!canRead()||!dialog.open||seen().size<3||owned())return;rewards.completeBuilders();render();};
  const reward=document.createElement('button');reward.id='buildersRewards';reward.textContent='Find garden rewards';reward.onclick=()=>{if(!canRead()||!dialog.open)return;pause();rewards.guideTo('builders');dialog.close();};dialog.append(reward);
- function open(){if(!canRead()||dialog.open)return false;pause();const unread=[0,1,2].find(i=>!seen().has(i));if(!owned()&&unread!==undefined)page=unread;rewards.recordBuildersPage(page);render();dialog.showModal();return true;}
+ const labelLab=document.createElement('details');labelLab.id='buildersLabelLab';
+ const labNode=(tag,id,text)=>{const el=document.createElement(tag);el.id=id;el.textContent=text;return el;};
+ const labStatuses=[];
+ labelLab.append(labNode('summary','buildersLabelSummary','Try a museum label'),labNode('p','buildersLabelObject','Fictional object: A metal key has three teeth. A thread fastens a blank paper label to its loop.'));
+ const questions=[
+  ['What can you observe?',[
+   ['The label is blank.','Observation: you can see that the label is blank. It does not tell you which lock the key opens.'],
+   ['The key opened a garden gate.','That could be a guess, but the blank label does not identify a lock. Look for a detail you can see.']
+  ]],
+  ['What would help check which lock it opened?',[
+   ['A list of keys with drawings and lock names.','A matching drawing and lock name would be useful evidence. Check where the list came from before treating it as certain.'],
+   ['Another blank label.','Another blank label would not show which lock this key opened. Look for a clue that connects the key to a lock.']
+  ]]
+ ];
+ questions.forEach(([prompt,answers],q)=>{
+  const choices=labNode('fieldset','buildersLabelQuestion-'+q,'');
+  choices.append(labNode('legend','buildersLabelPrompt-'+q,prompt));
+  const status=labNode('p','buildersLabelFeedback-'+q,'');
+  status.setAttribute('role','status');status.setAttribute('aria-atomic','true');labStatuses.push(status);
+  answers.forEach(([answer,feedback],i)=>{
+   const b=labNode('button','buildersLabelChoice-'+q+'-'+i,answer);b.type='button';
+   b.onclick=()=>{if(dialog.open&&labelLab.open&&canRead()&&status.textContent!==feedback)status.textContent=feedback;};
+   choices.append(b);
+  });
+  choices.append(status);labelLab.append(choices);
+ });
+ const paper=labNode('a','buildersLabelSheet','Try three objects without 3D (new tab)');
+ paper.href='/reports/house-museum-labels.html';paper.target='_blank';paper.rel='noopener';
+ labelLab.append(labNode('p','buildersLabelCredit','Inspired by Blee Old House Museum, credited to @ajayblee (historical inventory, page 13). The object is fictional.'),paper);
+ dialog.append(labelLab);
+ function open(){if(!canRead()||dialog.open)return false;pause();labelLab.open=false;for(const status of labStatuses)status.textContent='';const unread=[0,1,2].find(i=>!seen().has(i));if(!owned()&&unread!==undefined)page=unread;rewards.recordBuildersPage(page);render();dialog.showModal();return true;}
  return {open,seats,collection:()=>owned()?[souvenir]:[],get near(){return near()},get isOpen(){return dialog.open}};
 }

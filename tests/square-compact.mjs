@@ -1,12 +1,13 @@
 import {frame} from './school-seating.mjs';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 const a=window.krownlandia,$=s=>document.querySelector(s),square=a.townSquare;
 a.camera.position.set(square.boardPoint.x,1.75,square.boardPoint.z);frame();const before=JSON.stringify(a.getState().rewards);assert(square.open());
-const directions=$('#squareDirections');assert(!directions.open);assert.equal($('#townSquareActions').children.length,3);assert.equal($('#squareDirectionActions').children.length,8);
-for(const id of ['squareStage','squareRest','squareOffice','squareHistory','squareTram','squareRewards','square-living-sim','square-emoji-house'])assert($('#squareDirectionActions').children.includes($('#'+id)));
+const directions=$('#squareDirections');assert(!directions.open);assert.equal($('#townSquareActions').children.length,3);assert.equal($('#squareDirectionActions').children.length,9);
+for(const id of ['squareStage','squareOgWalks','squareRest','squareOffice','squareHistory','squareTram','squareRewards','square-living-sim','square-emoji-house'])assert($('#squareDirectionActions').children.includes($('#'+id)));
 directions.open=true;assert.equal(square.open(),false);assert(directions.open,'duplicate open preserves current disclosure');const position=a.camera.position.clone();$('#squareStage').onclick();frame();assert(!square.isOpen);assert(a.camera.position.equals(position));assert($('#guide').textContent.includes('stage'));assert(square.open());assert(!directions.open,'new opening starts compact');$('#townSquareClose').onclick();
 const seat=square.seats[0];a.camera.position.set(seat.approach.x,1.75,seat.approach.z);frame();assert(a.seating.sit());assert(square.open());assert(!directions.open);directions.open=true;const seated=a.camera.position.clone();$('#square-emoji-house').onclick();assert(a.seating.active);assert(a.camera.position.equals(seated));assert.equal(JSON.stringify(a.getState().rewards),before);
-console.log('PASS: three primary actions, eight grouped shortcuts, compact reopening, duplicate-open continuity and seated/standing guidance without progress changes.');
+console.log('PASS: three primary actions, nine grouped shortcuts, compact reopening, duplicate-open continuity and seated/standing guidance without progress changes.');
 
 assert(square.open());
 const bulletin=$('#squareBulletin'),link=$('#squareBulletinLink');
@@ -24,3 +25,35 @@ $('#townSquareClose').onclick();
 assert(square.open());assert(!bulletin.open,'reopening collapses the bulletin');
 $('#townSquareClose').onclick();
 console.log('PASS: optional Town Square bulletin links to a separate same-site news page without opening the calendar or changing rewards.');
+
+assert(square.open());
+const rhythm=$('#squareRhythm'),rhythmStatus=$('#squareRhythmStatus'),next=$('#squareRhythmNext');
+const rhythmLink=$('#squareRhythmLink'),report=readFileSync(new URL('../dist'+rhythmLink.href,import.meta.url),'utf8');
+assert.equal(rhythmLink.href,'/reports/rhythm-sampler.html');assert.equal(rhythmLink.rel,'noopener');
+assert.match($('#squareRhythmCredit').textContent,/@dracrow.*page 11/);
+assert(!rhythm.open);
+next.onclick();assert.equal(rhythmStatus.textContent,'Beat 1 of 4: Low note.');
+rhythm.open=true;
+for(const [choice,section] of ['opening','reply'].entries()){
+ $('#squareRhythmPattern-'+choice).onclick();
+ const body=report.split('<section aria-labelledby="'+section+'">')[1].split('</section>')[0];
+ const expected=[...body.matchAll(/<li>([^<]+)<\/li>/g)].map(m=>m[1]);
+ assert.equal(expected.length,4);
+ assert.deepEqual($('#squareRhythmBeats').children.map(beat=>beat.textContent),expected);
+ for(const [beat,note] of expected.entries()){
+  assert.equal(rhythmStatus.textContent,'Beat '+(beat+1)+' of 4: '+(note==='Rest'?'Rest. Count one silent beat.':note+'.'));
+  next.onclick();
+ }
+ assert.match(rhythmStatus.textContent,/^Beat 1 of 4:/);
+}
+assert(a.seating.active);assert(a.camera.position.equals(seated));
+assert.equal(JSON.stringify(a.getState().rewards),before);
+$('#townSquareClose').onclick();
+next.onclick();assert.equal(rhythmStatus.textContent,'Beat 1 of 4: High note.');
+assert(square.open());assert(!rhythm.open);assert.equal(rhythmStatus.textContent,'Beat 1 of 4: Low note.');
+$('#townSquareClose').onclick();
+a.seating.stand();
+a.camera.position.set(square.boardPoint.x,1.75,square.boardPoint.z);frame();
+assert(square.open());rhythm.open=true;a.camera.position.set(0,1.75,28);next.onclick();
+assert.equal(rhythmStatus.textContent,'Beat 1 of 4: Low note.','distant controls cannot advance');
+console.log('PASS: rhythm patterns match the sampler, including rests; seated use, close guards and reset preserve rewards.');

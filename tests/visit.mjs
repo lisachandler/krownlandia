@@ -30,3 +30,18 @@ failWrite=true;const moved={...good,x:31};assert(!efficient.save(moved));failWri
 let fallback=null;const readFails=createVisit({getItem(){throw Error('read blocked');},setItem(k,v){fallback=v;}},()=>false);assert(readFails.save(good));assert.deepEqual(JSON.parse(fallback),good);
 assert(efficient.save({...moved,destination:{x:999,z:0,name:'Bad'}}));count=writes;assert(efficient.save(moved));assert.equal(writes,count);
 console.log('PASS: unchanged autosaves avoid writes, every persisted field updates, cleared/replaced records repair, failed writes retry and read failure preserves write fallback.');
+
+const blockedSpot={...good,x:16,z:31,destination,directionsStopped:false};
+let entryRaw=JSON.stringify(blockedSpot),entryWrites=0;
+const gate={x:0,z:30};
+const entryVisit=createVisit({getItem:()=>entryRaw,setItem(){entryWrites++;}},(x,z)=>x===16&&z===31||x>53);
+assert.equal(entryVisit.read(),null,'the ordinary read cannot return an occupied point');
+assert.deepEqual(entryVisit.readForEntry(gate),{spot:{...blockedSpot,...gate,yaw:0,pitch:0},movedToGate:true});
+assert.equal(entryWrites,0,'entry preview must not rewrite the old visit');
+entryRaw=JSON.stringify({...blockedSpot,x:100});assert.equal(entryVisit.readForEntry(gate),null);
+entryRaw=JSON.stringify({...blockedSpot,night:'yes'});assert.equal(entryVisit.readForEntry(gate),null);
+entryRaw=JSON.stringify({...blockedSpot,destination:undefined,directionsStopped:true});
+assert.equal(entryVisit.readForEntry(gate).spot.directionsStopped,true);
+assert.equal(entryVisit.readForEntry({x:16,z:31}),null,'an occupied fallback is not offered');
+entryRaw=JSON.stringify(good);assert.deepEqual(entryVisit.readForEntry(gate),{spot:good,movedToGate:false});
+console.log('PASS: occupied saved locations resume from the gate without losing view or directions; malformed saves stay rejected.');

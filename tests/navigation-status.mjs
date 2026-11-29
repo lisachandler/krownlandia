@@ -44,3 +44,26 @@ assert(hiddenTrail.instanceMatrix.version>versionBefore);
 assert.equal(hiddenGuide(2032,{x:9,z:0},hiddenTarget,false,false),null);
 assert.equal(hiddenTrail.visible,false);
 console.log('PASS: hidden active directions retain route status and distance without writing marker transforms; pausing still stops guidance.');
+
+const stillScene=new T.Scene();let samples=0;
+const stillGuide=installNavigation({scene:stillScene,staticEdges:true,blocked:(x,z)=>{samples++;return x>4&&x<8;}});
+const stillPosition=new T.Vector3(),farTarget={x:12,z:0},closeTarget={x:0,z:10};
+assert.equal(stillGuide(0,stillPosition,farTarget,true).unreachable,true);
+const afterSearch=samples;
+for(let ms=1600;ms<=16000;ms+=1600)
+ assert.equal(stillGuide(ms,stillPosition,farTarget,ms%3200===0,true).unreachable,true);
+assert.equal(samples,afterSearch,'waiting and toggling trail visibility cause no route searches');
+stillPosition.x=10;
+assert(!stillGuide(16200,stillPosition,farTarget,true).unreachable,'movement on the same position object retries');
+assert(samples>afterSearch);
+assert.equal(stillGuide(16201,stillPosition,closeTarget,true).unreachable,true,'a new target bypasses the timer');
+const sameTargetSamples=samples;
+stillGuide(16202,stillPosition,null,false);
+assert.equal(stillGuide(16203,stillPosition,closeTarget,true).unreachable,true);
+assert(samples>sameTargetSamples,'clearing and restarting guidance does a fresh search');
+let gateClosed=true;
+const dynamicGuide=installNavigation({scene:new T.Scene(),blocked:x=>gateClosed&&x>4.3&&x<4.7});
+assert.equal(dynamicGuide(0,{x:0,z:0},farTarget,true).unreachable,true);
+gateClosed=false;
+assert(!dynamicGuide(1600,{x:0,z:0},farTarget,true).unreachable,'dynamic collision providers retain stationary retries');
+console.log('PASS: unchanged fixed routes stay idle; movement, destination changes and dynamic obstructions still recover.');

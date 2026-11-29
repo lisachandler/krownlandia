@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as T from '../dist/vendor/three.module.js';
 import {createRewards} from '../dist/rewards-core.js';
 import {installBuilders} from '../dist/builders.js';
@@ -19,3 +20,24 @@ assert.equal(model.claim('builders','task','builders'),20);assert.equal(model.cl
 // Older saves containing only the collected crown remain complete.
 const key=[...saved.keys()][0];saved.set(key,JSON.stringify({done:['builders-story'],claims:[]}));({model,exhibit}=setup());exhibit.open();assert.equal(exhibit.collection().length,1);assert(nodes.get('buildersClaim').disabled);assert(nodes.get('buildersChapters').children.every(b=>b.textContent.startsWith('✓ ')));
 console.log('PASS: history chapters persist across reload, resume at next unread, require crown collection in person, guide to rewards, award once, and preserve legacy crowns.');
+const lab=nodes.get('buildersLabelLab'),first=nodes.get('buildersLabelFeedback-0'),second=nodes.get('buildersLabelFeedback-1');
+const choose=(q,i)=>nodes.get('buildersLabelChoice-'+q+'-'+i).onclick();
+const beforeLab=JSON.stringify(model.state()),beforeStorage=JSON.stringify([...saved]);
+assert(!lab.open);
+choose(0,0);assert.equal(first.textContent,'');
+lab.open=true;
+choose(0,1);assert.match(first.textContent,/could be a guess/);assert.equal(second.textContent,'');
+choose(0,0);assert.match(first.textContent,/Observation/);
+choose(1,1);assert.match(second.textContent,/would not show/);
+choose(1,0);assert.match(second.textContent,/useful evidence/);
+camera.position.set(0,1.75,0);choose(0,1);assert.match(first.textContent,/Observation/);
+nodes.get('buildersClose').onclick();camera.position.set(-26,1.75,30);choose(1,1);assert.match(second.textContent,/useful evidence/);
+assert.deepEqual([JSON.stringify(model.state()),JSON.stringify([...saved])],[beforeLab,beforeStorage]);
+assert(exhibit.open());assert(!lab.open);assert.equal(first.textContent,'');assert.equal(second.textContent,'');
+assert.match(nodes.get('buildersLabelCredit').textContent,/@ajayblee.*page 13/);
+const guide=nodes.get('buildersLabelSheet');
+assert.equal(guide.href,'/reports/house-museum-labels.html');assert.equal(guide.rel,'noopener');
+const report=readFileSync(new URL('../dist'+guide.href,import.meta.url),'utf8');
+assert(report.includes(nodes.get('buildersLabelObject').textContent.replace('Fictional object: ','')));
+assert.match(report,/Making of Krownlandia → Try a museum label/);
+console.log('PASS: fictional key, credited practice, feedback, proximity and visibility guards, fresh reopening, and no reward writes.');

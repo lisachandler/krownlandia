@@ -53,6 +53,7 @@ export function installTownSquare({scene,camera,colliders,pause,rewards,getCurre
  for(const [x,z] of [[-10,42],[10,42],[-10,59],[10,59]]){box(x,.35,z,1.1,.65,1.1,navy,true);add(new T.CylinderGeometry(.1,.14,2.5,10),wood,x,1.6,z);add(new T.SphereGeometry(.85,12,8),leaf,x,3,z);for(let i=0;i<5;i++)add(new T.SphereGeometry(.13,7,5),pink,x+Math.sin(i)*.38,.85,z+Math.cos(i)*.38);}
  box(8,1.5,45,.13,2.8,.13,gold,true);box(8,2.1,45,3.4,1.8,.16,navy,true);sign(['COMMUNITY BOARD','Welcome · Discover · Gather','Read the Town Square story'],8,2.1,45.12,3.2,1.4);
  const boardPoint={x:8,z:47,name:'Town Square community board'},stagePoint={x:-7.5,z:50,name:'Town Square stage'};
+ const podcast=installOgWalks({scene,camera,colliders,pause,guideToSquare:()=>rewards.guideToPoint(boardPoint)});
  const near=()=>Math.hypot(camera.position.x-boardPoint.x,camera.position.z-boardPoint.z)<1.8;
  const canRead=()=>near()||seats.includes(getCurrentSeat());
  const dialog=document.createElement('dialog');dialog.id='townSquareMenu';dialog.setAttribute('aria-labelledby','townSquareTitle');const title=document.createElement('h2');title.id='townSquareTitle';title.textContent='Krownlandia Town Square';const intro=document.createElement('p');intro.textContent='A gathering place from the original community places list, contributed by @lisachandler. Rest by the stage, explore nearby places, and imagine what you would bring to a community gathering.';const story=document.createElement('p');story.id='townSquareStory';story.hidden=true;story.textContent='Krownlandia began in the KROWN DAC and Token community in January 2020. Members imagined an ideal town together, contributing places, homes and activities. Town Square was a place for meeting townspeople and celebrating together. This square carries that community idea into the current 3D prototype.';
@@ -65,6 +66,7 @@ export function installTownSquare({scene,camera,colliders,pause,rewards,getCurre
  const lights=button('squareLights','Light the stage',()=>{if(!canRead()||!dialog.open)return;lit=!lit;light.intensity=lit?28:0;glow.emissiveIntensity=lit?2:.15;lights.textContent=lit?'Turn stage lights off':'Light the stage';lights.setAttribute('aria-pressed',String(lit));});lights.setAttribute('aria-pressed','false');
  const directions=document.createElement('details');directions.id='squareDirections';const directionsTitle=document.createElement('summary');directionsTitle.textContent='Walking directions & rewards';const directionActions=document.createElement('div');directionActions.id='squareDirectionActions';directions.append(directionsTitle,directionActions);actionTarget=directionActions;
  const guide=p=>{if(!canRead()||!dialog.open)return;pause();rewards.guideToPoint(p);dialog.close();};button('squareStage','Walk to the stage',()=>guide(stagePoint));button('squareOffice','Visit Community Office Garden',()=>guide({x:14.7,z:-13.7,name:'Community Office Garden project board'}));button('squareHistory','Visit the history garden',()=>guide({x:-26,z:30,name:'Making of Krownlandia exhibit'}));button('squareTram','Walk to the village tram',()=>guide({x:2.2,z:36,name:'Park entrance tram stop'}));button('squareRewards','Find Town Square rewards',()=>{if(!canRead()||!dialog.open)return;pause();rewards.guideTo('square');dialog.close();});
+ button('squareOgWalks','Walk to OG Walks studio',()=>{if(directions.open)guide(podcast.point);});
  const stageBench=seats[0];const rest=button('squareRest','Walk to a stage-view bench',()=>{if(rest.disabled)return;guide({...stageBench.approach,name:stageBench.name});});
  for(const p of portals.places)button('square-'+p.id,'Walk to '+p.name,()=>guide(p));
  const bulletin=document.createElement('details');bulletin.id='squareBulletin';
@@ -73,10 +75,43 @@ export function installTownSquare({scene,camera,colliders,pause,rewards,getCurre
  bulletinLink.href='reports/community-bulletin.html';bulletinLink.target='_blank';bulletinLink.rel='noopener';
  bulletinLink.textContent='Read park updates (opens in a new tab)';
  bulletin.append(bulletinTitle,bulletinLink);
- const close=document.createElement('button');close.id='townSquareClose';close.textContent='Return to the square';close.onclick=()=>{pause();dialog.close();};dialog.append(title,intro,story,status,actions,directions,bulletin,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='town-square.css';document.head.append(css);
+ const rhythm=document.createElement('details');rhythm.id='squareRhythm';
+ const rhythmNode=(tag,id,text)=>{const el=document.createElement(tag);el.id=id;el.textContent=text;return el;};
+ const rhythmSummary=rhythmNode('summary','squareRhythmSummary','Practice a four-beat rhythm');
+ const rhythmIntro=rhythmNode('p','squareRhythmIntro','Tap or say each note at your own pace. Count a rest as one silent beat.');
+ const patterns=[['Opening pattern',['Low note','High note','Rest','High note']],['Reply pattern',['High note','Rest','Low note','Low note']]];
+ const patternChoices=rhythmNode('div','squareRhythmChoices','');patternChoices.setAttribute('role','group');patternChoices.setAttribute('aria-label','Choose a rhythm');
+ const rhythmList=rhythmNode('ol','squareRhythmBeats','');
+ const rhythmStatus=rhythmNode('p','squareRhythmStatus','');rhythmStatus.setAttribute('role','status');rhythmStatus.setAttribute('aria-atomic','true');
+ let pattern=0,beat=0;const rhythmItems=[],patternButtons=[];
+ const canPractice=()=>dialog.open&&rhythm.open&&canRead();
+ const showBeat=()=>{
+  const note=patterns[pattern][1][beat];
+  rhythmItems.forEach((item,i)=>item.setAttribute('aria-current',i===beat?'step':'false'));
+  const message='Beat '+(beat+1)+' of 4: '+(note==='Rest'?'Rest. Count one silent beat.':note+'.');
+  if(rhythmStatus.textContent!==message)rhythmStatus.textContent=message;
+ };
+ const showPattern=()=>{
+  patternButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===pattern)));
+  rhythmItems.forEach((item,i)=>{item.textContent=patterns[pattern][1][i];});
+  showBeat();
+ };
+ for(let i=0;i<4;i++){const item=rhythmNode('li','squareRhythmBeat-'+i,'');rhythmItems.push(item);rhythmList.append(item);}
+ patterns.forEach(([name],i)=>{
+  const b=rhythmNode('button','squareRhythmPattern-'+i,name);b.type='button';
+  b.onclick=()=>{if(!canPractice())return;pattern=i;beat=0;showPattern();};
+  patternButtons.push(b);patternChoices.append(b);
+ });
+ const nextBeat=rhythmNode('button','squareRhythmNext','Next beat');nextBeat.type='button';
+ nextBeat.onclick=()=>{if(!canPractice())return;beat=(beat+1)%4;showBeat();};
+ const rhythmLink=rhythmNode('a','squareRhythmLink','Open the Rhythm Sampler for optional audio (new tab)');
+ rhythmLink.href='/reports/rhythm-sampler.html';rhythmLink.target='_blank';rhythmLink.rel='noopener';
+ const rhythmSource=rhythmNode('p','squareRhythmCredit','Inspired by Krown Concert Hall, credited to @dracrow (historical inventory, page 11). These patterns were made for the prototype.');
+ rhythm.append(rhythmSummary,rhythmIntro,patternChoices,rhythmList,rhythmStatus,nextBeat,rhythmSource,rhythmLink);
+ const close=document.createElement('button');close.id='townSquareClose';close.textContent='Return to the square';close.onclick=()=>{pause();dialog.close();};dialog.append(title,intro,story,status,actions,directions,bulletin,rhythm,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='town-square.css';document.head.append(css);
  function updateStatus(){const s=rewards.state();status.textContent=s.claims.includes('square:task')?'Welcome reward collected. Enjoy the square.':s.done.includes('square-welcome')?'Welcome explored · 20 task points are ready at the Town Square rewards station.':'Read the community welcome to unlock 20 task points.';if(!s.saved)status.textContent+=' Progress is available for this visit; browser storage is unavailable.';}
- function open(){if(portals.near)return portals.open();if(!canRead()||dialog.open)return false;pause();directions.open=false;bulletin.open=false;setStoryVisible(false);updateStatus();dialog.showModal();return true;}
- return {open,seats,boardPoint,stagePoint,portalPlaces:portals.places,update:calendar.update,get interactLabel(){return portals.near?.name||'Town Square community board'},get near(){return near()||!!portals.near},get isOpen(){return dialog.open||calendar.isOpen||portals.isOpen},get lightsOn(){return lit}};
+ function open(){if(podcast.near)return podcast.open();if(portals.near)return portals.open();if(!canRead()||dialog.open)return false;pause();directions.open=false;bulletin.open=false;rhythm.open=false;pattern=beat=0;showPattern();setStoryVisible(false);updateStatus();dialog.showModal();return true;}
+ return {open,seats,boardPoint,stagePoint,podcast,portalPlaces:portals.places,update:calendar.update,get interactLabel(){return podcast.near?'Visit OG Walks studio':portals.near?.name||'Town Square community board'},get near(){return near()||!!portals.near||podcast.near},get isOpen(){return dialog.open||calendar.isOpen||portals.isOpen||podcast.isOpen},get lightsOn(){return lit}};
 }
 
 // New places requested by Lisa; managerial credit is not an original-document attribution.
@@ -108,4 +143,90 @@ export function installCommunityPortals({scene,camera,colliders,pause,rewards}){
   if(p.url){link.textContent=p.action+' ↗';link.href=p.url;notice.textContent='Opens '+(p.id==='emoji-house'?'Signal':'Living Sim')+' in a new tab. Progress and accounts are separate.';}
   else{link.textContent='';link.removeAttribute('href');notice.textContent='This copy of the park does not include an external destination for '+p.name+'.';}
   pause();dialog.showModal();return true;}};
+}
+
+// Owner-requested prototype set. The window is a viewing point, not a broadcast.
+export function installOgWalks({scene,camera,colliders,pause,guideToSquare}){
+ const root=new T.Group();root.name='OG Walks Podcast Studio';root.position.set(16,0,31);scene.add(root);
+ const point={x:16,z:35.8,name:'OG Walks Podcast Studio viewing window'};
+ const bounds={x:16,z:31,w:3.65,d:2.65};colliders.push(bounds);
+ const mat=color=>new T.MeshStandardMaterial({color,roughness:.82});
+ const wood=mat('#65422f'),gold=mat('#c59a58'),navy=mat('#25374c'),red=mat('#782a3c'),linen=mat('#d6bf9e'),cream=mat('#f1d9b8'),gray=mat('#3e4148'),dark=mat('#202228');
+ const boxGeo=new T.BoxGeometry(),roundGeo=new T.SphereGeometry(1,12,8);
+ const part=(geo,m,x,y,z,w,h,d,name)=>{
+  const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);if(name)mesh.name=name;root.add(mesh);return mesh;
+ };
+ const box=(m,x,y,z,w,h,d,name)=>part(boxGeo,m,x,y,z,w,h,d,name);
+ const round=(m,x,y,z,w,h,d,name)=>part(roundGeo,m,x,y,z,w,h,d,name);
+ box(wood,0,.08,0,6.8,.16,4.7);box(navy,0,1.75,-2.28,6.8,3.5,.14);box(navy,0,3.48,0,7.1,.22,4.9);
+ for(const side of [-1,1]){
+  box(navy,side*3.34,1.75,0,.13,3.5,4.6);box(gold,side*3.33,1.76,2.26,.18,3.5,.19);
+  box(wood,side*2.4,1.7,-2.16,.6,2.5,.11);
+ }
+ box(wood,0,.2,2.3,6.65,.37,.23);box(gold,0,2.83,2.3,6.7,.11,.25);
+ const pane=new T.MeshBasicMaterial({color:'#cce7f0',transparent:true,opacity:.10,depthWrite:false,side:T.DoubleSide});
+ const window=part(new T.PlaneGeometry(),pane,0,1.62,2.31,6.53,2.38,1,'OG Walks clear front viewing window');window.renderOrder=4;
+ box(linen,0,.07,3.85,6.7,.13,2.9,'OG Walks viewing promenade');
+ const sign=document.createElement('canvas');sign.width=768;sign.height=112;
+ const ctx=sign.getContext('2d');ctx.fillStyle='#572538';ctx.fillRect(0,0,768,112);ctx.fillStyle='#ffdc93';ctx.textAlign='center';ctx.font='bold 62px Georgia';ctx.fillText('OG WALKS',384,77);
+ const tex=new T.CanvasTexture(sign);tex.colorSpace=T.SRGBColorSpace;
+ part(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:tex}),0,3.13,2.44,3.9,.57,1,'OG Walks marquee');
+ const studioLight=new T.MeshBasicMaterial({color:'#ffe0aa'});
+ box(studioLight,-1.9,3.33,.8,1.2,.06,.27);box(studioLight,2.08,3.33,.8,1.2,.06,.27);
+ // Host and desk face the viewing window; the rest area sits off to the right.
+ box(red,-1.65,.42,-.91,1.84,.65,.82,'OG host bench');box(red,-1.65,.91,-1.32,1.84,.64,.17);
+ round(gray,-1.65,.96,-.66,.47,.62,.37,'OG · dark gray pit bull');
+ round(gray,-1.65,1.59,-.39,.39,.35,.30);
+ round(gray,-1.65,1.47,-.07,.27,.20,.22);
+ round(dark,-1.65,1.53,.11,.12,.074,.068);
+ for(const side of [-1,1]){
+  round(gray,-1.65+side*.32,1.79,-.41,.13,.16,.09).rotation.z=-side*.36;
+  round(dark,-1.65+side*.16,1.64,-.125,.044,.047,.034);
+  round(gray,-1.65+side*.28,.72,-.16,.13,.22,.29);
+ }
+ box(wood,-1.62,.51,.82,2.58,.86,.68,'OG recording desk');box(wood,-1.62,.98,.82,2.78,.14,.81);
+ box(dark,-2.41,1.09,.78,.46,.085,.31,'Podcast sound mixer');
+ box(dark,-.59,1.26,.88,.08,.47,.08);box(dark,-.86,1.5,.59,.062,.063,.76).rotation.y=.63;
+ round(dark,-1.09,1.5,.30,.16,.07,.08,'Podcast boom microphone');
+ box(dark,-2.74,1.21,.86,.055,.35,.06);box(dark,-2.74,1.41,.87,.25,.13,.18,'Studio camera');
+ for(const [x,z,yaw] of [[1.28,-1.16,0],[2.63,.52,-Math.PI/2]]){
+  const sofa=new T.Group();sofa.position.set(x,0,z);sofa.rotation.y=yaw;sofa.name='OG rest couch';root.add(sofa);
+  const cushion=(m,cx,cy,cz,w,h,d)=>{const item=new T.Mesh(boxGeo,m);item.position.set(cx,cy,cz);item.scale.set(w,h,d);sofa.add(item);return item;};
+  cushion(linen,0,.29,0,1.56,.48,.78);cushion(linen,0,.66,-.33,1.56,.55,.18);
+  cushion(red,-.42,.62,-.21,.35,.36,.18).rotation.z=.19;
+  cushion(cream,.32,.62,-.21,.38,.34,.19).rotation.z=-.17;
+ }
+ const info=document.createElement('dialog');info.id='ogWalksStudio';info.setAttribute('aria-labelledby','ogWalksTitle');
+ const node=(tag,id,content)=>{const n=document.createElement(tag);n.id=id;n.textContent=content;return n;};
+ const title=node('h2','ogWalksTitle','OG Walks Podcast Studio');
+ const copy=node('p','ogWalksDescription','Look through the clear window for OG’s recording desk, boom mic and camera. The tall, dark gray pit bull takes breaks on the pillow-filled couches between theme park walks and shows. This prototype set does not carry a live broadcast.');
+ const art=node('a','ogWalksConcept','View the studio concept (new tab)');art.href='/reports/og-walks-studio.html';art.target='_blank';art.rel='noopener';
+ const close=node('button','ogWalksClose','Back to the promenade');close.type='button';close.onclick=()=>{if(info.open)info.close();};
+ const walk=node('button','ogWalksSquare','Walk to the Town Square board');walk.type='button';
+ walk.onclick=()=>{if(!info.open||!near())return;pause();guideToSquare();info.close();};
+ const rundown=node('details','ogRundown','');
+ const list=node('ol','ogRundownOrder',''),status=node('p','ogRundownStatus','');
+ status.setAttribute('role','status');status.setAttribute('aria-atomic','true');
+ const start=['Closing note','Guest interview','Park walk'];let order=start.slice();
+ const active=()=>info.open&&rundown.open&&near();
+ function renderOrder(){
+  order.forEach((segment,i)=>slots[i].textContent=segment);
+  status.textContent='Running order: '+order.join(', ')+'. '+(order[2]!=='Closing note'?'Keep the closing note last.':order[0]!=='Park walk'?'Put the park walk before the interview.':'Ready to rehearse.');
+ }
+ const slots=start.map((_,i)=>node('li','ogRundownSlot-'+i,''));list.append(...slots);
+ const swap=(i,label)=>{
+  const b=node('button','ogRundownSwap-'+i,label);b.type='button';
+  b.onclick=()=>{if(!active())return;[order[i],order[i+1]]=[order[i+1],order[i]];renderOrder();};
+  return b;
+ };
+ rundown.append(node('summary','ogRundownTitle','Plan a practice episode'),
+  node('p','ogRundownClues','Put the park walk before the guest interview, and end with the closing note. Swap neighboring segments to try an order.'),
+  list,swap(0,'Swap first and second'),swap(1,'Swap second and third'),status,
+  node('small','ogRundownCredit','Inspired by the Krownlandia airtime puzzle shop, credited to @tytomiwa (historical inventory, page 11). This is a practice schedule.'));
+ info.append(title,copy,art,rundown,walk,close);document.body.append(info);
+ const near=()=>Math.hypot(camera.position.x-point.x,camera.position.z-point.z)<1.7;
+ return {point,bounds,get near(){return near()},get isOpen(){return info.open},open(){
+  if(!near()||info.open||document.querySelector('dialog[open]')?.open)return false;
+  pause();rundown.open=false;order=start.slice();renderOrder();info.showModal();return true;
+ }};
 }

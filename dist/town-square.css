@@ -7,3 +7,9 @@
 #squareBulletin{margin-top:8px}#squareBulletin summary,#squareBulletinLink{display:block;min-height:44px;padding:10px 0}#squareBulletin summary{display:list-item;cursor:pointer}#squareBulletinLink{color:#b8f1e6;text-underline-offset:.2em}#squareBulletin :focus-visible{outline:3px solid #ffe1a0;outline-offset:3px}
 
 #communityPortalLink[hidden]{display:none}
+
+#squareRhythm{margin-block:.5rem}#squareRhythm summary{cursor:pointer;min-height:44px;padding:.55rem 0}#squareRhythm button{min-height:44px;margin:.15rem .3rem .15rem 0}#squareRhythm button[aria-pressed=true]{background:#ffe1a0;color:#17344d}#squareRhythm li[aria-current=step]{font-weight:700;text-decoration:underline}#squareRhythm a{display:inline-flex;align-items:center;min-height:44px;color:#b8f1e6;text-underline-offset:.2em}#squareRhythm :focus-visible{outline:3px solid #ffe1a0;outline-offset:3px}
+
+#ogWalksStudio{box-sizing:border-box;width:min(27rem,calc(100% - 2rem));max-height:75dvh;overflow:auto;padding:1.3rem;border:1px solid #d3af74;border-radius:.8rem;background:#17344d;color:#fff1d1}#ogWalksStudio p{line-height:1.55}#ogWalksStudio a{display:block;color:#b8f1e6;padding:.45rem 0}#ogWalksStudio button{min-height:44px;margin-top:.5rem}#ogWalksStudio :focus-visible{outline:3px solid #ffe1a0;outline-offset:3px}
+
+#ogRundown{margin-block:.8rem}#ogRundown summary{cursor:pointer;font-weight:700;padding:.45rem 0}#ogRundown button{margin-right:.4rem}#ogRundown small{display:block;margin-block:.5rem}

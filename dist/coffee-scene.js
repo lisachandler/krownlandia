@@ -22,7 +22,7 @@ export function installCoffeeScene({scene,camera,nameSign=null,slogan=null}){
  part(new T.SphereGeometry(.285,18,12,0,Math.PI*2,0,Math.PI/2),black,0,1.93,0,barista);
  for(const x of [-.1,.1])part(new T.SphereGeometry(.028,8,6),black,x,1.93,.25,barista);
  for(const x of [-.19,.19])part(new T.CylinderGeometry(.1,.11,.72,12),black,x,.43,0,barista);
- const arm=new T.Group();arm.position.set(.38,1.5,0);barista.add(arm);
+ const arm=new T.Group();arm.name='Cafe barista waving arm';arm.position.set(.38,1.5,0);barista.add(arm);
  part(new T.CylinderGeometry(.09,.1,.5,12),pink,0,-.2,0,arm);part(new T.SphereGeometry(.1,10,8),skin,0,-.48,0,arm);
  const left=part(new T.CylinderGeometry(.09,.1,.6,12),pink,-.4,1.24,0,barista);left.rotation.z=-.18;
  const cup=new T.Group();cup.name='Served coffee';cup.visible=false;scene.add(cup);
@@ -62,19 +62,22 @@ export function installCoffeeScene({scene,camera,nameSign=null,slogan=null}){
  part(new T.BoxGeometry(3.9,.065,.22),black,24,4.005,-11.5,fixtures);part(new T.BoxGeometry(3.7,.025,.15),entranceGlow,24,3.96,-11.5,fixtures);
  const entranceLight=new T.PointLight('#ffddb5',0,8,2);entranceLight.name='Cafe entrance light';entranceLight.position.set(24,3.7,-11.5);fixtures.add(entranceLight);
  for(const sign of [nameSign,slogan])if(sign){sign.material.emissive.set('#ffffff');sign.material.emissiveMap=sign.material.map;sign.material.emissiveIntensity=0;sign.material.needsUpdate=true;}
- const d=new T.Object3D();let serial=0,servedAt=0,nearAt=0,wasNear=false;
- return (ms,drink,night=0)=>{
+ const d=new T.Object3D();let serial=0,servedAt=0,nearAt=0,wasNear=false,waveAllowed=false,serveComplete=false;
+ return (ms,drink,night=0,still=false)=>{
   const evening=Number(night);if(slogan)slogan.material.emissiveIntensity=.65*evening;if(nameSign)nameSign.material.emissiveIntensity=.8*evening;entranceGlow.emissiveIntensity=1.2*evening;entranceLight.intensity=Math.hypot(camera.position.x-24,camera.position.z+11.5)<30?12*evening:0;
   warmGlow.emissiveIntensity=.5+Number(night)*.7;counterLight.intensity=Math.hypot(camera.position.x-24,camera.position.z+18)<30?14+10*Number(night):0;
   const near=Math.hypot(camera.position.x-23,camera.position.z+21)<6;
-  if(near&&!wasNear)nearAt=ms;wasNear=near;
-  if(drink&&drink.serial!==serial){serial=drink.serial;servedAt=ms;cup.visible=steam.visible=true;const espresso=drink.name==='Espresso';cup.scale.setScalar(espresso?.72:1);liquid.material.color.set(drink.name==='Garden Tea'?'#b77b32':espresso?'#432519':drink.name==='The Pink Latte'?'#ffe1ec':'#ffe7d4');}
-  const wave=near&&ms-nearAt<2200;
+  if(near&&!wasNear){nearAt=ms;waveAllowed=!still;}if(still)waveAllowed=false;wasNear=near;
+  if(drink&&drink.serial!==serial){serial=drink.serial;servedAt=ms;serveComplete=false;cup.visible=true;const espresso=drink.name==='Espresso';cup.scale.setScalar(espresso?.72:1);liquid.material.color.set(drink.name==='Garden Tea'?'#b77b32':espresso?'#432519':drink.name==='The Pink Latte'?'#ffe1ec':'#ffe7d4');}
+  const wave=near&&waveAllowed&&ms-nearAt<2200;
   arm.rotation.z=wave?-2.3+Math.sin(ms*.011)*.23:-.15;
-  barista.rotation.y=near?Math.max(-.55,Math.min(.55,Math.atan2(camera.position.x-23,camera.position.z+21))):0;
+  barista.rotation.y=near&&!still?Math.max(-.55,Math.min(.55,Math.atan2(camera.position.x-23,camera.position.z+21))):0;
   if(!cup.visible)return;
-  const t=Math.min(1,Math.max(0,(ms-servedAt)/900)),ease=t*t*(3-2*t);
-  cup.position.set(24,1.41,-20.3+ease*.8);
+  if(still||ms-servedAt>=900)serveComplete=true;
+  const t=serveComplete?1:Math.max(0,(ms-servedAt)/900),ease=t*t*(3-2*t);
+  const depth=-20.3+ease*.8;
+  if(cup.position.z!==depth)cup.position.set(24,1.41,depth);
+  steam.visible=!still;if(still)return;
   for(let i=0;i<12;i++){const phase=(ms*.00032+i/12)%1;d.position.set(24+Math.sin(ms*.001+i)*phase*.12,1.7+phase*.55,-19.5+Math.cos(i*2.4)*phase*.09);d.scale.setScalar(Math.sin(phase*Math.PI)*.6);d.updateMatrix();steam.setMatrixAt(i,d.matrix);}steam.instanceMatrix.needsUpdate=true;
  };
 }

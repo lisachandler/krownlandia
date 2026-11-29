@@ -106,9 +106,8 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    habitats.forEach(([name,animal,x,z],i)=>{const marker=mapMarker(i,'span',x,z);marker.className='map-marker'+(i<seen?' visited':'');const row=document.createElement('div');row.className='map-location habitat-row';const title=document.createElement('strong');title.textContent=(i+1)+'. '+name;const info=document.createElement('span');info.textContent=animal+' · '+(i<seen?'Reached':'Ahead on the route');row.append(title,info);list.append(row);});
    if(!ride?.active){const go=document.createElement('button');go.id='mapSafariEntrance';go.textContent='Guide me to the safari entrance';go.onclick=()=>{guideTo('safari');dialog.close();};list.append(go);}drawVisitor();return;
   }
-  const distance=p=>Math.hypot(p.x-snapshot.x,p.z-snapshot.z),distanceLabel=p=>'About '+Math.round(distance(p))+' m away';
-  const stations=STATIONS.map((s,i)=>({s,i}));if(rewardsOnly)stations.sort((a,b)=>distance(a.s)-distance(b.s)||a.i-b.i);
-  stations.forEach(({s,i})=>{
+  const walkingRows=[],distance=p=>Math.hypot(p.x-snapshot.x,p.z-snapshot.z),distanceLabel=d=>'About '+Math.round(d)+' m away';
+  STATIONS.forEach((s,i)=>{
    if(!matches(s.name+' rewards station'))return;
    const visited=st.claims.includes(s.id+':arrival'),taskDone=st.claims.includes(s.id+':task'),ready=st.done.includes(s.task.id)&&!taskDone;
    if(rewardsOnly&&visited&&!ready)return;resultCount++;
@@ -116,10 +115,12 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    const marker=mapMarker(i,'button',s.x,s.z);marker.className='map-marker'+(visited?' visited':'');marker.setAttribute('aria-label',s.name+(visited?', visited':'')+'. Guide me');marker.onclick=()=>{if(dialog.open&&!marker.hidden&&view==='courtyard')choose();};
    const row=document.createElement('button');row.id='mapGo-'+s.id;row.className='map-location';row.onclick=choose;
    const name=document.createElement('strong');name.textContent=(i+1)+'. '+s.name;
-   const detail=document.createElement('span');detail.textContent=distanceLabel(s)+' · '+(visited?'Arrival collected':'Arrival +'+s.arrival)+' · '+(taskDone?'Task collected':ready?'Task ready: +'+s.task.points:'Task +'+s.task.points);
-   row.append(name,detail);list.append(row);
+   const meters=distance(s),detail=document.createElement('span');detail.textContent=distanceLabel(meters)+' · '+(visited?'Arrival collected':'Arrival +'+s.arrival)+' · '+(taskDone?'Task collected':ready?'Task ready: +'+s.task.points:'Task +'+s.task.points);
+   row.append(name,detail);walkingRows.push({row,meters});
   });
-  if(query&&!rewardsOnly)for(const place of destinations().filter(p=>matches(p.name+' '+p.kind+' '+(p.keywords||''))).sort((a,b)=>distance(a)-distance(b))){resultCount++;const choose=()=>{selected=place.id;guideToPoint({x:place.x,z:place.z,name:place.name});dialog.close();};const row=document.createElement('button');row.id='mapGo-'+place.id;row.className='map-location';row.onclick=choose;const name=document.createElement('strong');name.textContent=place.name;const detail=document.createElement('span');detail.textContent=place.kind+' · '+distanceLabel(place)+' · Walking directions'+(place.detail?' · '+place.detail:'');row.append(name,detail);list.append(row);const marker=document.createElement('button');marker.className='map-marker';marker.textContent=place.kind[0];marker.setAttribute('aria-label',place.name+'. Walking directions');marker.onclick=choose;position(marker,place.x,place.z);$('#mapDrawing').append(marker);placeMarkers.push(marker);}
+  if(query&&!rewardsOnly)for(const place of destinations().filter(p=>matches(p.name+' '+p.kind+' '+(p.keywords||'')))){resultCount++;const choose=()=>{selected=place.id;guideToPoint({x:place.x,z:place.z,name:place.name});dialog.close();};const row=document.createElement('button');row.id='mapGo-'+place.id;row.className='map-location';row.onclick=choose;const name=document.createElement('strong');name.textContent=place.name;const meters=distance(place),detail=document.createElement('span');detail.textContent=place.kind+' · '+distanceLabel(meters)+' · Walking directions'+(place.detail?' · '+place.detail:'');row.append(name,detail);walkingRows.push({row,meters});const marker=document.createElement('button');marker.className='map-marker';marker.textContent=place.kind[0];marker.setAttribute('aria-label',place.name+'. Walking directions');marker.onclick=choose;position(marker,place.x,place.z);$('#mapDrawing').append(marker);placeMarkers.push(marker);}
+  if(query||rewardsOnly)walkingRows.sort((a,b)=>a.meters-b.meters);
+  for(const {row} of walkingRows)list.append(row);
   const tabletop=query&&!rewardsOnly&&matches('Krown Bowling tabletop practice recreation pins two rolls');
   if(tabletop){
    const play=document.createElement('button');play.type='button';play.id='mapPlayBowling';play.className='map-location';
@@ -127,7 +128,8 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    const hint=document.createElement('span');hint.textContent='Tabletop practice · Play here in the map';
    play.append(title,hint);play.onclick=()=>bowling.open();list.append(play);
   }
-  count.textContent=rewardsOnly?(resultCount?resultCount+' station'+(resultCount===1?'':'s')+' with arrival points or completed-task points to collect. Nearest first; distances are direct estimates, and walking routes may be longer.':query?'No rewards match this search. Clear search to see all stations.':'No rewards ready to collect. Complete more activities to unlock task points.'):query?(tabletop?(resultCount?resultCount+' walking destination'+(resultCount===1?'':'s')+' and ':'')+'1 activity to play in the map.':resultCount?resultCount+' matching destination'+(resultCount===1?'':'s'):'No destinations found. Try a place name, home, lounge or picnic, or clear the search.'):'Search destinations, find Craft activities or Scenic seats, or choose Rewards to collect.';
+  const searchSummary=rewardsOnly?(resultCount?resultCount+' station'+(resultCount===1?'':'s')+' with arrival points or completed-task points to collect. Nearest first; distances are direct estimates, and walking routes may be longer.':query?'No rewards match this search. Clear search to see all stations.':'No rewards ready to collect. Complete more activities to unlock task points.'):query?(tabletop?(resultCount?resultCount+' walking destination'+(resultCount===1?'':'s')+' and ':'')+'1 activity to play in the map.':resultCount?resultCount+' matching destination'+(resultCount===1?'':'s'):'No destinations found. Try a place name, home, lounge or picnic, or clear the search.'):'Search destinations, find Craft activities or Scenic seats, or choose Rewards to collect.';
+  count.textContent=searchSummary+(query&&!rewardsOnly&&resultCount>1?' Walking results are nearest first by straight-line distance.':'');
   drawVisitor();
  }
  const bowling=installBowling(dialog);
