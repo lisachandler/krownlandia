@@ -9,3 +9,26 @@ for(const id of ['cafe','library']){
 }
 assert(a.journal.items().filter(i=>i.revisitName).length===a.lounges.spots.length);
 console.log('PASS: collected lounge keepsakes retain home display and gain named revisit directions; search/filter persist and camera, rewards and collection remain unchanged.');
+
+const coffee=a.lounges.spots.find(s=>s.id==='cafe'),search=$('#journalSearch');
+a.journal.open();search.value=coffee.souvenir;search.oninput();
+const itemId='#journalDisplay-lounge-cafe';
+const keepBefore=JSON.stringify(a.getState().rewards),collectionBefore=JSON.stringify(a.lounges.collection());
+const cameraBefore=a.camera.position.clone(),homeBefore=a.villages.home;
+$(itemId).onclick();
+assert(!a.journal.isOpen&&a.villages.isOpen);
+assert.equal($('#selectedHomeDisplay').children[0].textContent,coffee.souvenir);
+const back=$('#homeDisplayBackToJournal');
+back.onclick();assert(a.journal.isOpen&&!a.villages.isOpen);
+assert.equal(search.value,coffee.souvenir);assert.equal($('#journalItems').children.filter(n=>n.className==='journal-card').length,1);
+assert.equal(document.activeElement,$(itemId));
+$('#journalClose').onclick();a.villages.open();
+back.onclick();assert(!a.journal.isOpen&&a.villages.isOpen);
+$('#villageClose').onclick();
+a.journal.open();$(itemId).onclick();
+back.onclick();assert(!a.journal.isOpen&&a.villages.isOpen,'stale return cannot leave a later home display');
+$('#homeDisplayBackToJournal').onclick();assert(a.journal.isOpen&&!a.villages.isOpen);
+assert.equal(JSON.stringify(a.getState().rewards),keepBefore);
+assert.equal(JSON.stringify(a.lounges.collection()),collectionBefore);
+assert.equal(a.villages.home,homeBefore);assert(a.camera.position.equals(cameraBefore));
+console.log('PASS: back from a keepsake display restores journal search, filter, and focus; stale controls are inert and progress is unchanged.');

@@ -48,13 +48,13 @@ assert.doesNotMatch(shelf,/<script\b|<iframe\b|https?:\/\//i);
 const shelfNav=shelf.match(/<nav aria-label="Browse the Reading Shelf">([\s\S]*?)<\/nav>/)[1];
 const targets=[...shelfNav.matchAll(/href="#([a-z]+)">([^<]+)<\/a>/g)].map(([,id,label])=>[id,label]);
 assert.deepEqual(targets.map(([id])=>id),['make','imagine','puzzles','visit']);
-const groupSizes=[5,6,7,2];
+const groupSizes=[5,6,8,4];
 for(const [i,[id,label]] of targets.entries()){
  const group=shelf.split('<section aria-labelledby="'+id+'"><h2 id="'+id+'">'+label+'</h2>')[1].split('</section>')[0];
  assert.equal([...group.matchAll(/href="[\w-]+\.html"/g)].length,groupSizes[i]);
 }
 const shelfFiles=[...shelf.matchAll(/href="([\w-]+\.html)"/g)].map(m=>m[1]);
-assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','bowling-practice.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','community-bulletin.html']);
+assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','bowling-practice.html','golf-route-practice.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','terrakinn-office.html','community-bulletin.html']);
 for(const name of shelfFiles){
  const page=fs.readFileSync('dist/reports/'+name,'utf8');
  assert.match(page,/<a href="reading-shelf\.html">(?:Return to the )?Reading Shelf<\/a>/,name+' should link back to the shelf even when opened directly');
@@ -181,3 +181,9 @@ try{
  delete globalThis.localStorage;
 }finally{console.error=log;}
 console.log('PASS: optional entry loads 3D once and preserves Continue and Start at the gate; renderer and module failures expose the same reading links; successful startup leaves them closed; no-script links match and optional recovery exports only saved park data.');
+
+const lanternReading=crafts.match(/<section id="riverbend-lanterns">([\s\S]+?)<\/section>/)[1];
+assert.match(crafts,/href="#riverbend-lanterns"/);
+assert.match(lanternReading,/lantern boats \(page 3\)/);
+assert.match(lanternReading,/Choose Resume only if you want the boats to move/);
+assert.doesNotMatch(lanternReading,/<(?:script|video|iframe)\b/);

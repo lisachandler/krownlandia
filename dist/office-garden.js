@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-export function installOfficeGarden({scene,camera,colliders,pause,rewards,getCurrentSeat=()=>null}){
+export function installOfficeGarden({scene,camera,colliders,pause,rewards,getCurrentSeat=()=>null,ogStudio}){
  const group=new T.Group();group.name='Community Office Garden';scene.add(group);
  const white=new T.MeshStandardMaterial({color:'#fff5e3'}),wood=new T.MeshStandardMaterial({color:'#956c48'}),leaf=new T.MeshStandardMaterial({color:'#427752'}),pink=new T.MeshStandardMaterial({color:'#e68caf'}),navy=new T.MeshStandardMaterial({color:'#204c54'}),glass=new T.MeshPhysicalMaterial({color:'#b9e2df',transparent:true,opacity:.38,roughness:.15,side:T.DoubleSide});
  const part=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o;};
@@ -53,5 +53,57 @@ export function installOfficeGarden({scene,camera,colliders,pause,rewards,getCur
  dialog.append(title,invitation,choices,detail,status,reward,about,green,close);
  resetGreen();
  function open(){if(!canRead()||dialog.open)return false;pause();about.open=false;resetGreen();selected=null;visit.hidden=true;for(const [id] of projects)document.querySelector('#officeProject-'+id).setAttribute('aria-pressed','false');detail.textContent='Choose a community idea to read its credit and get directions.';updateStatus();dialog.showModal();return true;}
- return {open,seats,boardPoint,get near(){return near()},get isOpen(){return dialog.open}};
+ const terrakinn=ogStudio&&installTerrakinnOffice({scene,camera,colliders,pause,guideToPoint:p=>rewards.guideToPoint(p),ogStudio});
+ return {open,seats,boardPoint,terrakinn,get near(){return near()},get isOpen(){return dialog.open}};
+}
+
+// A new place requested by Lisa, separate from the historical Community Office Garden.
+function installTerrakinnOffice({scene,camera,colliders,pause,guideToPoint,ogStudio}){
+ const x=-14,z=32,root=new T.Group();root.name='Terrakinn Office';root.position.set(x,0,z);scene.add(root);
+ const mat=color=>new T.MeshStandardMaterial({color,roughness:.78});
+ const graphite=mat('#273544'),silver=mat('#658597'),floor=mat('#abbfcc'),aqua=new T.MeshBasicMaterial({color:'#86ddf4'});
+ const cube=new T.BoxGeometry();
+ function box(name,m,dx,y,dz,w,h,d,solid=false){
+  const o=new T.Mesh(cube,m);o.name=name;o.position.set(dx,y,dz);o.scale.set(w,h,d);root.add(o);
+  if(solid)colliders.push({x:x+dx,z:z+dz,w:w/2+.3,d:d/2+.3});
+  return o;
+ }
+ box('Level office floor',floor,0,.05,0,5.8,.1,4.6);
+ box('Entrance apron',floor,0,.047,2.7,3.4,.094,1.1);
+ box('Back wall',graphite,0,1.6,-2.24,5.8,3.2,.16,true);
+ for(const side of [-1,1]){
+  box('Side wall',graphite,side*2.82,1.6,0,.16,3.2,4.5,true);
+  box('Entrance pier',silver,side*2.05,1.6,2.2,1.54,3.2,.2,true);
+  box('Worktable',silver,side*1.85,.48,-.65,1.2,.88,.95,true);
+ }
+ box('Office roof',graphite,0,3.21,0,5.95,.15,4.7);
+ box('Entrance header',graphite,0,2.93,2.24,3,.64,.24);
+ box('Ceiling light',aqua,0,3.1,.2,2,.04,.15);
+ box('Robotics study',aqua,-1.85,1.22,-.65,.24,.55,.22).rotation.z=.34;
+ box('Virtual world study',aqua,1.85,1.26,-.65,.62,.42,.12);
+ function sign(name,lines,dx,y,dz,w,h){
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#192b3b';ctx.fillRect(0,0,512,128);
+  ctx.textAlign='center';ctx.fillStyle='#dcf8ff';ctx.font='bold 42px sans-serif';ctx.fillText(lines[0],256,55);
+  ctx.font='24px sans-serif';ctx.fillText(lines[1],256,102);
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+  const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture}));
+  mesh.name=name;mesh.position.set(dx,y,dz);root.add(mesh);
+ }
+ sign('Terrakinn entrance sign',['TERRAKINN','OFFICE'],0,2.95,2.38,2.7,.6);
+ sign('Office directory sign',['TERRAKINN','ANIMATRONICS · ROBOTICS · VIRTUAL WORLDS'],0,1.8,-2.14,3.8,1);
+ const point={id:'terrakinn-office',x,z:z-1.1,name:'Terrakinn Office directory',kind:'Office',keywords:'terrakinn terrakin lisa chandler animatronics robotics virtual worlds',detail:'Run by @lisachandler'};
+ const near=()=>Math.hypot(camera.position.x-point.x,camera.position.z-point.z)<1.35;
+ const n=(tag,id,copy)=>{const el=document.createElement(tag);el.id=id;el.textContent=copy;return el;};
+ const dialog=n('dialog','terrakinnOffice','');dialog.setAttribute('aria-labelledby','terrakinnTitle');
+ const title=n('h2','terrakinnTitle','Terrakinn Office');
+ const copy=n('p','terrakinnDescription','Run by @lisachandler, Terrakinn focuses on animatronics, robotics and virtual worlds. It manages the OG Walks and Krownlandia brands.');
+ const info=n('a','terrakinnRead','Read the company profile and see the logo (new tab)');
+ info.href='/reports/terrakinn-office.html';info.target='_blank';info.rel='noopener';
+ const walk=n('button','terrakinnWalk','Walk to OG Walks');walk.type='button';
+ walk.onclick=()=>{if(!dialog.open||!near())return;pause();guideToPoint(ogStudio());dialog.close();};
+ const close=n('button','terrakinnClose','Back to the office');close.type='button';close.onclick=()=>{if(dialog.open)dialog.close();};
+ dialog.append(title,copy,info,walk,close);document.body.append(dialog);
+ return {point,get inside(){return Math.abs(camera.position.x-x)<2.8&&Math.abs(camera.position.z-z)<2.24;},get near(){return near();},get isOpen(){return dialog.open;},
+  open(){if(!near()||dialog.open)return false;pause();dialog.showModal();close.focus();return true;}};
 }

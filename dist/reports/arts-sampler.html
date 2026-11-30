@@ -11,7 +11,8 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 .sketchTiles button,#sketchReset{min-height:2.75rem;font:inherit;background:#fffdf7;color:#25362c;border:1px solid #42564a;border-radius:.3rem}
 .sketchTiles button[aria-pressed="true"]{background:#25362c;color:white}#sketchReset:disabled{opacity:.6}
 #artsSketchpad :focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:white;color:black}main{padding:0}h2{break-after:avoid}li{break-inside:avoid}nav,footer,#artsSketchpad{display:none}}
+.storyboardFrames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}.storyboardFrames figure{margin:0;break-inside:avoid}.storyboardFrames svg{display:block;width:100%;height:auto;background:#192b3b;color:#f3d597;border-radius:.4rem}.storyboardFrames .spray{stroke:#b6eff1}.storyboardFrames figcaption span{display:block;margin-block:.3rem}
+@media print{:root{background:white;color:black}main{padding:0}.storyboardFrames svg{background:white;color:#142535}.storyboardFrames .spray,.storyboardFrames svg [fill="#b6eff1"]{stroke:#142535}h2{break-after:avoid}li{break-inside:avoid}nav,footer,#artsSketchpad{display:none}}
 </style>
 </head>
 <body>
@@ -40,7 +41,23 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <li><b>Detail:</b> Pick one small thing they notice. Describe its shape, sound, or texture.</li>
 <li><b>Closing view:</b> Show or describe what the visitor does next. Read the three shots in order. Would swapping two of them change the story?</li>
 </ol>
-<p>In the 3D park, the Library of Alexandria reading desk has a <b>KROWN Cinema · storyboard</b> section with a different three-shot example.</p>
+<h3 id="drop-in-the-plaza">Example: A Drop in the Plaza</h3>
+<p>Read the three shots from the Library of Alexandria’s storyboard. The drawings and captions were made for the park prototype.</p>
+<div class="storyboardFrames">
+<figure>
+<svg viewBox="0 0 240 120" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="120" cy="90" rx="98" ry="17"/><ellipse cx="120" cy="88" rx="87" ry="11"/><path d="M114 86V68q-29-2-32-12h76q-3 10-32 12v18M116 55V40q-15-1-18-8h44q-3 7-18 8v15"/><path class="spray" d="M120 31Q94 1 71 72m49-41q26-30 49 41"/></g></svg>
+<figcaption><b>Shot 1 of 3 · Wide</b><span>A wide oval basin surrounds the fountain’s stacked tiers.</span><span>From the plaza, the basin looks wide enough to hold the sky.</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 240 120" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="spray" d="M-8 114Q54-12 128 34"/><g fill="#b6eff1" stroke="none"><circle cx="143" cy="42" r="3"/><circle cx="156" cy="53" r="2.5"/><path d="M177 61q-12 17 0 19q12-2 0-19"/></g><path d="M122 109q64-20 132-17"/></g></svg>
+<figcaption><b>Shot 2 of 3 · Close</b><span>A curved stream breaks into small beads. A single drop hangs over the rim.</span><span>Up close, the arc breaks into beads. One hangs above the rim.</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 240 120" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g class="spray"><ellipse cx="116" cy="66" rx="17" ry="6"/><ellipse cx="116" cy="66" rx="47" ry="16"/><ellipse cx="116" cy="66" rx="86" ry="30"/></g></g></svg>
+<figcaption><b>Shot 3 of 3 · Detail</b><span>Three concentric ripples widen around a point on the water.</span><span>The drop is gone. A circle widens where it fell.</span></figcaption>
+</figure>
+</div>
+<p><b>Compare the order:</b> Read the Close shot first, then Wide, then Detail. At which point can you tell where the drop is? Try putting Detail first instead and describe what changes.</p>
 </section>
 <section aria-labelledby="sketchpad"><h2 id="sketchpad">Make a miniature sketch</h2>
 <p>Inspired by Krownlandia Sketchpad (Art School), credited to @michaelnottoli in the historical inventory (page 13). This nine-square exercise is a prototype interpretation; the art school has not been built.</p>

@@ -119,11 +119,21 @@ const landmark=STATIONS[0];
 map.update({x:landmark.x,z:landmark.z,yaw:0});
 orientation.open=true;orientation.ontoggle();
 assert.match(orientationInfo.textContent,/Facing north/);
-assert(orientationInfo.textContent.includes(landmark.name+' · about 0 m'));
+assert(orientationInfo.textContent.includes(landmark.name+' · less than 1 m away'));
 map.update({x:landmark.x,z:landmark.z,yaw:-Math.PI/2});
 assert.match(orientationInfo.textContent,/Facing east/);
 map.update({x:landmark.x,z:landmark.z,yaw:Math.PI/2});
 assert.match(orientationInfo.textContent,/Facing west/);
+const bearings=['north','northeast','east','southeast','south','southwest','west','northwest'];
+for(const [i,bearing] of bearings.entries()){
+ const angle=i*Math.PI/4;
+ map.update({x:landmark.x-2*Math.sin(angle),z:landmark.z+2*Math.cos(angle),yaw:Math.PI/2});
+ assert.match(orientationInfo.textContent,/Facing west/);
+ assert(orientationInfo.textContent.includes(landmark.name+' · about 2 m '+bearing+' in a straight line.'));
+}
+map.update({x:landmark.x+.2,z:landmark.z,yaw:0});
+assert.match(orientationInfo.textContent,/less than 1 m away/);
+assert.equal(guided,null,'compass bearings do not start a route');
 map.update({x:90,z:-30,yaw:0});
 assert.match(orientationInfo.textContent,/Outside the park map/);
 $('#mapViewsafari').onclick();assert(orientation.hidden);assert.equal(orientation.open,false);

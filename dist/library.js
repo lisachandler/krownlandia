@@ -56,7 +56,9 @@ export function installLibrary({scene,camera,colliders,pause,rewards,getNearbyPl
  let cinemaWasOpen=false;
  const sampler=cineNode('a','cinemaArtsSampler','Try your own three-shot story (new tab)');
  sampler.href='reports/arts-sampler.html#storyboard';sampler.target='_blank';sampler.rel='noopener';
- cinema.append(summary,film,label,frameArt,desc,caption,controls,cineNode('small','cinemaCredit','KROWN Cinema idea: @laloreto. Storyboard and drawings created for this park prototype.'),sampler);
+ const paperStoryboard=cineNode('a','cinemaPaperStoryboard','Read all three shots without 3D (new tab)');
+ paperStoryboard.href='reports/arts-sampler.html#drop-in-the-plaza';paperStoryboard.target='_blank';paperStoryboard.rel='noopener';
+ cinema.append(summary,film,label,frameArt,desc,caption,controls,cineNode('small','cinemaCredit','KROWN Cinema idea: @laloreto. Storyboard and drawings created for this park prototype.'),paperStoryboard,sampler);
  const seasons=cineNode('details','librarySeasons','');
  const seasonsTitle=cineNode('summary','librarySeasonsTitle','Four Seasons · illustrated exhibit');
  const seasonsCredit=cineNode('p','librarySeasonsCredit','Four Seasons idea: @Jauregui9821, page 15. These four views of an imagined park path are new illustrations for the prototype.');

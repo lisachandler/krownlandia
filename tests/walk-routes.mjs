@@ -118,3 +118,24 @@ assert(!a.seating.active);
 assert(a.camera.position.equals(beforeCraft));
 assert.equal(JSON.stringify(a.getState().rewards),craftProgress);
 console.log('PASS: three accessible stops plus the return leg, credited loop, retained directions and unchanged progress and viewpoint.');
+
+const scoutStart=a.camera.position.clone(),scoutProgress=JSON.stringify(a.getState().rewards);
+open();$('#communityWalkRoute-og-scout').onclick();
+assert.equal(a.communityWalk.route,'og-scout');
+const scout=a.communityWalk.stops;
+assert.deepEqual(scout.map(s=>s.id),['og-scout-stage','og-scout-board','og-scout-studio']);
+assert.deepEqual(scout.map(s=>s.point),[a.townSquare.stagePoint,a.townSquare.boardPoint,a.townSquare.podcast.point]);
+assert.match(scout[2].credit,/@tytomiwa, page 11/);
+for(const id of ['Progress','Next','Rewards','Ready','Filters'])assert($('#communityWalk'+id).hidden,id);
+let last={x:0,z:30};
+for(const stop of scout){
+ assert(!a.blocked(stop.point.x,stop.point.z));
+ assert(planner.route(last,stop.point).length,stop.name);
+ last=stop.point;
+ $('#communityWalkGo-'+stop.id).onclick();assert(!a.communityWalk.isOpen);
+ open();assert.equal(a.communityWalk.route,'og-scout');
+}
+assert(!rest.open&&!rest.hidden);rest.open=true;
+$('#communityWalkBench-og-scout-rest').onclick();assert(!a.communityWalk.isOpen);
+assert(a.camera.position.equals(scoutStart));assert.equal(JSON.stringify(a.getState().rewards),scoutProgress);
+console.log('PASS: OG scouting connects three published stops and a bench, with no automatic movement or saved rewards.');

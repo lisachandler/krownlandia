@@ -5,3 +5,5 @@
 #officeGreenCorner{margin-block:8px}#officeGreenCorner summary{cursor:pointer;min-height:44px;align-content:center}
 #officeGreenCorner label{display:block}#greenCornerPlan{margin-block:6px;max-width:100%;min-height:44px;font:inherit;color:#143b40;background:#fff4da;border:1px solid #e4c378;border-radius:6px;padding:6px}
 #officeGreenCorner :focus-visible{outline:2px solid #e4c378;outline-offset:3px}#greenCornerFeedback{margin:6px 0}
+
+#terrakinnOffice{position:fixed;inset:78px 14px auto auto;margin:0;width:min(410px,calc(100vw - 28px));max-height:calc(100dvh - 96px);overflow:auto;padding:20px;background:#192b3b;color:#f2f9ff}#terrakinnOffice h2{margin-top:0}#terrakinnOffice p{line-height:1.5}#terrakinnOffice a{display:block;align-content:center;min-height:44px;color:#aee9ff;text-underline-offset:.2em}#terrakinnOffice button{min-height:44px;margin:4px 6px 4px 0}#terrakinnOffice :focus-visible{outline:2px solid #aee9ff;outline-offset:3px}#terrakinnOffice::backdrop{background:#07172618}@media(max-width:600px){#terrakinnOffice{inset:auto 10px 10px;width:auto;max-height:58dvh;padding:16px}}

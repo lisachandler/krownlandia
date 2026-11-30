@@ -89,6 +89,16 @@ click('weaveRose');assert.match(node('weavingStatus').textContent,/Pattern: rose
 const meshes=[];a.scene.traverse(m=>{if(m.isMesh)meshes.push(m)});const tile=meshes.find(m=>m.position.x===-28.7&&m.position.y===1.1);assert(tile);assert.equal(tile.material.color.getHexString(),'a94c75');
 const counts=()=>{let meshes=0;const materials=new Set(),geometry=new Set();a.scene.traverse(m=>{if(m.isMesh){meshes++;materials.add(m.material);geometry.add(m.geometry)}});return [meshes,materials.size,geometry.size]};
 const before=counts();a.camera.position.x=0;click('weaveGold');assert.match(node('weavingStatus').textContent,/Pattern: rose\./);node('villageMenu').close();a.villages.open();node('meadowWeaving').open=true;click('weaveGold');assert.match(node('weavingStatus').textContent,/rose, gold/);
+
+const cloth=meshes.filter(m=>m.position.y===1.1&&m.position.x>=-28.7&&m.position.x<=-27.3&&m.position.z>=89.5&&m.position.z<=90.5);
+assert.equal(cloth.length,48);
+const unfilled=cloth.map(t=>t.material);
+const rewardsBeforeRepeat=JSON.stringify(a.getState().rewards);
+click('weaveRepeat');assert.match(node('weavingStatus').textContent,/rose, gold, rose, gold, rose, gold/);
+assert.notDeepEqual(cloth.map(t=>t.material.uuid),unfilled.map(m=>m.uuid));
+click('weaveUndo');assert.deepEqual(cloth.map(t=>t.material.uuid),unfilled.map(m=>m.uuid));
+assert.equal(JSON.stringify(a.getState().rewards),rewardsBeforeRepeat);
+
 node('villageMenu').close();a.camera.position.set(-24,1.75,92);frame();a.interact();assert.equal(document.activeElement,node('market-apples'));click('market-apples');click('market-carrots');click('market-greens');click('marketFinish');assert.match(node('marketStatus').textContent,/Table ready/);
 node('villageMenu').close();a.villages.open();node('meadowMarket').open=true;assert.match(node('marketStatus').textContent,/Apples, Carrots, Leafy greens/);click('marketReset');assert.equal(meshes.filter(m=>m.geometry.type==='SphereGeometry'&&m.position.y===1.3&&m.position.z>=89.9&&m.position.z<90.2&&m.position.x<-23&&m.position.x>-25&&m.visible).length,0);
 assert.equal(counts()[0],before[0]);assert.equal(counts()[2],before[2]);

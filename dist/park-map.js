@@ -61,6 +61,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  orientation.append(orientationTitle,orientationInfo,orientGo,orientationCredit);dialog.append(orientation);
  orientation.ontoggle=()=>{if(orientation.open)updateOrientation();else orientGo.hidden=true;};
  const headings=['north','northeast','east','southeast','south','southwest','west','northwest'];
+ const heading=angle=>headings[(Math.round(angle*4/Math.PI)%8+8)%8];
  function nearestLandmark(){
   const {x,z,yaw}=snapshot;
   if(![x,z,yaw].every(Number.isFinite)||x< -63||x>55||z< -92||z>180)return null;
@@ -69,12 +70,14 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    const d=Math.hypot(item.x-x,item.z-z);
    if(d<distance){station=item;distance=d;}
   }
-  return station?{station,distance}:null;
+  return station?{station,distance,bearing:heading(Math.atan2(station.x-x,z-station.z))}:null;
  }
  function updateOrientation(){
   if(!dialog.open||!orientation.open||view!=='courtyard')return;
   const location=nearestLandmark();
-  const note=location?'Facing '+headings[(Math.round(-snapshot.yaw*4/Math.PI)%8+8)%8]+' on the map. Nearest rewards landmark: '+location.station.name+' · about '+Math.round(location.distance)+' m in a straight line.':'Outside the park map. Switch to Safari route for its habitats.';
+  const note=location?'Facing '+heading(-snapshot.yaw)+' on the map. Nearest rewards landmark: '+location.station.name+
+   (location.distance<1?' · less than 1 m away.':' · about '+Math.round(location.distance)+' m '+location.bearing+' in a straight line.')+
+   ' Choose walking directions to follow the paths.':'Outside the park map. Switch to Safari route for its habitats.';
   if(orientationInfo.textContent!==note)orientationInfo.textContent=note;
   if(orientGo.hidden!==!location)orientGo.hidden=!location;
   if(location){
