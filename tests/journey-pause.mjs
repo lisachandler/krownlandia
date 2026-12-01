@@ -25,3 +25,16 @@ motion.focus();motion.onclick();advance();assert(ride.completed);assert.equal(ex
 ride.exit();assert(ride.board());assert.equal(motion.textContent,'Pause ride');motion.onclick();ride.exit();
 motion.onclick();assert.equal(status.textContent,'');assert.equal(exits,2);assert(ride.board());assert.equal(motion.textContent,'Pause ride');
 console.log('PASS: Great Journey motion pauses between chapters and on return; compact mode, focus, overlapping holds, completion, exit and replay remain usable.');
+
+// The full world can reset orientation while paused; the ride still owns the view.
+ride.update(.1,false);
+const heldCamera=a.camera.position.clone(),heldRotation=a.camera.quaternion.clone();
+motion.onclick();
+for(let i=0;i<6;i++){
+ a.camera.quaternion.identity();
+ ride.update(.1,false);
+ assert(a.camera.position.equals(heldCamera));
+ assert(a.camera.quaternion.angleTo(heldRotation)<1e-7);
+}
+motion.onclick();ride.update(.1,false);
+assert(!a.camera.position.equals(heldCamera));

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan a steady lap · Krownlandia</title>
+<style>
+:root{background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
+body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
+table{border-collapse:collapse;width:100%}caption{text-align:left;font-weight:bold}th,td{text-align:left;padding:.35rem;border-bottom:1px solid #9b9e8e}
+summary{cursor:pointer;font-weight:bold;padding-block:.6rem}details{margin-block:.8rem}fieldset{min-inline-size:0;border:1px solid #a7a394}button{font:inherit;min-height:2.75rem;margin:.25rem .3rem .25rem 0}
+button[aria-disabled=true]{opacity:.68}a{color:#055576;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{:root{background:white;color:black}main{padding:0}#paceInteractive,footer{display:none}}
+</style></head><body><main>
+<h1>Plan a steady lap</h1>
+<p>Can you change pace gradually and still reach every section? The historical Krownlandia inventory credits Race Track to @DanGyver (page 10). This is a new tabletop puzzle; there is no physical track, driving simulation, clock, or score.</p>
+<h2>Read the course</h2>
+<p>Begin just before section 1 at pace 1. Before each section, keep your pace or change it by one. Pace cannot go below 1 or above that section’s limit. Say or write the six paces in order. The exit has a limit of 1, so you finish at pace 1.</p>
+<table>
+<caption>Six sections in order</caption>
+<thead><tr><th scope="col">Section</th><th scope="col">Pace limit</th></tr></thead>
+<tbody id="paceCourse">
+<tr><th scope="row">1. Entry lane</th><td>2</td></tr>
+<tr><th scope="row">2. Long straight</th><td>3</td></tr>
+<tr><th scope="row">3. Approach</th><td>2</td></tr>
+<tr><th scope="row">4. Tight bend</th><td>1</td></tr>
+<tr><th scope="row">5. Short straight</th><td>2</td></tr>
+<tr><th scope="row">6. Exit lane</th><td>1</td></tr>
+</tbody></table>
+<details id="paceInteractive" hidden>
+<summary>Try with buttons</summary>
+<fieldset><legend>Choose your next pace</legend>
+<button id="paceEase" type="button">Ease down</button>
+<button id="paceHold" type="button">Keep pace</button>
+<button id="paceUp" type="button">Pick up</button>
+<p id="paceStatus" role="status" aria-atomic="true"></p>
+<button id="paceUndo" type="button">Undo last section</button>
+<button id="paceReset" type="button">Start again</button>
+</fieldset>
+</details>
+<h2>Two challenges</h2>
+<ol><li>Reach pace 3 at least once. Which section allows it?</li><li>Stay below pace 3 but use pace 1 only twice. Which two sections require it?</li></ol>
+<details><summary>Check the pace-3 route</summary><p>One route is <b>2, 3, 2, 1, 2, 1</b>. Pace 3 is available on the long straight. Ease down through the approach to enter the tight bend at pace 1.</p></details>
+<details><summary>Check the route with only two pace-1 sections</summary><p>Use <b>2, 2, 2, 1, 2, 1</b>. Only the tight bend and exit lane use pace 1. The starting pace is before section 1, so it does not count.</p></details>
+<footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
+</main><script type="module" src="track-pace.js"></script></body></html>

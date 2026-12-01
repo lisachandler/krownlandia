@@ -47,6 +47,19 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  const tabs=document.createElement('div');tabs.id='mapViews';for(const [id,title] of [['courtyard','Park & villages'],['safari','Safari route']]){const tab=document.createElement('button');tab.id='mapView'+id;tab.textContent=title;tab.onclick=()=>{view=id;render();};tabs.append(tab);}dialog.append(tabs);
 
  const searchBox=document.createElement('div');searchBox.id='mapSearchBox';const searchLabel=document.createElement('label');searchLabel.htmlFor='mapSearch';searchLabel.textContent='Find a destination or activity';const search=document.createElement('input');search.id='mapSearch';search.type='search';search.placeholder='Try coffee, fishing or bowling';search.value='';const clear=document.createElement('button');clear.id='mapSearchClear';clear.textContent='Clear search';const count=document.createElement('p');count.id='mapSearchCount';count.setAttribute('role','status');search.setAttribute('aria-describedby','mapSearchCount');const scenic=document.createElement('button');scenic.id='mapScenicSeats';scenic.textContent='Scenic seats';scenic.onclick=()=>{rewardsOnly=false;search.value='scenic';render();};const crafts=document.createElement('button');crafts.id='mapCraftActivities';crafts.textContent='Craft activities';crafts.onclick=()=>{rewardsOnly=false;search.value='craft activity';render();};const collect=document.createElement('button');collect.id='mapCollectRewards';collect.textContent='Rewards to collect';collect.onclick=()=>{rewardsOnly=!rewardsOnly;search.value='';render();};const shortcuts=document.createElement('div');shortcuts.id='mapShortcuts';shortcuts.append(scenic,crafts,collect);searchBox.append(searchLabel,search,clear,shortcuts,count);dialog.append(searchBox);search.oninput=()=>render();clear.onclick=()=>{search.value='';rewardsOnly=false;render();search.focus();};
+ const resultsJump=document.createElement('button');
+ resultsJump.id='mapResultsJump';resultsJump.type='button';resultsJump.textContent='Go to results';
+ resultsJump.setAttribute('aria-controls','mapLocations');resultsJump.hidden=true;
+ searchBox.append(resultsJump);
+ const locations=$('#mapLocations');
+ function focusResults(){
+  if(!dialog.open||view!=='courtyard'||resultsJump.hidden||!locations.firstElementChild)return false;
+  locations.firstElementChild.focus();return true;
+ }
+ resultsJump.onclick=focusResults;
+ search.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&focusResults())e.preventDefault();
+ };
  const orientation=document.createElement('details');orientation.id='mapOrientation';
  const orientationTitle=document.createElement('summary');orientationTitle.textContent='Where am I on the map?';
  const orientationInfo=document.createElement('p');orientationInfo.id='mapOrientationInfo';
@@ -92,7 +105,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
   orientation.hidden=view==='safari';if(orientation.hidden)orientation.open=false;
   searchBox.hidden=view==='safari';clear.hidden=!query&&!rewardsOnly;clear.textContent=rewardsOnly?'Clear search and filter':'Clear search';collect.setAttribute('aria-pressed',String(rewardsOnly));scenic.setAttribute('aria-pressed',String(query==='scenic'&&!rewardsOnly));crafts.setAttribute('aria-pressed',String(query==='craft activity'&&!rewardsOnly));dialog.classList.toggle('map-searching',(!!query||rewardsOnly)&&view!=='safari');let resultCount=0;
   const st=rewards();$('#mapSummary').textContent=st.visits+' of '+STATIONS.length+' stations visited · '+st.points+' points';
-  const list=$('#mapLocations');list.replaceChildren();
+  const list=locations;list.replaceChildren();resultsJump.hidden=true;
   // Reuse the background, player arrow and marker nodes until the map view changes.
   for(const marker of placeMarkers)marker.remove();placeMarkers.length=0;
   if(drawnView!==view){drawnView=view;markers.clear();
@@ -132,6 +145,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    play.append(title,hint);play.onclick=()=>bowling.open();list.append(play);
   }
   const searchSummary=rewardsOnly?(resultCount?resultCount+' station'+(resultCount===1?'':'s')+' with arrival points or completed-task points to collect. Nearest first; distances are direct estimates, and walking routes may be longer.':query?'No rewards match this search. Clear search to see all stations.':'No rewards ready to collect. Complete more activities to unlock task points.'):query?(tabletop?(resultCount?resultCount+' walking destination'+(resultCount===1?'':'s')+' and ':'')+'1 activity to play in the map.':resultCount?resultCount+' matching destination'+(resultCount===1?'':'s'):'No destinations found. Try a place name, home, lounge or picnic, or clear the search.'):'Search destinations, find Craft activities or Scenic seats, or choose Rewards to collect.';
+  resultsJump.hidden=!(query||rewardsOnly)||!(resultCount||tabletop);
   count.textContent=searchSummary+(query&&!rewardsOnly&&resultCount>1?' Walking results are nearest first by straight-line distance.':'');
   drawVisitor();
  }

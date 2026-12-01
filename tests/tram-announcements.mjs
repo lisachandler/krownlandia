@@ -11,7 +11,8 @@ function element(){
 }
 globalThis.document={createElement:element,querySelector(s){if(!nodes.has(s))nodes.set(s,element());return nodes.get(s)},head:element(),body:element()};
 const camera=new T.PerspectiveCamera(),scene=new T.Scene(),at=(x,z)=>camera.position.set(x,1.75,z);
-const tram=installTram({scene,camera,beforeBoard(){},pause(){},guideTo(){},canBoard:()=>true,onExit:({x,z})=>at(x,z)});
+let guide=null,allowed=true,starts=0;
+const tram=installTram({scene,camera,beforeBoard(){starts++;},pause(){},guideTo(point){guide=point;},canBoard:()=>allowed,onExit:({x,z})=>at(x,z)});
 const $=s=>document.querySelector(s);
 const pause=$('#tramPause'),cancel=$('#tramCancel'),dock=$('#tramRide'),world=$('#world');
 assert.equal($('#tramAnnouncement').attrs.role,'status');
@@ -31,3 +32,27 @@ pause.onclick();assert.equal(messages.at(-1),'Returned to Meadow Village.');
 tram.open();$('#tramTo-park').onclick();const different=element();different.focus();
 tram.update(30,false);assert.equal(document.activeElement,different);assert.equal(messages.at(-1),'Arrived at Park entrance.');
 console.log('PASS: tram announces intentional transitions without per-frame repetition and returns focus only from disappearing ride controls.');
+
+const oldTarget=$('#tramTo-park'),menu=$('#tramMenu'),body=$('#tramBody');
+for(const stop of tram.stops){
+ const from=tram.stops.find(s=>s!==stop);
+ at(from.x+2.2,from.z);tram.open();
+ const option=$('#tramSkipAnimation'),target=$('#tramTo-'+stop.id);
+ assert.equal(option.checked,false);assert.equal(option.type,'checkbox');
+ assert(body.children.includes($('#tramSkipLabel')));
+ assert.equal($('#tramSkipLabel').htmlFor,'tramSkipAnimation');
+ option.checked=true;tram.open();assert.equal($('#tramSkipAnimation'),option);assert(option.checked);
+ const count=messages.length,before=starts;
+ allowed=false;target.onclick();assert.equal(starts,before);assert(menu.open);allowed=true;
+ $('#tramTo-'+from.id).onclick();assert.equal(starts,before);
+ at(60,25);target.onclick();assert.equal(starts,before);at(from.x+2.2,from.z);
+ oldTarget.onclick();assert.equal(starts,before);
+ target.focus();target.onclick();assert.equal(starts,before+1);assert(!tram.active&&dock.hidden&&!menu.open);
+ assert.equal(camera.position.x,stop.x+2.2);assert.equal(camera.position.y,1.75);assert.equal(camera.position.z,stop.z);
+ assert.equal(messages.length,count+1);assert.equal(messages.at(-1),'Arrived at '+stop.name+'.');
+ assert.equal(document.activeElement,world);target.onclick();assert.equal(starts,before+1);
+ const parked=camera.position.clone();tram.update(1,false);assert(camera.position.equals(parked));
+}
+at(60,25);tram.open();assert(!body.children.includes($('#tramSkipLabel')));
+$('#tramTo-park').onclick();assert.equal(guide.name,'Park entrance tram stop');assert.equal(camera.position.x,60);
+console.log('PASS: explicit one-trip choice, all five arrival platforms, no ride frames, focus, default animated ride, and stale/distant guards.');

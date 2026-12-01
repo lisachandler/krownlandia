@@ -4,3 +4,7 @@
 
 #clubSewing{margin:12px 0}#clubSewing summary{cursor:pointer;padding:10px 0}#clubSewing small{display:block}#clubSewing button[aria-disabled=true]{opacity:.65}
 #sewingPaperGuide{display:block;color:#ffe2a1;min-height:44px;padding-top:10px;text-underline-offset:.2em}#sewingPaperGuide:focus-visible{outline:3px solid #ffe1a0;outline-offset:3px}
+
+#clubGolf{margin-block:12px}#clubGolf summary{cursor:pointer;min-height:44px;align-content:center}#clubGolf button{min-height:44px;white-space:normal}#clubGolf small,#clubGolf a{display:block;margin-block:6px}#clubGolf a{min-height:44px;align-content:center;text-underline-offset:.2em}#clubGolf :focus-visible{outline:3px solid #be8d27;outline-offset:3px}
+
+#crossingHint{min-height:44px}#crossingHint:focus-visible{outline:3px solid #be8d27;outline-offset:3px}

@@ -12,3 +12,5 @@
 #seasonChoices button{flex:1}#seasonChoices button[aria-pressed=true]{background:#e5bf6a;color:#17344d}
 
 #cinemaPaperStoryboard{margin-block:8px}
+
+#cinemaPickerLabel{display:block}#cinemaProgram{font:inherit;min-height:44px;max-width:100%;padding:.35rem .5rem;color:#f8ecd0;background:#173b4b;border:1px solid #aa9466;border-radius:.4rem}#cinemaProgram:focus-visible{outline:3px solid #dfba69;outline-offset:2px}

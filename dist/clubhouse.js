@@ -1,4 +1,30 @@
 import * as T from './vendor/three.module.js';
+
+const crossingStart='SS.MM',crossingGoal='MM.SS';
+function crossingMove(board,from){
+ const to=board.indexOf('.'),distance=to-from,piece=board[from];
+ if(!(piece==='S'&&(distance===1||distance===2)||piece==='M'&&(distance===-1||distance===-2)))return null;
+ const next=board.split('');next[to]=piece;next[from]='.';return next.join('');
+}
+function crossingHint(board,history){
+ // Every legal move advances a piece; no move can return to the same layout.
+ const nextMoves=new Map([[crossingGoal,null]]);
+ function canFinish(layout){
+  if(nextMoves.has(layout))return nextMoves.get(layout)!==-1;
+  for(let from=0;from<layout.length;from++){
+   const next=crossingMove(layout,from);
+   if(next&&canFinish(next)){nextMoves.set(layout,from);return true;}
+  }
+  nextMoves.set(layout,-1);return false;
+ }
+ if(board===crossingGoal)return 'Both pairs already traded ends.';
+ if(canFinish(board)){
+  const from=nextMoves.get(board),piece=board[from]==='S'?'sun':'moon';
+  return 'Try moving the '+piece+' from space '+(from+1)+' to space '+(board.indexOf('.')+1)+'.';
+ }
+ const last=history.findLastIndex(canFinish),count=history.length-last;
+ return 'This layout cannot be finished. Undo '+count+' '+(count===1?'move':'moves')+' to return to a layout you can finish.';
+}
 export function installClubhouse({scene,camera,colliders,pause,rewards,getCurrentSeat=()=>null,getNearbyPlaces=()=>[],getManagedPlaces=()=>[]}){
  const root=new T.Group();root.name='Krownlandia Clubhouse · giant tree';scene.add(root);
  const mat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.9,...extra}),bark=mat('#61452e'),ridge=mat('#493222'),wood=mat('#b28a58'),gold=mat('#cbaa66',{metalness:.3}),green=mat('#365a3b'),cushion=mat('#59766a');
@@ -34,21 +60,23 @@ export function installClubhouse({scene,camera,colliders,pause,rewards,getCurren
  const path=document.createElement('div');path.className='crossing-path';path.setAttribute('role','group');path.setAttribute('aria-label','Five spaces, left to right');
  const message=document.createElement('p');message.id='crossingStatus';message.setAttribute('role','status');
  const undo=document.createElement('button'),restart=document.createElement('button');undo.id='crossingUndo';undo.textContent='Undo move';restart.textContent='Start over';restart.id='crossingReset';
- let stones='SS.MM',history=[];const cells=[],active=()=>game.open&&dialog.open&&canRead();
- function legal(i){const delta=stones.indexOf('.')-i;return stones[i]==='S'?(delta===1||delta===2):stones[i]==='M'&&(delta===-1||delta===-2);}
+ const hint=document.createElement('button');hint.type='button';hint.id='crossingHint';hint.textContent='Ask for a hint';
+ let stones=crossingStart,history=[];const cells=[],active=()=>game.open&&dialog.open&&canRead();
+ const legal=i=>crossingMove(stones,i)!==null;
  function draw(note=''){
   cells.forEach((b,i)=>{const kind=stones[i],label={S:'Sun →',M:'← Moon','.':'Gap'}[kind];b.textContent=label;b.dataset.kind=kind;b.setAttribute('aria-label','Space '+(i+1)+': '+({S:'sun moving right',M:'moon moving left','.':'empty'}[kind]));b.setAttribute('aria-disabled',String(!legal(i)));});
   undo.disabled=history.length===0;restart.disabled=history.length===0;
   const moves=cells.flatMap((_,i)=>legal(i)?[i+1]:[]);
-  message.textContent=(note?note+' ':'')+(stones==='MM.SS'?'Crossing complete! Both pairs traded ends in '+history.length+' moves.':moves.length?'Available spaces to move from: '+moves.join(', ')+'.':'No moves left. Undo a move or start over.');
+  message.textContent=(note?note+' ':'')+(stones===crossingGoal?'Crossing complete! Both pairs traded ends in '+history.length+' moves.':moves.length?'Available spaces to move from: '+moves.join(', ')+'.':'No moves left. Undo a move or start over.');
  }
- for(let i=0;i<5;i++){const b=document.createElement('button');b.id='crossingCell'+i;b.onclick=()=>{if(!active()||!legal(i))return;const gap=stones.indexOf('.'),next=stones.split('');history.push(stones);next[gap]=next[i];next[i]='.';stones=next.join('');draw('Moved '+(i+1)+' to '+(gap+1)+'.');};cells.push(b);path.append(b);}
+ for(let i=0;i<5;i++){const b=document.createElement('button');b.id='crossingCell'+i;b.onclick=()=>{if(!active())return;const next=crossingMove(stones,i);if(!next)return;const gap=stones.indexOf('.');history.push(stones);stones=next;draw('Moved '+(i+1)+' to '+(gap+1)+'.');};cells.push(b);path.append(b);}
+ hint.onclick=()=>{if(active())draw(crossingHint(stones,history));};
  undo.onclick=()=>{if(!active()||!history.length)return;stones=history.pop();draw('Move undone.');if(!history.length)cells[1].focus();};
- function resetGame(){stones='SS.MM';history=[];draw();}
+ function resetGame(){stones=crossingStart;history=[];draw();}
  restart.onclick=()=>{if(!active()||restart.disabled)return;resetGame();cells[1].focus();};
  const crossingPaper=document.createElement('a');crossingPaper.id='crossingPaperGuide';crossingPaper.href='/reports/crossing-stones.html';crossingPaper.target='_blank';crossingPaper.rel='noopener';crossingPaper.textContent='Try Crossing Stones without 3D (new tab)';
  const crossingPaperRow=document.createElement('p');crossingPaperRow.append(crossingPaper);
- game.append(summary,rules,path,message,undo,restart,credit,crossingPaperRow);
+ game.append(summary,rules,path,message,hint,undo,restart,credit,crossingPaperRow);
  const sewing=document.createElement('details');sewing.id='clubSewing';
  const sewingTitle=document.createElement('summary');sewingTitle.textContent='Sewing Club · Stitch sampler';
  const sewingCredit=document.createElement('small');sewingCredit.textContent='Sewing Club · @lisachandler, page 16. The sampler and its Clubhouse placement are prototype choices.';
@@ -73,10 +101,40 @@ export function installClubhouse({scene,camera,colliders,pause,rewards,getCurren
  clear.onclick=()=>{if(sewingActive()&&stitched){stitched=0;drawSewing();short.focus();}};
  const paperSampler=document.createElement('a');paperSampler.id='sewingPaperGuide';paperSampler.href='reports/village-craft-guide.html#sewing-club';paperSampler.target='_blank';paperSampler.rel='noopener';paperSampler.textContent='Try the paper or spoken sampler (new tab)';
  sewing.append(sewingTitle,sewingRules,short,long,sewingStatus,unpick,clear,sewingCredit,paperSampler);
- dialog.replaceChildren(title,intro,actions,story,status,reward,game,sewing,nearby,managed,close);
+ const golf=document.createElement('details');golf.id='clubGolf';
+ const golfSummary=document.createElement('summary');golfSummary.textContent='Practice golf route';
+ const golfRules=document.createElement('p');golfRules.textContent='Choose Short or Long to move one stroke. Try reaching the cup in two strokes, using only short shots, or passing through Far green.';
+ const golfStatus=document.createElement('p');golfStatus.id='clubGolfStatus';golfStatus.setAttribute('role','status');golfStatus.setAttribute('aria-atomic','true');
+ const golfPaper=document.createElement('a');golfPaper.id='clubGolfPaper';golfPaper.href='/reports/golf-route-practice.html';golfPaper.target='_blank';golfPaper.rel='noopener';golfPaper.textContent='Read the layout and check solutions (new tab)';
+ const golfCredit=document.createElement('small');golfCredit.textContent='Inspired by the Pines and Bluffs Golf Courses (historical inventory, page 11). This tabletop puzzle is a prototype; no courses, rewards or saved results are added.';
+ const golfMap={Tee:['Bend','Near green'],Bend:['Near green','Far green'],'Near green':['Cup','Far green'],'Far green':['Cup','Bend']};
+ let spot='Tee',strokes=0,farGreen=false;
+ const golfActive=()=>golf.open&&dialog.open&&canRead();
+ const golfButtons=['Short','Long'].map((label,i)=>{
+  const b=document.createElement('button');b.type='button';b.id='clubGolf'+label;
+  b.onclick=()=>{
+   if(!golfActive()||b.disabled)return;
+   spot=golfMap[spot][i];strokes++;farGreen ||= spot==='Far green';renderGolf();
+   if(spot==='Cup')golfReset.focus();
+  };
+  return b;
+ });
+ const golfReset=document.createElement('button');golfReset.id='clubGolfReset';golfReset.type='button';golfReset.textContent='Return to the tee';
+ golfReset.onclick=()=>{if(!golfActive()||golfReset.disabled)return;resetGolf();golfButtons[0].focus();};
+ function renderGolf(){
+  golfButtons.forEach((b,i)=>{
+   const target=golfMap[spot]?.[i];b.disabled=!target;
+   const shot=i===0?'Short':'Long';b.textContent=target?shot+' to '+target:shot+' shot';
+  });
+  golfReset.disabled=strokes===0;
+  golfStatus.textContent=(spot==='Cup'?'At the cup':'Current spot: '+spot)+' · '+strokes+(strokes===1?' stroke.':' strokes.')+(farGreen?' Far green visited.':'');
+ }
+ function resetGolf(){spot='Tee';strokes=0;farGreen=false;renderGolf();}
+ golf.append(golfSummary,golfRules,golfStatus,...golfButtons,golfReset,golfCredit,golfPaper);
+ dialog.replaceChildren(title,intro,actions,story,status,reward,game,sewing,golf,nearby,managed,close);
  let managedRevision=0;
  function refreshManaged(){const revision=++managedRevision;managed.open=false;managedList.replaceChildren();for(const point of getManagedPlaces()){const row=document.createElement('p'),label=document.createElement('span'),button=document.createElement('button');label.textContent=point.name+' · Place manager: '+point.manager;button.id='clubhouseManaged-'+point.id;button.textContent='Walk to '+point.name;button.onclick=()=>{if(button.disabled||revision!==managedRevision||!canRead()||!dialog.open)return;pause();rewards.guideToPoint({x:point.x,z:point.z,name:point.name});dialog.close();};row.append(label,button);managedList.append(row);}managed.hidden=managedList.children.length===0;}
  let nearbyRevision=0;
  function refreshNearby(){const revision=++nearbyRevision;nearby.open=false;nearbyList.replaceChildren();for(const point of getNearbyPlaces()){const button=document.createElement('button');button.id='clubhouseWalk-'+point.id;button.textContent='Walk to '+point.name;button.onclick=()=>{if(button.disabled||revision!==nearbyRevision||!canRead()||!dialog.open)return;pause();rewards.guideToPoint({x:point.x,z:point.z,name:point.name});dialog.close();};nearbyList.append(button);}nearby.hidden=nearbyList.children.length===0;}
- return {seats,boardPoint,get near(){return near()},get isOpen(){return dialog.open},open(){if(!canRead()||dialog.open)return false;pause();story.textContent='Choose a topic to explore the spirit of caring for a community place.';refresh();refreshNearby();refreshManaged();game.open=false;resetGame();sewing.open=false;stitched=0;drawSewing();dialog.showModal();return true;}};
+ return {seats,boardPoint,get near(){return near()},get isOpen(){return dialog.open},open(){if(!canRead()||dialog.open)return false;pause();story.textContent='Choose a topic to explore the spirit of caring for a community place.';refresh();refreshNearby();refreshManaged();game.open=false;resetGame();sewing.open=false;stitched=0;drawSewing();golf.open=false;resetGolf();dialog.showModal();return true;}};
 }

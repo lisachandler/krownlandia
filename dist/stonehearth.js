@@ -20,7 +20,42 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  const positions=['Top left','Top right','Bottom left','Bottom right'];positions.forEach((name,i)=>button('tile'+i,name,tiles,()=>{values[i]=selected;render();}));
  button('finish','Finish pattern',controls,()=>{finished=true;render();buttons.reset.focus();});button('reset','Clear / start another',controls,()=>{values=Array(4).fill(null);finished=false;render();buttons.Smooth.focus();});
  function render(){positions.forEach((name,i)=>{const b=buttons['tile'+i];b.textContent=name+': '+(values[i]||'empty');b.disabled=finished;b.dataset.surface=values[i]||'';});for(const s of ['Smooth','Striped']){buttons[s].disabled=finished;buttons[s].setAttribute('aria-pressed',String(selected===s));}buttons.finish.disabled=finished||values.some(v=>!v);buttons.reset.disabled=values.every(v=>!v);status.textContent=(finished?'Finished pattern. ':selected+' surface selected. ')+positions.map((p,i)=>p+': '+(values[i]||'empty')).join('; ')+'.';}
+ // The tabletop exercise stays separate from the existing surface pattern.
+ const arch=document.createElement('details');arch.id='stonehearthArch';
+ const archTitle=document.createElement('summary');archTitle.textContent='Assemble a model arch';
+ const archHelp=document.createElement('p');archHelp.textContent='Fit the paper pieces in order. Set a stand, place both sides in either order, add the keystone, then remove the stand. This is an imaginary model, not building instructions.';
+ const archStatus=document.createElement('p');archStatus.id='stonehearthArchStatus';archStatus.setAttribute('role','status');archStatus.setAttribute('aria-atomic','true');
+ const archControls=document.createElement('div');
+ const steps=[
+  {id:'stand',label:'Set the model stand',needs:[],early:''},
+  {id:'left',label:'Place the left side',needs:['stand'],early:'Set the model stand first.'},
+  {id:'right',label:'Place the right side',needs:['stand'],early:'Set the model stand first.'},
+  {id:'key',label:'Add the keystone',needs:['left','right'],early:'Place both sides before adding the keystone.'},
+  {id:'lift',label:'Remove the stand',needs:['key'],early:'Add the keystone before removing the stand.'}
+ ];
+ const placed=new Set(),archButtons=[];
+ const archActive=()=>dialog.open&&arch.open&&near()&&canUse();
+ function showArch(note=''){
+  for(const [i,step] of steps.entries())archButtons[i].setAttribute('aria-disabled',String(placed.has(step.id)));
+  archReset.setAttribute('aria-disabled',String(!placed.size));
+  const remaining=steps.filter(step=>!placed.has(step.id)&&step.needs.every(id=>placed.has(id))).map(step=>step.label);
+  const recap=steps.filter(step=>placed.has(step.id)).map(step=>step.label);
+  archStatus.textContent=(note?note+' ':'')+(placed.has('lift')?'Model arch complete.':'Next: '+remaining.join(' or ')+'.')+(recap.length?' Steps done: '+recap.join('; ')+'.':'');
+ }
+ for(const step of steps){
+  const b=document.createElement('button');b.id='stonehearthArch-'+step.id;b.type='button';b.textContent=step.label;
+  b.onclick=()=>{
+   if(!archActive()||placed.has(step.id))return;
+   if(!step.needs.every(id=>placed.has(id))){showArch(step.early);return;}
+   placed.add(step.id);showArch();
+  };
+  archButtons.push(b);archControls.append(b);
+ }
+ const archReset=document.createElement('button');archReset.id='stonehearthArch-reset';archReset.type='button';archReset.textContent='Start the model again';
+ archReset.onclick=()=>{if(!archActive()||!placed.size)return;placed.clear();showArch();archButtons[0].focus();};
+ const paper=document.createElement('a');paper.id='stonehearthArchPaper';paper.href='reports/village-craft-guide.html#stonehearth-arch';paper.target='_blank';paper.rel='noopener';paper.textContent='Try the paper or spoken model (new tab)';
+ arch.append(archTitle,archHelp,archControls,archStatus,archReset,paper);showArch();
  const close=document.createElement('button');close.id='stonehearthClose';close.textContent='Return to the courtyard';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{pause();document.querySelector('#interact')?.focus();});
- panel.append(summary,help,tiles,controls,status);dialog.append(title,note,panel,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='stonehearth.css';document.head.append(css);render();
- return {point,bounds,root,get near(){return near()},get isOpen(){return dialog.open},open(){if(!near()||!canUse()||dialog.open||document.querySelector('dialog[open]')?.open)return false;pause();panel.open=false;dialog.showModal();close.focus();return true;}};
+ panel.append(summary,help,tiles,controls,status);dialog.append(title,note,panel,arch,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='stonehearth.css';document.head.append(css);render();
+ return {point,bounds,root,get near(){return near()},get isOpen(){return dialog.open},open(){if(!near()||!canUse()||dialog.open||document.querySelector('dialog[open]')?.open)return false;pause();panel.open=false;arch.open=false;dialog.showModal();close.focus();return true;}};
 }

@@ -35,30 +35,50 @@ export function installLibrary({scene,camera,colliders,pause,rewards,getNearbyPl
  const cineNode=(tag,id,text)=>{const el=document.createElement(tag);el.id=id;el.textContent=text;return el;};
  const summary=cineNode('summary','cinemaSummary','KROWN Cinema · storyboard');
  const film=cineNode('h3','cinemaTitle','A Drop in the Plaza');
+ const pickerLabel=cineNode('label','cinemaPickerLabel','Choose a storyboard');pickerLabel.htmlFor='cinemaProgram';
+ const picker=cineNode('select','cinemaProgram','');
  const label=cineNode('p','cinemaShot','');label.setAttribute('role','status');label.setAttribute('aria-atomic','true');
  const frameArt=cineNode('div','cinemaDrawing','');frameArt.setAttribute('aria-hidden','true');
  const desc=cineNode('p','cinemaDescription',''),caption=cineNode('p','cinemaCaption','');
  const prev=cineNode('button','cinemaPrev','Previous shot'),next=cineNode('button','cinemaNext','Next shot');prev.type=next.type='button';
  const controls=cineNode('div','cinemaControls','');controls.append(prev,next);
- const shots=[
+ const plazaShots=[
  ['Wide','A wide oval basin surrounds the fountain’s stacked tiers.','From the plaza, the basin looks wide enough to hold the sky.','<ellipse cx="120" cy="90" rx="98" ry="17"/><ellipse cx="120" cy="88" rx="87" ry="11"/><path d="M114 86V68q-29-2-32-12h76q-3 10-32 12v18M116 55V40q-15-1-18-8h44q-3 7-18 8v15"/><path class="spray" d="M120 31Q94 1 71 72m49-41q26-30 49 41"/>'],
  ['Close','A curved stream breaks into small beads. A single drop hangs over the rim.','Up close, the arc breaks into beads. One hangs above the rim.','<path class="spray" d="M-8 114Q54-12 128 34"/><g fill="#b6eff1" stroke="none"><circle cx="143" cy="42" r="3"/><circle cx="156" cy="53" r="2.5"/><path d="M177 61q-12 17 0 19q12-2 0-19"/></g><path d="M122 109q64-20 132-17"/>'],
  ['Detail','Three concentric ripples widen around a point on the water.','The drop is gone. A circle widens where it fell.','<g class="spray"><ellipse cx="116" cy="66" rx="17" ry="6"/><ellipse cx="116" cy="66" rx="47" ry="16"/><ellipse cx="116" cy="66" rx="86" ry="30"/></g>']
  ];
- let shot=0;
- function drawShot(i){shot=i;const [name,description,line,art]=shots[i];label.textContent='Shot '+(i+1)+' of 3 · '+name;
+ const riverShots=[["Wide","A low bridge spans the river. A small lantern boat waits beside the near bank.","At the bank, one little light is ready to follow the current.","<path d=\"M1 92h238M0 113h240M30 87v-16q90-71 180 0v16M26 70q94-75 188 0M62 53v13m116-13v13\"/><path d=\"M30 99h28l-6 5H36zM43 97v-7h5v7\"/><path class=\"spray\" d=\"M83 99h31m20 8h48m15-9h17\"/>"],["Close","A paper lantern sits inside the boat. Two short lines of water trail behind the hull.","The boat turns toward the bridge, carrying its small square of light.","<path d=\"M47 77h146l-25 22H74zM88 77V42h55v35m-62-35 35-19 35 19m-47 0v35m23-35v35\"/><circle class=\"spray\" cx=\"116\" cy=\"57\" r=\"8\"/><path class=\"spray\" d=\"M18 89h31m140 14h39M29 108h29\"/>"],["Detail","The lantern’s reflection breaks into three bright marks in the ripples.","The boat slips onward. The river keeps the light for a moment longer.","<path d=\"M15 35q45 12 97 0t108 0M2 63q60 12 120 0t110 0M21 93q52 12 101 0t99 0\"/><path class=\"spray\" d=\"M106 38h21m-29 25h41m-32 30h20\"/>"]];
+ const programs=[
+  {title:'A Drop in the Plaza',anchor:'drop-in-the-plaza',shots:plazaShots},
+  {title:'A Light Across Riverbend',anchor:'light-across-riverbend',shots:riverShots}
+ ];
+ for(const [i,program] of programs.entries()){const option=document.createElement('option');option.value=String(i);option.textContent=program.title;picker.append(option);}
+ let shot=0,programIndex=0;
+ const canWatch=()=>cinema.open&&dialog.open&&canRead();
+ function drawShot(i){shot=i;const {shots}=programs[programIndex];const [name,description,line,art]=shots[i];label.textContent='Shot '+(i+1)+' of '+shots.length+' · '+name;
   frameArt.innerHTML='<svg viewBox="0 0 240 120" focusable="false"><g fill="none" stroke="#f3d597" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+art+'</g></svg>';desc.textContent=description;caption.textContent=line;
   prev.disabled=i===0;next.disabled=i===shots.length-1;
  }
- function moveShot(step){if(!cinema.open||!dialog.open||!canRead())return;const i=shot+step;if(i<0||i>=shots.length)return;drawShot(i);if(next.disabled)prev.focus();else if(prev.disabled)next.focus();}
+ function moveShot(step){if(!canWatch())return;const i=shot+step;if(i<0||i>=programs[programIndex].shots.length)return;drawShot(i);if(next.disabled)prev.focus();else if(prev.disabled)next.focus();}
  prev.onclick=()=>moveShot(-1);next.onclick=()=>moveShot(1);
- cinema.ontoggle=()=>{if(cinema.open){drawShot(0);}else if(dialog.open&&cinemaWasOpen){summary.focus();}cinemaWasOpen=cinema.open;};
+ function selectProgram(i){
+  programIndex=i;picker.value=String(i);
+  const program=programs[i];film.textContent=program.title;
+  paperStoryboard.href='reports/arts-sampler.html#'+program.anchor;
+  drawShot(0);
+ }
+ picker.onchange=()=>{
+  const i=programs.findIndex((_,index)=>picker.value===String(index));
+  if(!canWatch()||i<0){picker.value=String(programIndex);return;}
+  if(i!==programIndex)selectProgram(i);
+ };
+ cinema.ontoggle=()=>{if(cinema.open&&canWatch()){selectProgram(0);}else if(!cinema.open&&dialog.open&&cinemaWasOpen){summary.focus();}cinemaWasOpen=cinema.open;};
  let cinemaWasOpen=false;
  const sampler=cineNode('a','cinemaArtsSampler','Try your own three-shot story (new tab)');
  sampler.href='reports/arts-sampler.html#storyboard';sampler.target='_blank';sampler.rel='noopener';
  const paperStoryboard=cineNode('a','cinemaPaperStoryboard','Read all three shots without 3D (new tab)');
  paperStoryboard.href='reports/arts-sampler.html#drop-in-the-plaza';paperStoryboard.target='_blank';paperStoryboard.rel='noopener';
- cinema.append(summary,film,label,frameArt,desc,caption,controls,cineNode('small','cinemaCredit','KROWN Cinema idea: @laloreto. Storyboard and drawings created for this park prototype.'),paperStoryboard,sampler);
+ cinema.append(summary,pickerLabel,picker,film,label,frameArt,desc,caption,controls,cineNode('small','cinemaCredit','KROWN Cinema idea: @laloreto. Storyboard and drawings created for this park prototype.'),paperStoryboard,sampler);
  const seasons=cineNode('details','librarySeasons','');
  const seasonsTitle=cineNode('summary','librarySeasonsTitle','Four Seasons · illustrated exhibit');
  const seasonsCredit=cineNode('p','librarySeasonsCredit','Four Seasons idea: @Jauregui9821, page 15. These four views of an imagined park path are new illustrations for the prototype.');

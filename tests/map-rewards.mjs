@@ -4,7 +4,7 @@ import {STATIONS} from '../dist/rewards-core.js';
 import {installParkMap} from '../dist/park-map.js';
 
 const nodes=new Map();
-function element(){return {children:[],style:{},attributes:{},classList:{toggle(){}},set id(v){nodes.set('#'+v,this)},append(...items){for(const item of items)item.parentElement=this;this.children.push(...items)},replaceChildren(...items){this.children=items},setAttribute(k,v){this.attributes[k]=v},remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(item=>item!==this);},focus(){document.activeElement=this},showModal(){this.open=true},close(){this.open=false}};}
+function element(){return {children:[],get firstElementChild(){return this.children[0]??null},style:{},attributes:{},classList:{toggle(){}},set id(v){nodes.set('#'+v,this)},append(...items){for(const item of items)item.parentElement=this;this.children.push(...items)},replaceChildren(...items){this.children=items},setAttribute(k,v){this.attributes[k]=v},remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(item=>item!==this);},focus(){document.activeElement=this},showModal(){this.open=true},close(){this.open=false}};}
 globalThis.document={head:element(),body:element(),createElement:element,querySelector(s){if(!nodes.has(s))nodes.set(s,element());return nodes.get(s)}};
 const $=s=>document.querySelector(s);
 let state={visits:0,points:0,claims:[],done:[]},paused=0,guided=null;
@@ -184,3 +184,26 @@ assert.equal(rows()[0].children[0].textContent,'Far walk','reopening uses the la
 find('');
 assert.deepEqual(rows().map(row=>row.children[0].textContent),STATIONS.map((s,i)=>(i+1)+'. '+s.name));
 console.log('PASS: map search interleaves nearby stations and other destinations while unfiltered station order stays intact.');
+
+const jump=$('#mapResultsJump');
+const pressEnter=(options={})=>{
+ let prevented=false;
+ search.onkeydown({key:'Enter',...options,preventDefault(){prevented=true}});
+ return prevented;
+};
+const beforeJump={guided,walk,selected:map.selected,progress:JSON.stringify(state)};
+assert(jump.hidden,'unfiltered map does not show a search-results shortcut');
+search.focus();find('scenic');
+assert(!jump.hidden);assert.equal(document.activeElement,search,'typing keeps focus in the field');
+assert.equal(pressEnter({isComposing:true}),false);assert.equal(document.activeElement,search);
+assert(pressEnter());assert.equal(document.activeElement,rows()[0]);assert(map.isOpen);
+find('bowling');jump.onclick();
+assert.equal(document.activeElement,rows()[0]);assert.equal(rows()[0],$('#mapPlayBowling'));assert(!card.open);
+find('missing destination');search.focus();assert(jump.hidden);assert.equal(pressEnter(),false);jump.onclick();
+assert.equal(document.activeElement,search);
+$('#mapCollectRewards').onclick();assert(!jump.hidden);jump.onclick();assert.equal(document.activeElement,rows()[0]);
+$('#mapViewsafari').onclick();assert(jump.hidden);assert.equal(pressEnter(),false);
+$('#mapViewcourtyard').onclick();assert(!jump.hidden);
+$('#mapClose').onclick();assert.equal(pressEnter(),false);
+assert.deepEqual({guided,walk,selected:map.selected,progress:JSON.stringify(state)},beforeJump);
+console.log('PASS: explicit map result focus for search, rewards and bowling, with no automatic route, activity or progress change.');

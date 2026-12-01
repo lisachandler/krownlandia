@@ -13,21 +13,48 @@ export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBo
  function say(text){if(announcement.textContent!==text)announcement.textContent=text;}
  function rideStatus(paused){const text=(paused?'Paused · ':'Riding to ')+ride.to.name;if(status.textContent!==text)status.textContent=text;return text;}
  const css=document.createElement('link');css.rel='stylesheet';css.href='tram.css';document.head.append(css);const nav=document.createElement('button');nav.id='tramButton';nav.textContent='Village tram';$('nav').append(nav);
- let ride=null,manualPause=false,lookYaw=0,lookPitch=0;
+ let ride=null,manualPause=false,lookYaw=0,lookPitch=0,menuRevision=0;
  const nearest=()=>stops.find(s=>Math.hypot(camera.position.x-s.x,camera.position.z-s.z)<4)||null;
  const forestBranch=[{x:7,z:116},{x:7,z:96},{x:0,z:96},{x:0,z:76}];
  const branch=s=>s.id==='eldergrove'?[s,{x:0,z:136},{x:7,z:136},...forestBranch]:s.id==='woodland'?[s,...forestBranch]:[s,{x:0,z:76}];
  // Join at the first shared junction, so neighboring forest stops avoid a trip back to the park.
  function route(a,b){const aa=branch(a),bb=branch(b);const ai=aa.findIndex(p=>bb.some(q=>p.x===q.x&&p.z===q.z)),bi=bb.findIndex(q=>q.x===aa[ai].x&&q.z===aa[ai].z);return [...aa.slice(0,ai+1),...bb.slice(0,bi).reverse()].filter((p,i,arr)=>!i||Math.hypot(p.x-arr[i-1].x,p.z-arr[i-1].z)>.01);}
- function finish(s,reason){
+ function finish(s,reason,focusWorld=false){
   const hadRideFocus=document.activeElement===toggle||document.activeElement===cancel;
   ride=null;manualPause=false;dock.hidden=true;car.position.set(s.x,0,s.z);onExit({x:s.x+2.2,z:s.z});
   if(reason)say((reason==='return'?'Returned to ':'Arrived at ')+s.name+'.');
   else say('');
-  if(hadRideFocus)$('#world')?.focus();
+  if(focusWorld||hadRideFocus)$('#world')?.focus();
  }
- function board(destination){const from=nearest();if(!from||from.id===destination.id||ride||!canBoard())return false;beforeBoard();ride={from,to:destination,path:route(from,destination),segment:0,t:0};lookYaw=lookPitch=0;manualPause=false;toggle.textContent='Pause';car.position.set(from.x,0,from.z);dialog.close();dock.hidden=false;say(rideStatus(false)+'.');toggle.focus();return true;}
- function render(){body.replaceChildren();const here=nearest(),p=document.createElement('p');p.textContent=ride?'A trip is in progress.':here?'Board at '+here.name+'. Choose your destination.':'Choose a stop for walking directions. Board when you arrive.';body.append(p);for(const s of stops){const b=document.createElement('button');b.id='tramTo-'+s.id;b.textContent=(here?'Ride to ':'Guide me to ')+s.name;b.disabled=!!ride||here?.id===s.id;b.onclick=()=>{if(here)board(s);else{guideTo({x:s.x+2.2,z:s.z,name:s.name+' tram stop'});dialog.close();}};body.append(b);}}
- function open(){pause();render();dialog.showModal();}nav.onclick=open;toggle.onclick=()=>{if(!ride)return;manualPause=!manualPause;toggle.textContent=manualPause?'Resume':'Pause';say(rideStatus(manualPause)+'.');};cancel.onclick=()=>{if(ride)finish(ride.from,'return');};
+ function board(destination,skipAnimation=false){
+  const from=nearest();if(!from||from.id===destination.id||ride||!canBoard())return false;
+  beforeBoard();
+  if(skipAnimation){dialog.close();finish(destination,'arrival',true);return true;}
+  ride={from,to:destination,path:route(from,destination),segment:0,t:0};lookYaw=lookPitch=0;manualPause=false;toggle.textContent='Pause';
+  car.position.set(from.x,0,from.z);dialog.close();dock.hidden=false;say(rideStatus(false)+'.');toggle.focus();return true;
+ }
+ function render(){
+  const revision=++menuRevision;
+  body.replaceChildren();const here=nearest(),p=document.createElement('p');
+  p.textContent=ride?'A trip is in progress.':here?'Board at '+here.name+'. Choose your destination.':'Choose a stop for walking directions. Board when you arrive.';body.append(p);
+  let skip=null;
+  if(here&&!ride){
+   skip=document.createElement('input');skip.id='tramSkipAnimation';skip.type='checkbox';skip.checked=false;
+   const label=document.createElement('label');label.id='tramSkipLabel';label.htmlFor='tramSkipAnimation';
+   const text=document.createElement('span');text.textContent='Skip the ride animation for this trip';
+   label.append(skip,text);body.append(label);
+  }
+  for(const stop of stops){
+   const b=document.createElement('button');b.id='tramTo-'+stop.id;b.type='button';
+   b.textContent=(here?'Ride to ':'Guide me to ')+stop.name;b.disabled=!!ride||here?.id===stop.id;
+   b.onclick=()=>{
+    if(!dialog.open||revision!==menuRevision||b.disabled||ride)return;
+    if(here){if(nearest()?.id===here.id)board(stop,skip?.checked===true);}
+    else{guideTo({x:stop.x+2.2,z:stop.z,name:stop.name+' tram stop'});dialog.close();}
+   };
+   body.append(b);
+  }
+ }
+ function open(){if(dialog.open)return;pause();if(!ride)say('');render();dialog.showModal();}nav.onclick=open;toggle.onclick=()=>{if(!ride)return;manualPause=!manualPause;toggle.textContent=manualPause?'Resume':'Pause';say(rideStatus(manualPause)+'.');};cancel.onclick=()=>{if(ride)finish(ride.from,'return');};
  return {stops,route,open,board,get near(){return nearest()},get active(){return !!ride},get isOpen(){return dialog.open},cancel(){if(ride)finish(ride.from);},look(dx,dy){lookYaw-=dx*.004;lookPitch=Math.max(-1.1,Math.min(1.1,lookPitch-dy*.004));},update(dt,paused){if(!ride)return;let remaining=paused||manualPause?0:dt*7;while(ride&&remaining>0){const a=ride.path[ride.segment],b=ride.path[ride.segment+1],length=Math.hypot(b.x-a.x,b.z-a.z),step=Math.min(remaining,length-ride.t);ride.t+=step;remaining-=step;if(ride.t>=length){ride.segment++;ride.t=0;if(ride.segment===ride.path.length-1){finish(ride.to,'arrival');return;}}}if(!ride)return;const a=ride.path[ride.segment],b=ride.path[ride.segment+1],t=ride.t/Math.hypot(b.x-a.x,b.z-a.z);car.position.set(a.x+(b.x-a.x)*t,0,a.z+(b.z-a.z)*t);car.rotation.y=Math.atan2(-(b.x-a.x),-(b.z-a.z));camera.position.set(car.position.x,2.05,car.position.z);camera.rotation.set(lookPitch,car.rotation.y+lookYaw,0);rideStatus(manualPause||paused);}};
 }

@@ -11,6 +11,8 @@ export function installJourney({scene,camera,colliders,pause,onExit,guideTo=()=>
  label('THE GREAT JOURNEY',-32,3.8,-38,8);
  for(const x of [-36,-28])part(new T.CylinderGeometry(.18,.25,4,12),gold,x,2,-38);
  const curve=new T.CatmullRomCurve3(points);
+ const ridePosition=new T.Vector3(),returnFocus=points[7].clone().setY(1.8);
+ let lastCurvePosition=-1;
  part(new T.TubeGeometry(curve,180,.14,8,false),gold,0,0,0);
  for(let i=0;i<6;i++){
   const p=points[i+1],center=new T.Vector3(-33,0,-53),out=p.clone().sub(center).setY(0).normalize();
@@ -53,8 +55,12 @@ export function installJourney({scene,camera,colliders,pause,onExit,guideTo=()=>
  $('#journeyExit').onclick=exit;
  function board(){if(model.start()){manualPause=false;finished=false;pause();wasActive=true;signature='';for(const e of exhibits)e.userData.activated=false;render();return true;}return false;}
  function update(dt,paused){if(finished&&Math.hypot(camera.position.x+29,camera.position.z+33)>8)finished=false;if(!paused&&!manualPause)model.tick(dt);const s=model.state();if(wasActive&&!s.active)finish(true);
-  if(s.active){const returning=s.phase==='return',index=returning?6:s.stop,t=s.phase==='stop'?1:s.progress,smooth=t*t*(3-2*t);camera.position.copy(curve.getPoint((index+smooth)/7));camera.position.y=1.8;
-   const focus=returning?points[7].clone().setY(1.8):looks[s.stop];camera.lookAt(focus);car.position.copy(camera.position).setY(.35);car.rotation.y=camera.rotation.y;
+  if(s.active){const returning=s.phase==='return',index=returning?6:s.stop,t=s.phase==='stop'?1:s.progress,smooth=t*t*(3-2*t);const curvePosition=(index+smooth)/7;
+   if(curvePosition!==lastCurvePosition){
+    curve.getPoint(curvePosition,ridePosition);ridePosition.y=1.8;lastCurvePosition=curvePosition;
+   }
+   // The world resets the camera rotation each frame, even when the ride is held.
+   camera.position.copy(ridePosition);camera.lookAt(returning?returnFocus:looks[s.stop]);car.position.copy(camera.position).setY(.35);car.rotation.y=camera.rotation.y;
   }
   const blend=1-Math.exp(-dt*4);
   if(!manualPause)for(const {userData:{activated,display,mat}} of exhibits){

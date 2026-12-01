@@ -67,3 +67,35 @@ assert.equal(dynamicGuide(0,{x:0,z:0},farTarget,true).unreachable,true);
 gateClosed=false;
 assert(!dynamicGuide(1600,{x:0,z:0},farTarget,true).unreachable,'dynamic collision providers retain stationary retries');
 console.log('PASS: unchanged fixed routes stay idle; movement, destination changes and dynamic obstructions still recover.');
+
+const idleScene=new T.Scene(),idleGuide=installNavigation({scene:idleScene,blocked:()=>false,staticEdges:true});
+const idleTrail=idleScene.getObjectByName('Walking guidance trail');
+const pos=new T.Vector3(0,1.75,18),goal={x:0,z:72,name:'Village trail'};
+idleGuide(0,pos,goal,true);
+const expected=idleGuide(16,pos,goal,true), countIdle=idleTrail.count, matrixVersion=idleTrail.instanceMatrix.version;
+assert(countIdle>12);
+const hypot=Math.hypot;let distances=0;
+Math.hypot=(...args)=>{distances++;return hypot(...args);};
+try{
+ for(let i=0;i<60;i++){
+  pos.y=i/10;
+  const actual=idleGuide(32+i*16,pos,goal,true);
+  assert.equal(actual,expected);
+ }
+ assert(distances<=60,'waiting does not rescan each route skip distance and marker segment');
+ assert.equal(idleTrail.count,countIdle);assert.equal(idleTrail.instanceMatrix.version,matrixVersion);
+ assert.equal(idleGuide(1000,pos,goal,false,false),null);assert(!idleTrail.visible);
+ assert.equal(idleGuide(1016,pos,goal,true,true),expected);assert(idleTrail.visible);
+ const textOnly=idleGuide(1032,pos,goal,false,true);assert.deepEqual(textOnly,expected);assert(!idleTrail.visible);
+ distances=0;
+ for(let i=1;i<=40;i++)assert.equal(idleGuide(1032+i*16,pos,goal,false,true),textOnly);
+ assert(distances<=40);assert.equal(idleTrail.instanceMatrix.version,matrixVersion);
+ const shown=idleGuide(1700,pos,goal,true);assert.deepEqual(shown,expected);assert(idleTrail.visible);
+ assert.equal(idleTrail.instanceMatrix.version,matrixVersion);
+ pos.z+=1;const afterMove=idleGuide(1800,pos,goal,true);assert(afterMove.distance<expected.distance);
+ assert.notEqual(afterMove,expected);assert(idleTrail.count<countIdle);
+ const newGoal={x:7,z:80};assert.notDeepEqual(idleGuide(1820,pos,newGoal,true),afterMove);
+ assert.equal(idleGuide(1840,pos,null,true),null);assert(!idleTrail.visible);
+ assert(idleGuide(1860,pos,newGoal,true).distance>0);assert(idleTrail.visible);
+}finally{Math.hypot=hypot;}
+console.log('PASS: stationary route measurements are no longer scanned for visible or text-only guidance; transitions, distances and marker reuse stay consistent.');

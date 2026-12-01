@@ -40,6 +40,50 @@ $('#clubhouseClose').onclick();$('#crossingReset').onclick();assert.match(status
 assert(club.open());assert(!panel.open);assert.equal(status.textContent,first);assert.equal(JSON.stringify(a.getState().rewards),progress);
 console.log('PASS: Game Club legal and blocked moves, eight-move solution, undo, reset, range, reopen and unchanged rewards.');
 
+// Walk every legal play history, using the paper solutions as the independent oracle.
+const hint=$('#crossingHint'),undo=$('#crossingUndo');
+const board=()=>[0,1,2,3,4].map(i=>$('#crossingCell'+i).dataset.kind).join('');
+hint.onclick();assert.equal(status.textContent,first);
+panel.open=true;a.camera.position.set(0,1.75,0);hint.onclick();assert.equal(status.textContent,first);
+a.camera.position.set(p.x,1.75,p.z);
+const solutions=[solution,solution.map(space=>6-space)];
+const viable=path=>solutions.filter(full=>path.every((space,i)=>full[i]===space));
+let checked=0,wrongWithMoves=0,deepUndo=0,goals=0;
+function traverse(path=[]){
+ const before=board(),legal=[1,2,3,4,5].filter(space=>{
+  const gap=before.indexOf('.'),delta=gap-(space-1);
+  return before[space-1]==='S'?[1,2].includes(delta):before[space-1]==='M'&&[-1,-2].includes(delta);
+ });
+ hint.focus();hint.onclick();checked++;
+ assert.equal(board(),before,'hint does not move any piece');
+ assert.equal(document.activeElement,hint,'hint does not move focus');
+ const candidates=viable(path);
+ if(before==='MM.SS'){
+  goals++;assert.match(status.textContent,/already traded ends.*8 moves/);assert(candidates.length>0);
+ }else if(candidates.length){
+  const choice=status.textContent.match(/from space (\d) to space (\d)/);
+  assert(choice,'expected a move suggestion');
+  assert(candidates.some(full=>full[path.length]===Number(choice[1])));
+  assert.equal(Number(choice[2]),before.indexOf('.')+1);
+ }else{
+  const undoCount=Number(status.textContent.match(/Undo (\d+) moves?/ )?.[1]);
+  let expected=1;
+  while(!viable(path.slice(0,path.length-expected)).length)expected++;
+  assert.equal(undoCount,expected);
+  if(expected>1)deepUndo++;
+  if(legal.length)wrongWithMoves++;
+ }
+ for(const from of legal){
+  move(from-1);traverse([...path,from]);undo.onclick();assert.equal(board(),before);
+ }
+}
+traverse();
+assert.equal(goals,2);assert(checked>30&&wrongWithMoves>0&&deepUndo>0);
+$('#clubhouseClose').onclick();const closedHint=status.textContent;hint.onclick();assert.equal(status.textContent,closedHint);
+assert(club.open());assert(!panel.open);assert.equal(status.textContent,first);
+assert.equal(JSON.stringify(a.getState().rewards),progress);
+console.log('PASS: read-only hints for all '+checked+' reachable play histories, including recoverable dead ends, complete boards, and blocked controls.');
+
 const sewing=$('#clubSewing'),stitchStatus=$('#sewingStatus'),short=$('#sewingShort'),long=$('#sewingLong');
 const paper=$('#sewingPaperGuide');
 assert(sewing.children.includes(paper));
