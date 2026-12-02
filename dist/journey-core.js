@@ -8,8 +8,13 @@ export const CHAPTERS=[
 ];
 export function createJourney(){
  let phase='idle',stop=-1,elapsed=0,completed=false;
- return {start(){if(phase!=='idle')return false;phase='travel';stop=0;elapsed=0;return true;},
- tick(dt){if(phase!=='travel'&&phase!=='return')return;elapsed=Math.min(6,elapsed+Math.max(0,Math.min(dt,.1)));if(elapsed>=6){if(phase==='return'){completed=true;phase='idle';}else phase='stop';}},
+ function arrive(){
+  if(phase==='return'){elapsed=6;completed=true;phase='idle';return true;}
+  if(phase!=='travel')return false;
+  elapsed=6;phase='stop';return true;
+ }
+ return {arrive,start(){if(phase!=='idle')return false;phase='travel';stop=0;elapsed=0;return true;},
+ tick(dt){if(phase!=='travel'&&phase!=='return')return;elapsed=Math.min(6,elapsed+Math.max(0,Math.min(dt,.1)));if(elapsed>=6)arrive();},
  act(){if(phase!=='stop')return false;stop++;elapsed=0;phase=stop===CHAPTERS.length?'return':'travel';return true;},
  cancel(){phase='idle';stop=-1;elapsed=0;},
  state:()=>({phase,stop,progress:elapsed/6,completed,active:phase!=='idle'})};

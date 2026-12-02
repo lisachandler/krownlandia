@@ -19,8 +19,16 @@ export function installSeating({camera,blocked,lounges,extraSeats=[],keyboardAva
  const reading=document.createElement('button');reading.id='seatLibraryReading';reading.textContent='Open library readings';reading.hidden=true;reading.onclick=()=>{if(!enabled||current?.kind!=='library')return false;const opened=openLibraryReading();if(opened)viewOptions.open=false;return opened;};viewActions.append(reading);
  const style=document.createElement('link');style.rel='stylesheet';style.href='seating.css';document.head.append(style);
  let current=null,nearest=null,exit=null,enabled=false;
+ let lastX,lastZ;
+ function updateNearest(){
+  const {x,z}=camera.position;
+  if(x===lastX&&z===lastZ)return;
+  lastX=x;lastZ=z;
+  nearest=null;let best=2;
+  for(const s of seats){const d=Math.hypot(x-s.approach.x,z-s.approach.z);if(d<best&&clearLine(camera.position,s.approach)){best=d;nearest=s;}}
+ }
  function clearLine(a,b){const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.2);for(let i=0;i<=n;i++){const t=n?i/n:0;if(blocked(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;}return true;}
- function sit(){if(!enabled||current||!nearest)return false;const s=nearest;if(blocked(camera.position.x,camera.position.z)||!clearLine(camera.position,s.approach))return false;exit={x:camera.position.x,z:camera.position.z};onSit(s);current=s;viewOptions.open=false;button.hidden=true;dock.hidden=false;label.textContent=(s.kind==='bed'?'Resting · ':'Seated · ')+s.name;syncSeatActions();syncFestival();return true;}
+ function sit(){if(!enabled||current)return false;updateNearest();if(!nearest)return false;const s=nearest;if(blocked(camera.position.x,camera.position.z)||!clearLine(camera.position,s.approach))return false;exit={x:camera.position.x,z:camera.position.z};onSit(s);current=s;lastX=lastZ=undefined;viewOptions.open=false;button.hidden=true;dock.hidden=false;label.textContent=(s.kind==='bed'?'Resting · ':'Seated · ')+s.name;syncSeatActions();syncFestival();return true;}
  function stand(){if(!current)return;const destination=exit&&!blocked(exit.x,exit.z)?exit:current.approach;current=null;viewOptions.open=false;dock.hidden=true;syncSeatActions();onStand(destination);}
  button.onclick=sit;leave.onclick=stand;
  const board=document.createElement('button');board.id='seatClubhouseBoard';board.textContent='Open Place Managers board';board.hidden=true;board.onclick=()=>{if(!enabled||current?.kind!=='clubhouse')return false;const opened=openClubhouseBoard();if(opened)viewOptions.open=false;return opened;};viewActions.append(board);
@@ -50,8 +58,9 @@ export function installSeating({camera,blocked,lounges,extraSeats=[],keyboardAva
  return {sit,stand,seats,get currentSeat(){return current},get active(){return !!current},get selected(){return nearest},update(available){
   enabled=available;syncFestival();
   if(!available&&viewOptions.open)viewOptions.open=false;
-  nearest=null;let best=2;
-  if(available&&!current)for(const s of seats){const d=Math.hypot(camera.position.x-s.approach.x,camera.position.z-s.approach.z);if(d<best&&clearLine(camera.position,s.approach)){best=d;nearest=s;}}
+  // Seat approaches and walking colliders are fixed once the scene is built.
+  if(available&&!current)updateNearest();
+  else {nearest=null;lastX=lastZ=undefined;}
   hide(button,!nearest||!!current);
   if(nearest){const text='F · '+(nearest.kind==='bed'?'Rest':'Sit')+' · '+nearest.name;if(button.textContent!==text)button.textContent=text;}
   hide(dock,!current||!available);

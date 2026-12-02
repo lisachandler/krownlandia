@@ -42,19 +42,27 @@ assert.match(garden,/<figcaption>[^<]*@Cooprativeos \(historical inventory, page
 assert.doesNotMatch(gallery,/<script\b|<iframe\b|https?:\/\//i);
 const firstVisit=fs.readFileSync('dist/reports/first-visit.html','utf8');
 assert.match(firstVisit,/href="reading-shelf.html"/);
+const returnVisit=firstVisit.match(/<details>\s*<summary>What to try next and what’s new<\/summary>([\s\S]*?)<\/details>/)?.[1];
+assert(returnVisit,'Return visit suggestions start collapsed');
+for(const file of ['village-craft-guide.html','krownlandia-built-so-far.pdf','yet-to-build.html']){
+ assert(returnVisit.includes('href="'+file+(file==='village-craft-guide.html' ? '#stonehearth-arch' : '')+'"'));
+ assert(fs.existsSync('dist/reports/'+file));
+}
 const shelf=fs.readFileSync('dist/reports/reading-shelf.html','utf8');
 assert.match(shelf,/@Jauregui9821/);
-assert.doesNotMatch(shelf,/<script\b|<iframe\b|https?:\/\//i);
+assert.doesNotMatch(shelf,/<iframe\b|https?:\/\//i);
+assert.deepEqual([...shelf.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m=>m[1]),['reading-shelf.js']);
+assert.match(shelf,/<details id="shelfSearch" hidden>/);
 const shelfNav=shelf.match(/<nav aria-label="Browse the Reading Shelf">([\s\S]*?)<\/nav>/)[1];
 const targets=[...shelfNav.matchAll(/href="#([a-z]+)">([^<]+)<\/a>/g)].map(([,id,label])=>[id,label]);
 assert.deepEqual(targets.map(([id])=>id),['make','imagine','puzzles','visit']);
-const groupSizes=[5,6,9,4];
+const groupSizes=[5,7,11,5];
 for(const [i,[id,label]] of targets.entries()){
  const group=shelf.split('<section aria-labelledby="'+id+'"><h2 id="'+id+'">'+label+'</h2>')[1].split('</section>')[0];
  assert.equal([...group.matchAll(/href="[\w-]+\.html"/g)].length,groupSizes[i]);
 }
 const shelfFiles=[...shelf.matchAll(/href="([\w-]+\.html)"/g)].map(m=>m[1]);
-assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','bowling-practice.html','golf-route-practice.html','track-pace.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','terrakinn-office.html','community-bulletin.html']);
+assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','riverbend-discovery-walk.html','terrakinn-office.html','community-bulletin.html']);
 for(const name of shelfFiles){
  const page=fs.readFileSync('dist/reports/'+name,'utf8');
  assert.match(page,/<a href="reading-shelf\.html">(?:Return to the )?Reading Shelf<\/a>/,name+' should link back to the shelf even when opened directly');
@@ -202,3 +210,72 @@ assert.match(crafts,/href="#riverbend-lanterns"/);
 assert.match(lanternReading,/lantern boats \(page 3\)/);
 assert.match(lanternReading,/Choose Resume only if you want the boats to move/);
 assert.doesNotMatch(lanternReading,/<(?:script|video|iframe)\b/);
+const riverGuide=fs.readFileSync('dist/reports/riverbend-discovery-walk.html','utf8');
+const worldSource=fs.readFileSync('dist/world.js','utf8');
+const riverStart=worldSource.indexOf("id:'riverbend',name:'Riverbend Discovery Walk'");
+const riverEnd=worldSource.indexOf("id:'eldergrove',name:'Eldergrove Discovery Walk'",riverStart);
+assert(riverStart>0&&riverEnd>riverStart);
+const riverStops=[...worldSource.slice(riverStart,riverEnd).matchAll(/\{id:'([^']+)',name:'([^']+)',point:/g)].map(([,id,name])=>[id,name]);
+assert.deepEqual(riverStops.map(([id])=>id),['riverbend','bridge','school']);
+const readStops=[...riverGuide.matchAll(/<h2 id="([^"]+)-title">\d\. ([^<]+)/g)].map(([,id,name])=>[id,name]);
+assert.deepEqual(readStops,riverStops,'Text tour matches the existing walk, including order');
+assert.match(riverGuide,/credits Krown Bridge to @ed033 \(page 15\)/);
+assert.match(riverGuide,/credits Magic School to @elizabeths14 \(page 9\)/);
+assert.doesNotMatch(riverGuide,/<(?:script|audio|video|canvas|iframe|form)\b|https?:\/\//i);
+for(const [,file,anchor] of riverGuide.matchAll(/href="([\w-]+\.html)?(?:#([\w-]+))?"/g)){
+ const content=file?fs.readFileSync('dist/reports/'+file,'utf8'):riverGuide;
+ if(anchor)assert(content.includes('id="'+anchor+'"'),file+' #'+anchor);
+}
+console.log('PASS: script-free Riverbend walk matches the park route, credits and reading links.');
+const benchPlan=crafts.match(/<section id="eldergrove-bench-plan">([\s\S]+?)<\/section>/)?.[1];
+assert(benchPlan && crafts.includes('href="#eldergrove-bench-plan"'));
+const benchRows=[...benchPlan.matchAll(/<tr><th scope="row">[^<]+<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)];
+const validBench=layout=>{
+ const seats=layout.flatMap((cell,index)=>cell==='Bench'?[index]:[]);
+ const open=layout.indexOf('Open');
+ return layout[0]==='Clear'&&seats.length===2&&seats[1]-seats[0]===1&&open>0&&seats.some(seat=>Math.abs(seat-open)===1);
+};
+assert.equal(benchRows.length,4);
+assert.deepEqual([1,2,3].map(i=>validBench(benchRows.map(row=>row[i]))),[true,false,false]);
+assert(validBench(['Clear','Open','Bench','Bench']));
+assert.match(benchPlan,/<details><summary>Check the layouts/);
+assert.doesNotMatch(benchPlan,/<(?:script|iframe|canvas|form)\b/);
+console.log('PASS: Eldergrove bench exercise has a unique shown solution, a valid alternate and an optional answer.');
+const bulletin=fs.readFileSync('dist/reports/community-bulletin.html','utf8');
+assert.match(bulletin,/<h2 id="issue-dec-1">Park updates for <time datetime="2026-12-01">/);
+const olderIssues=bulletin.match(/<details><summary>Earlier notices[^<]*<\/summary>([\s\S]+?)<\/details>/)?.[1];
+assert(olderIssues?.includes('2026-11-25')&&olderIssues.includes('From the November 22 bulletin'));
+assert.match(bulletin,/“Post News #KrownlandiaNews,” credited to @lisachandler on page 16/);
+assert.doesNotMatch(bulletin,/<(?:script|form|iframe|video|audio)\b|https?:\/\//i);
+const currentIssue=bulletin.match(/<section aria-labelledby="issue-dec-1">([\s\S]+?)<\/section>/)[1];
+const issueLinks=[...currentIssue.matchAll(/href="([\w-]+\.(?:html|pdf))(?:#([\w-]+))?"/g)];
+assert.equal(issueLinks.length,5);
+for(const [,file,anchor] of issueLinks){
+ const target=fs.readFileSync('dist/reports/'+file);
+ if(anchor)assert(target.toString('utf8').includes('id="'+anchor+'"'));
+ if(file.endsWith('.pdf'))assert.equal(target.subarray(0,5).toString(),'%PDF-');
+}
+const diamond=fs.readFileSync('dist/reports/diamond-throws.html','utf8');
+assert.match(diamond,/Baseball Stadium, credited to @DanGyver.*\(page 10\)/);
+assert.doesNotMatch(diamond,/<(?:script|form|iframe|canvas)\b|https?:\/\//i);
+const plays=Array.from(diamond.matchAll(/<tr><th scope="row">([ABC])<\/th><td>(First|Second)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><\/tr>/g),
+ ([,play,base,ball,runner])=>({play,base,gap:Number(runner)-Number(ball)}));
+const outs=(play,delay=0)=>plays.filter(x=>x.play===play&&x.gap>delay).map(x=>x.base);
+assert.equal(plays.length,6);
+assert.deepEqual(outs('A'),['Second']);
+assert.deepEqual(outs('B'),['First']);
+assert.deepEqual(outs('C'),['First','Second']);
+assert.deepEqual(outs('C',1),['Second']);
+for(const [play,base] of [['A','Second'],['B','First'],['C','Second']])assert(diamond.includes('<b>'+play+': '+base+'.</b>'));
+assert.match(diamond,/<details><summary>Check the calls/);
+const alexandria=fs.readFileSync('dist/reports/alexandria-readings.html','utf8');
+const alexandriaSource=fs.readFileSync('dist/library.js','utf8').match(/const chapters=(.*?);\n/)[1];
+const deskReadings=Function('return '+alexandriaSource)();
+const shelfReadings=[...alexandria.matchAll(/<section aria-labelledby="([^"]+)"><h2 id="\1">([^<]+)<\/h2>\s*<p>([^<]+)<\/p>/g)];
+assert.equal(shelfReadings.length,3);
+assert.deepEqual(shelfReadings.map(([,id,title,text])=>[title,text]),deskReadings);
+for(const [,id] of shelfReadings)assert(alexandria.includes('href="#'+id+'"'));
+assert.match(alexandria,/@Jauregui9821 \(page 9\)/);
+assert.match(alexandria,/does not mark chapters as read in the park or earn the Alexandria Bookmark/);
+assert.doesNotMatch(alexandria,/<(?:script|form|iframe|canvas)\b|https?:\/\//i);
+console.log('PASS: all three Alexandria desk readings and the historical credit are available without 3D or progress writes.');

@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const page=readFileSync('dist/reports/reading-shelf.html','utf8');
+const nodes=new Map();
+const mock=(name='')=>({
+ name,hidden:false,handlers:{},textContent:'',value:'',
+ addEventListener(type,fn){this.handlers[type]=fn;},
+ fire(type,event={}){this.handlers[type](event);},
+ focus(){document.activeElement=this;},
+});
+for(const id of ['shelfSearch','shelfQuery','shelfClear','shelfSearchStatus']){
+ assert(page.includes('id="'+id+'"'));nodes.set(id,mock(id));
+}
+const groups=Array.from(page.matchAll(/<section aria-labelledby="([^"]+)"><h2 id="\1">[^<]+<\/h2>\s*<ul>([\s\S]*?)<\/ul>/g),([,id,body])=>{
+ const list=Array.from(body.matchAll(/<li><a href="([^"]+)">([^<]+)<\/a>([^<]+)<\/li>/g),([,file,title,description])=>({
+  ...mock(title),textContent:title+description,querySelector:()=>nodeByFile.get(file),
+ }));
+ const section={...mock(id),querySelectorAll:()=>list};
+ nodes.set(id,{parentElement:section});
+ return {...mock(id),hash:'#'+id,parentElement:mock(),section,list};
+});
+const nodeByFile=new Map(Array.from(page.matchAll(/<li><a href="([^"#]+\.html)">([^<]+)<\/a>/g),([,file,title])=>[file,mock(title)]));
+globalThis.document={getElementById:id=>nodes.get(id),querySelectorAll:()=>groups,activeElement:null};
+Object.defineProperty(globalThis,'localStorage',{get(){throw Error('Shelf must not touch visitor storage');}});
+globalThis.fetch=()=>{throw Error('Shelf must not send queries');};
+const [search,query,clear,status]=[...nodes.values()];
+search.hidden=true;search.open=false;
+await import('../dist/reports/reading-shelf.js');
+const rows=groups.flatMap(x=>x.list);
+const visible=()=>rows.filter(x=>!x.hidden).map(x=>x.name);
+assert.equal(visible().length,28);assert(!search.hidden&&!search.open);assert.equal(status.textContent,'');
+search.open=true;search.fire('toggle');
+function type(value,opts={}){query.value=value;query.focus();query.fire('input',opts);}
+type('MÉADOW weaving');
+assert.deepEqual(visible(),[],'Terms match within one entry; different entries do not combine');
+type('MÉADOW market');
+assert.deepEqual(visible(),['Village Craft Guide']);
+assert.equal(status.textContent,'1 match.');
+assert.equal(document.activeElement,query);
+let prevented=false;
+query.fire('keydown',{key:'Enter',preventDefault(){prevented=true;}});
+assert(prevented);assert.equal(document.activeElement,nodeByFile.get('village-craft-guide.html'));
+type('socc',{isComposing:true});
+assert.deepEqual(visible(),['Village Craft Guide']);
+query.fire('compositionend');
+assert.deepEqual(visible(),['Passing Lanes']);
+type('baseball');assert.deepEqual(visible(),['Choose the throw']);
+clear.fire('click');assert.equal(query.value,'');assert.equal(status.textContent,'');assert.equal(visible().length,28);
+type('imaginary');
+assert(visible().length>1);assert.equal(status.textContent,visible().length+' matches.');
+type('unmatched');
+assert.equal(visible().length,0);assert(groups.every(g=>g.parentElement.hidden&&g.section.hidden));assert.match(status.textContent,/No matches/);
+search.open=false;search.fire('toggle');
+assert.equal(visible().length,28);assert(groups.every(g=>!g.parentElement.hidden&&!g.section.hidden));assert.equal(query.value,'');
+assert.match(page,/@media print\{[^}]+\}main>section\[hidden\]\{display:block\}main>section li\[hidden\]\{display:list-item\}/);
+console.log('PASS: optional shelf filter keeps reading order and no-script content; partial/multiple terms, status, composition, focus, clearing and closing work without storage or network.');

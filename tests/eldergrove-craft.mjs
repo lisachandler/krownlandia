@@ -12,3 +12,7 @@ for(const shape of ['oval','square'])for(const motif of ['leaf','branches']){cli
 click('square');n('Close').onclick();click('branches');assert.match(n('CraftStatus').textContent,/Step 2/);grove.open();assert.equal(n('Craft').open,false);n('Craft').open=true;camera.position.set(0,1.75,0);click('branches');assert.match(n('CraftStatus').textContent,/Step 2/);seat=grove.seats[2];click('branches');click('finish');assert.match(n('CraftStatus').textContent,/Finished/);assert.equal(records,0);assert.equal(grove.collection().length,0);
 n('Close').onclick();seat=grove.seats[0];grove.open();assert(n('Craft').hidden);n('Craft').open=true;click('reset');assert.match(n('CraftStatus').textContent,/Finished/);assert.equal(n('CraftStatus').attrs.role,'status');
 console.log('PASS four woodcraft designs, progression and repeat guards, focus, closed/collapsed/distant/wrong-topic guards, craft-bench access and unchanged discoveries/keepsakes. DOM simulation only.');
+const plan=n('BenchPlan');
+assert.equal(plan.href,'/reports/village-craft-guide.html#eldergrove-bench-plan');
+assert.equal(plan.target,'_blank');assert.equal(plan.rel,'noopener');
+assert(n('Craft').children.some(row=>row.children.includes(plan)));

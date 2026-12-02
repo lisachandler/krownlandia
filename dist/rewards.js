@@ -5,14 +5,15 @@ export function roastedMenu(){return [['Rainbow Roast','Sweet potato, carrots, b
 export function installRewards({scene,colliders,pause,stillWater=()=>false,getHomes=()=>[]}){
  const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='rewards.css';document.head.append(stylesheet);
  let storage;try{storage=localStorage;}catch{storage={getItem(){throw Error()},setItem(){throw Error()}};}
- const model=createRewards(storage),$=s=>document.querySelector(s);
+ const model=createRewards(storage),$=s=>document.querySelector(s),pinLabel=$('#pins');
+ const pinLabels=Array.from({length:5},(_,count)=>'Collection · '+count+' / 4 · view in Rewards');
  const dialog=document.createElement('dialog');dialog.id='rewards';dialog.innerHTML='<div class="reward-header"><div><span class="label">KROWNLANDIA REWARDS</span><h2 id="rewardTitle">Your park passport</h2></div><button id="rewardClose" aria-label="Close rewards">Close</button></div><p id="rewardSummary"></p><div id="passportSearchControls"><label for="passportSearch">Find a station or activity</label><div><input id="passportSearch" type="search" placeholder="Try coffee, circus, or vegetables" maxlength="100"><button id="passportSearchClear" type="button">Clear search</button></div><p id="passportSearchCount" role="status"></p></div><div id="rewardBody"></div><p id="rewardMessage" role="status"></p><small id="rewardStorage"></small>';document.body.append(dialog);
  const button=document.createElement('button');button.id='rewardButton';button.textContent='Rewards · 0 pts';$('nav').append(button);
  const collectionTab=document.createElement('button');collectionTab.id='collectionTab';collectionTab.textContent='My pin collection';dialog.append(collectionTab);collectionTab.onclick=()=>{if(current==='shop'&&near==='shop')model.mark('collection');current='collection';$('#rewardMessage').textContent='';render();};
  let drink=null,drinkSerial=0;
  let passportFilter='all';
  const search=$('#passportSearch'),searchControls=$('#passportSearchControls'),searchCount=$('#passportSearchCount');search.value='';const normalizeSearch=value=>String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\bcrown\b/g,'krown').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();search.oninput=()=>render();$('#passportSearchClear').onclick=()=>{search.value='';render();search.focus();};
- let current=null,near=null,last=null,dwell=0,renderAt=0,target=null,snapshot={},renderSignature='';
+ let current=null,near=null,stationX=NaN,stationZ=NaN,last=null,dwell=0,renderAt=0,target=null,snapshot={},renderSignature='';
  const score=document.createElement('details');score.id='fountainScore';score.hidden=true;
  score.innerHTML='<summary id="scoreTitle">Dancing Fountain</summary><p>Three patterns for the Royal Plaza Fountain. Read at your own pace or play once for 12 seconds.</p>';
  for(const [name,shape,description] of [
@@ -148,9 +149,14 @@ export function installRewards({scene,colliders,pause,stillWater=()=>false,getHo
  function atRoastedCounter(){return Math.hypot(snapshot.x??99,(snapshot.z??0)+88)<2.2;}
  function atRoastedReturn(){return Math.hypot((snapshot.x??99)+7,(snapshot.z??0)+84.5)<2;}
  button.onclick=()=>open();$('#rewardClose').onclick=()=>dialog.close();
- function update(ms,state){snapshot=state;const dt=last===null?0:Math.min((ms-last)/1000,.1);last=ms;near=null;let distance=2.8;for(const s of STATIONS){const d=Math.hypot(state.x-s.x,state.z-s.z);if(d<distance){near=s.id;distance=d;}}
+ function update(ms,state){snapshot=state;const dt=last===null?0:Math.min((ms-last)/1000,.1);last=ms;
+  if(state.x!==stationX||state.z!==stationZ){
+   stationX=state.x;stationZ=state.z;near=null;let distance=2.8;
+   for(const s of STATIONS){const d=Math.hypot(stationX-s.x,stationZ-s.z);if(d<distance){near=s.id;distance=d;}}
+  }
   if(state.metPip)model.mark('meet-pip');if(state.collected)model.mark('find-crown');if(state.journeyCompleted)model.mark('great-journey');if(state.safariCompleted)model.mark('safari-complete');if(state.visitedVillage)model.mark('visit-'+state.visitedVillage);if(state.popcornCollected)model.mark('popcorn-pickup');if(state.circusCompleted)model.mark('circus-complete');
-  $('#pins').textContent='Collection · '+((state.collected?1:0)+model.state().pins.length)+' / 4 · view in Rewards';
+  const pinText=pinLabels[(state.collected?1:0)+model.pinCount()];
+  if(pinLabel.textContent!==pinText)pinLabel.textContent=pinText;
   if(state.playing&&!document.hidden){if(near==='cafe'){dwell+=dt;if(dwell>=15)model.mark('rest');}else dwell=0;if(near==='fountain'&&state.night)model.mark('night-water');}
   if(ms-renderAt>500){renderAt=ms;if(dialog.open&&renderSignature!==JSON.stringify([model.state(),current,near]))render();else button.textContent='Rewards · '+model.state().points+' pts';if(dialog.open)renderHistory();}
  }

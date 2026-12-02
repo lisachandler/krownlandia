@@ -207,3 +207,30 @@ $('#mapViewcourtyard').onclick();assert(!jump.hidden);
 $('#mapClose').onclick();assert.equal(pressEnter(),false);
 assert.deepEqual({guided,walk,selected:map.selected,progress:JSON.stringify(state)},beforeJump);
 console.log('PASS: explicit map result focus for search, rewards and bowling, with no automatic route, activity or progress change.');
+
+const realHypot=Math.hypot;
+let landmarkChecks=0;
+Math.hypot=(...args)=>{landmarkChecks++;return realHypot(...args);};
+try{
+ map.open();landmarkChecks=0;
+ map.update({x:landmark.x+0.1,z:landmark.z,yaw:0});
+ assert.equal(landmarkChecks,0,'collapsed orientation does not scan stations');
+ orientation.open=true;orientation.ontoggle();
+ assert.equal(landmarkChecks,STATIONS.length);
+ for(let i=0;i<240;i++)map.update({x:landmark.x+0.1,z:landmark.z,yaw:i*Math.PI/2});
+ assert.equal(landmarkChecks,STATIONS.length,'turning and stationary frames reuse position-only station distances');
+ map.update({x:landmark.x+0.1,z:landmark.z,yaw:-Math.PI/2});
+ assert.match(orientationInfo.textContent,/Facing east/);
+ assert.equal(orientGo.textContent,'Walk to '+landmark.name);
+ map.update({x:90,z:-30,yaw:0});
+ assert(orientGo.hidden);assert.match(orientationInfo.textContent,/Outside/);
+ map.update({x:nearer.x,z:nearer.z,yaw:0});
+ assert.equal(landmarkChecks,2*STATIONS.length);
+ assert.equal(orientGo.textContent,'Walk to '+nearer.name);
+ orientation.open=false;orientation.ontoggle();assert(orientGo.hidden);
+ orientation.open=true;orientation.ontoggle();assert(!orientGo.hidden);
+ assert.equal(landmarkChecks,2*STATIONS.length);
+ orientGo.onclick();assert.equal(guided,nearer.id);assert(!map.isOpen);
+ assert.equal(landmarkChecks,2*STATIONS.length);
+}finally{Math.hypot=realHypot;}
+console.log('PASS: map compass reuses nearest landmark during 240 stationary or turning updates, refreshes on position change, and keeps route selection explicit.');

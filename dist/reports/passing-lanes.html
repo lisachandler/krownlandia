@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passing Lanes · Krownlandia</title>
+<style>
+:root{color-scheme:light;background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
+body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
+table{border-collapse:collapse;width:100%}caption{text-align:left;font-weight:bold}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #9b9e8e}
+details{margin-block:1rem}summary{cursor:pointer;font-weight:bold;padding-block:.5rem}fieldset{min-inline-size:0;border:1px solid #a7a394}
+button,select{font:inherit;min-block-size:2.75rem;margin:.25rem .3rem .25rem 0;max-inline-size:100%}
+button[aria-disabled=true]{opacity:.72}a{color:#055576;text-underline-offset:.2em}:focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{:root{background:white;color:black}main{padding:0}#passingInteractive,footer{display:none}}
+</style></head><body><main>
+<h1>Passing Lanes</h1>
+<p>Can you get the ball to the striker when a defender takes away a passing option? The historical inventory credits Soccer Stadium to @DanGyver (page 10). This is a new tabletop puzzle inspired by that idea.</p>
+<h2>Read the pitch</h2>
+<p>Begin with the keeper. Use the table to find each player’s passing options. A marked player cannot receive a pass. Count each transfer of the ball as one pass. The striker can shoot; shooting is separate from passing. Say or write each player in your route.</p>
+<table>
+<caption>Passing options before defenders mark a player</caption>
+<thead><tr><th scope="col">Player with the ball</th><th scope="col">Can pass to</th></tr></thead>
+<tbody id="passingPitch">
+<tr data-player="keeper" data-to="left-back right-back"><th scope="row">Keeper</th><td>Left back or Right back</td></tr>
+<tr data-player="left-back" data-to="left-wing pivot"><th scope="row">Left back</th><td>Left wing or Pivot</td></tr>
+<tr data-player="right-back" data-to="right-wing pivot"><th scope="row">Right back</th><td>Right wing or Pivot</td></tr>
+<tr data-player="left-wing" data-to="striker pivot"><th scope="row">Left wing</th><td>Striker or Pivot</td></tr>
+<tr data-player="right-wing" data-to="striker pivot"><th scope="row">Right wing</th><td>Striker or Pivot</td></tr>
+<tr data-player="pivot" data-to="striker"><th scope="row">Pivot</th><td>Striker</td></tr>
+<tr data-player="striker" data-to=""><th scope="row">Striker</th><td>Shoot</td></tr>
+</tbody>
+</table>
+<h2>Two challenges</h2>
+<ol id="passingChallenges">
+<li data-marked="pivot"><b>Middle marked.</b> The pivot is marked. Find two routes to the striker in three passes, one on each side.</li>
+<li data-marked="left-wing" data-first="left-back"><b>Left wing marked.</b> The left wing is marked. Start with a pass to the left back and reach the striker in exactly three passes.</li>
+</ol>
+<details id="passingInteractive" hidden>
+<summary>Try the routes with buttons</summary>
+<fieldset><legend>Play one route</legend>
+<label for="passingScenario">Challenge</label> <select id="passingScenario" aria-describedby="passingGoal">
+<option value="0">Middle marked</option><option value="1">Left wing marked</option>
+</select>
+<p id="passingGoal"></p>
+<p id="passingStatus" role="status" aria-atomic="true"></p>
+<button type="button" id="passingFirst"></button><button type="button" id="passingSecond" hidden></button>
+<button type="button" id="passingShoot" hidden>Shoot</button>
+<button type="button" id="passingUndo">Undo last pass</button>
+<button type="button" id="passingReset">Start again</button>
+</fieldset></details>
+<details><summary>Check the routes with the middle marked</summary>
+<p>Keeper, Left back, Left wing, Striker. Or Keeper, Right back, Right wing, Striker. Count three passes in either route, then shoot.</p></details>
+<details><summary>Check the route with the left wing marked</summary>
+<p>Keeper, Left back, Pivot, Striker. From the left back, pass inward to the pivot. That route takes three passes, then the striker can shoot.</p></details>
+<p>This is an untimed practice activity. There is no stadium, competition, park reward, or saved result.</p>
+<footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
+</main><script type="module" src="passing-lanes.js"></script></body></html>

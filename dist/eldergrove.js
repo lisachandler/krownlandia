@@ -62,5 +62,7 @@ export function createEldergroveCraft(canUse){
   for(const id of ['leaf','branches']){buttons[id].disabled=finished||!shape;buttons[id].setAttribute('aria-pressed',String(motif===id));}
   buttons.finish.disabled=finished||!shape||!motif;buttons.reset.disabled=!shape;
  }
- panel.append(summary,note,preview,status,controls);render();return panel;
+ const benchGuide=document.createElement('a');benchGuide.id='eldergroveBenchPlan';benchGuide.href='/reports/village-craft-guide.html#eldergrove-bench-plan';benchGuide.target='_blank';benchGuide.rel='noopener';benchGuide.textContent='Plan a bench gathering on paper (new tab)';
+ const benchGuideRow=document.createElement('p');benchGuideRow.append(benchGuide);
+ panel.append(summary,note,preview,status,controls,benchGuideRow);render();return panel;
 }

@@ -47,7 +47,9 @@ export function installWhisperingPines({scene,camera,colliders,pause,canUse=()=>
  }
  const craftMaterials=document.createElement('div');craftMaterials.setAttribute('role','group');craftMaterials.setAttribute('aria-label','Choose an inlay piece');craftMaterials.append(...selectors);
  const craftSlots=document.createElement('div');craftSlots.setAttribute('role','group');craftSlots.setAttribute('aria-label','Place the chosen piece');craftSlots.append(...positions);
- craft.append(craftSummary,craftNote,craftMaterials,craftSlots,reset,craftStatus);renderCraft();
+ const craftLink=document.createElement('a');craftLink.href='/reports/village-craft-guide.html#whispering-pines';craftLink.target='_blank';craftLink.rel='noopener';craftLink.textContent='Practice inlay without 3D (new tab)';
+ const craftLinkRow=document.createElement('p');craftLinkRow.append(craftLink);
+ craft.append(craftSummary,craftNote,craftMaterials,craftSlots,reset,craftStatus,craftLinkRow);renderCraft();
  const workshop=document.createElement('details');workshop.id='pinesWorkshop';
  const workshopTitle=document.createElement('summary');workshopTitle.textContent='Krownlandia Storytelling · Make a short story';
  const workshopNote=document.createElement('p');workshopNote.textContent='Inspired by Krownlandia Storytelling (Bookstore), @michaelnottoli, page 13. These fictional choices and the glade workshop are new prototype ideas. Nothing is saved or shared.';

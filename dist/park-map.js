@@ -75,20 +75,25 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  orientation.ontoggle=()=>{if(orientation.open)updateOrientation();else orientGo.hidden=true;};
  const headings=['north','northeast','east','southeast','south','southwest','west','northwest'];
  const heading=angle=>headings[(Math.round(angle*4/Math.PI)%8+8)%8];
+ let landmarkX,landmarkZ,landmarkResult=null,drawnLandmark,drawnHeading;
  function nearestLandmark(){
   const {x,z,yaw}=snapshot;
-  if(![x,z,yaw].every(Number.isFinite)||x< -63||x>55||z< -92||z>180)return null;
+  if(!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(yaw)||x< -63||x>55||z< -92||z>180)return null;
+  if(x===landmarkX&&z===landmarkZ)return landmarkResult;
+  landmarkX=x;landmarkZ=z;
   let station=null,distance=Infinity;
   for(const item of STATIONS){
    const d=Math.hypot(item.x-x,item.z-z);
    if(d<distance){station=item;distance=d;}
   }
-  return station?{station,distance,bearing:heading(Math.atan2(station.x-x,z-station.z))}:null;
+  return landmarkResult=station?{station,distance,bearing:heading(Math.atan2(station.x-x,z-station.z))}:null;
  }
  function updateOrientation(){
   if(!dialog.open||!orientation.open||view!=='courtyard')return;
-  const location=nearestLandmark();
-  const note=location?'Facing '+heading(-snapshot.yaw)+' on the map. Nearest rewards landmark: '+location.station.name+
+  const location=nearestLandmark(),facing=location?heading(-snapshot.yaw):null;
+  if(location===drawnLandmark&&facing===drawnHeading&&orientGo.hidden===!location)return;
+  drawnLandmark=location;drawnHeading=facing;
+  const note=location?'Facing '+facing+' on the map. Nearest rewards landmark: '+location.station.name+
    (location.distance<1?' · less than 1 m away.':' · about '+Math.round(location.distance)+' m '+location.bearing+' in a straight line.')+
    ' Choose walking directions to follow the paths.':'Outside the park map. Switch to Safari route for its habitats.';
   if(orientationInfo.textContent!==note)orientationInfo.textContent=note;
