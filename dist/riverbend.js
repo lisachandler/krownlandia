@@ -55,7 +55,9 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
   const design=craftShape+' with '+(craftPattern==='waves'?'river waves':'pebble dots');
   craftStatus.textContent=craftFinished?'Finished: your '+design+'. Enjoy it here, or start another piece.':!craftShape?'Step 1 of 3 · Choose a bowl or vase.':!craftPattern?'Step 2 of 3 · Your '+craftShape+' is shaped. Choose a decoration.':'Step 3 of 3 · Your '+design+' is ready to finish.';
  }
- workshop.append(craftSummary,craftNote,shapes,patterns,vessel,craftStatus,finishCraft,resetCraft);dialog.append(workshop);renderCraft();
+ const potteryGuide=document.createElement('a');potteryGuide.href='/reports/village-craft-guide.html#riverbend';potteryGuide.target='_blank';potteryGuide.rel='noopener';potteryGuide.textContent='Preview a pottery design without 3D (new tab)';
+ const potteryGuideRow=document.createElement('p');potteryGuideRow.append(potteryGuide);
+ workshop.append(craftSummary,craftNote,shapes,patterns,vessel,craftStatus,finishCraft,resetCraft,potteryGuideRow);dialog.append(workshop);renderCraft();
  const basket=createBasketPractice({canUse:()=>dialog.open&&canRead()});dialog.append(basket.panel);
  const casting=createCastingPractice(()=>dialog.open&&canRead());dialog.append(casting.panel);
  const previewNote=document.createElement('p');previewNote.textContent='Lantern-boat preview · 36 seconds. Watch from the bank or viewing bench. Night view makes the lanterns brighter. With reduced motion, the boats stay still until you choose Resume. This scenic preview does not add points.';

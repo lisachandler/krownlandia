@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read = path => readFileSync(new URL('../dist/reports/' + path, import.meta.url), 'utf8');
+const page = read('ray-bike-routes.html');
+const routes = [...page.matchAll(/<dt>(\w+) route<\/dt><dd>([^<]+)<\/dd>/g)].map(([, name, text]) => {
+  const links = [...text.matchAll(/(\d+) units?, (smooth|bumpy)/g)];
+  assert.equal(links.length, 2);
+  return {name, length: links.reduce((n, link) => n + Number(link[1]), 0), smooth: links.every(link => link[2] === 'smooth'), bridge: name === 'Bridge'};
+});
+assert.equal(routes.length, 3);
+const best = (allowBridge, allSmooth = false) => routes.filter(route => (allowBridge || !route.bridge) && (allSmooth || route.smooth)).sort((a,b) => a.length - b.length)[0];
+const solutions = [best(true), best(false), best(true,true)];
+assert.deepEqual(solutions.map(({name,length}) => [name,length]), [['Bridge',4],['Orchard',7],['Hill',3]]);
+assert.equal(best(false,true), solutions[2]);
+const answers = page.match(/<details><summary>Check your reasoning<\/summary>([\s\S]*?)<\/details>/)[1];
+for (const {name,length} of solutions) assert.match(answers, new RegExp(name.toLowerCase() + ' route: ' + length + ' units'));
+assert.match(page, /Ray’s Bikes, credited to @gorayii.*page 9/);
+assert.doesNotMatch(page, /<script\b|<details open/);
+assert.match(read('reading-shelf.html'), /href="ray-bike-routes.html">Pick a bike route/);
+assert.match(read('yet-to-build.html'), /Ray&#x27;s Bikes @gorayii<\/td><td>9<\/td><td>Inspired <a href="ray-bike-routes.html"/);
+console.log('PASS: route arithmetic, eligibility, fictional scope, optional answers and visitor links.');

@@ -9,7 +9,8 @@
 body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}
 h1,h2{line-height:1.2}summary{cursor:pointer;font-weight:700}a{color:#055576;text-underline-offset:.2em}
 details{margin-block:.75rem}a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:#fff;color:#111}main{padding:0}footer{display:none}details{break-inside:avoid}}
+#crossing-play summary{padding:.5rem 0}.crossing-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:.35rem;margin:.75rem 0}#crossing-play button{font:inherit;min-height:2.75rem}#crossing-play button[aria-disabled="true"]{background:#eee9df;color:#504840}#crossing-play :focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{:root{background:#fff;color:#111}main{padding:0}footer,#crossing-play{display:none}details{break-inside:avoid}}
 </style>
 </head>
 <body><main>
@@ -23,9 +24,17 @@ details{margin-block:.75rem}a:focus-visible,summary:focus-visible{outline:3px so
 <li>A piece may slide one space into the gap or jump over exactly one piece into the gap. Your old space becomes the new gap.</li>
 <li>Say or write the number you moved from. If there is no legal move left, undo the last move or start over.</li>
 </ol>
+<details id="crossing-play" hidden><summary>Play with buttons</summary>
+<p>Choose the space a piece moves from. The board names each piece and tells you which moves are available. All five numbered spaces stay in the same order.</p>
+<div class="crossing-cells" role="group" aria-label="Path spaces, left to right">
+<button type="button" id="crossing-space-1"></button><button type="button" id="crossing-space-2"></button><button type="button" id="crossing-space-3"></button><button type="button" id="crossing-space-4"></button><button type="button" id="crossing-space-5"></button>
+</div>
+<button type="button" id="crossing-undo">Undo move</button> <button type="button" id="crossing-reset">Start over</button>
+<p id="crossing-progress" role="status" aria-atomic="true"></p>
+</details>
 <details><summary>Reveal a first move</summary><p>Move the Sun from space 2 into space 3. Now choose between sliding the other Sun and jumping the Moon over the moved Sun. Which choice keeps more moves available?</p></details>
 <details><summary>Reveal one eight-move solution</summary><p>Move from these spaces in order: <span id="crossing-solution">2, 4, 5, 3, 1, 2, 4, 3</span>. Each number names a piece’s position before it moves. After each move, replace that position with the gap. Check that you end with Moon, Moon, Gap, Sun, Sun.</p>
 <p>For a second solution, reverse the space numbers: replace 1 with 5, 2 with 4, and so on. This swaps the roles of the suns and moons.</p></details>
-<p>For the button version, open <b>Game Club · Crossing stones</b> at the Clubhouse board. <b>Ask for a hint</b> suggests a move or tells you how far to undo. You still choose each move.</p>
+<p>To play inside the park, open <b>Game Club · Crossing stones</b> at the Clubhouse board. <b>Ask for a hint</b> suggests a move or tells you how far to undo. You still choose each move.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="crossing-stones.js"></script></body></html>

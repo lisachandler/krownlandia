@@ -56,3 +56,56 @@ for(const stop of tram.stops){
 at(60,25);tram.open();assert(!body.children.includes($('#tramSkipLabel')));
 $('#tramTo-park').onclick();assert.equal(guide.name,'Park entrance tram stop');assert.equal(camera.position.x,60);
 console.log('PASS: explicit one-trip choice, all five arrival platforms, no ride frames, focus, default animated ride, and stale/distant guards.');
+
+const hypot=Math.hypot, atan2=Math.atan2;
+const car=scene.getObjectByName('Village tram');
+let measures=0,headings=0,poses=0;
+const carSet=car.position.set.bind(car.position);
+car.position.set=(...args)=>{poses++;return carSet(...args)};
+function update(dt,blocked){
+ Math.hypot=(...args)=>{measures++;return hypot(...args)};
+ Math.atan2=(...args)=>{headings++;return atan2(...args)};
+ try{tram.update(dt,blocked);}finally{Math.hypot=hypot;Math.atan2=atan2;}
+}
+function near(a,b){assert(Math.abs(a-b)<1e-10,`${a} does not match ${b}`);}
+for(const from of tram.stops) for(const to of tram.stops){
+ if(from===to)continue;
+ const points=tram.route(from,to);
+ let segment=0,distance=0;
+ function reference(dt){
+  let remaining=dt*7;
+  while(remaining>0&&segment<points.length-1){
+   const a=points[segment],b=points[segment+1],length=hypot(b.x-a.x,b.z-a.z);
+   const step=Math.min(remaining,length-distance);distance+=step;remaining-=step;
+   if(distance>=length){segment++;distance=0;}
+  }
+  if(segment===points.length-1)return null;
+  const a=points[segment],b=points[segment+1],dx=b.x-a.x,dz=b.z-a.z;
+  return [a.x+dx*(distance/hypot(dx,dz)),a.z+dz*(distance/hypot(dx,dz)),atan2(-dx,-dz)];
+ }
+ at(from.x+2.2,from.z);assert(tram.board(to));
+ update(0,false);
+ const initial=reference(0),beforePause=poses;
+ pause.onclick();tram.look(50,-25);
+ camera.position.set(999,999,999);camera.rotation.set(0,0,0);
+ for(let i=0;i<15;i++)update(.12,i%2===0);
+ assert.equal(poses,beforePause);near(camera.position.x,initial[0]);near(camera.position.z,initial[1]);
+ near(car.rotation.y,initial[2]);near(camera.rotation.y,initial[2]-.2);near(camera.rotation.x,.1);
+ pause.onclick();
+ update(.12,true);assert.equal(poses,beforePause,'modal pause also keeps the carriage still');
+ for(let i=0;i<150&&tram.active;i++){
+  const dt=[.15,.55,2.75,1.2][i%4],p=reference(dt);
+  update(dt,false);
+  if(p){
+   assert(tram.active);near(camera.position.x,p[0]);near(camera.position.z,p[1]);
+   near(car.rotation.y,p[2]);near(camera.rotation.y,p[2]-.2);
+  }else{
+   assert(!tram.active);near(camera.position.x,to.x+2.2);near(camera.position.z,to.z);
+   assert.equal(messages.at(-1),'Arrived at '+to.name+'.');
+  }
+ }
+ assert(!tram.active);
+}
+assert.equal(measures,0,'ride updates reuse leg lengths');
+assert.equal(headings,0,'ride updates reuse leg headings');
+console.log('PASS: 20 directed stop pairs match the previous path calculation; paused car reuses its pose and the view still follows look input.');

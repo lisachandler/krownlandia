@@ -9,7 +9,9 @@
 body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}section{border-top:1px solid #a7a394;padding-top:1rem;margin-top:1.7rem}a{color:#055576;text-underline-offset:.2em}a:focus-visible{outline:3px solid #945312;outline-offset:3px}li{margin-block:.4rem}
 #eldergrove-bench-plan table{border-collapse:collapse;width:100%;max-width:30rem}#eldergrove-bench-plan caption{text-align:left;font-weight:bold}#eldergrove-bench-plan th,#eldergrove-bench-plan td{text-align:left;padding:.35rem;border-bottom:1px solid #a7a394}#eldergrove-bench-plan summary{cursor:pointer;font-weight:bold;padding-block:.5rem}
 #inlay-practice summary{cursor:pointer;font-weight:bold;padding:.5rem 0}#inlay-practice label{display:block;font-weight:bold}#inlay-practice select,#inlay-practice button{font:inherit;min-height:2.75rem;max-width:100%}#inlay-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#inlay-practice{display:none}}
+#market-practice summary{cursor:pointer;font-weight:bold;padding:.5rem 0}#market-practice label{display:block;font-weight:bold}#market-practice select,#market-practice button{font:inherit;min-height:2.75rem;max-width:100%}#market-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
+#pottery-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#pottery-practice label{display:block;font-weight:bold}#pottery-practice select{font:inherit;min-height:2.75rem;max-width:100%}#pottery-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#pottery-sketch{display:block;width:min(100%,14rem);height:auto;margin:.5rem 0}
+@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#pottery-practice,#market-practice,#inlay-practice{display:none}}
 </style>
 </head>
 <body>
@@ -32,7 +34,17 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 </ul></nav>
 <section id="riverbend"><h2>Riverbend: pottery and baskets</h2>
 <p>The recorded Riverbend village description includes pottery and woven baskets (page 3). In the park, <b>Discover Riverbend</b> offers both practices.</p>
-<p><b>Try it on paper:</b> Outline a bowl or a vase. Give it a repeating band of dots or waves. For a basket instead, number four bands from bottom to top, choose light or dark for each, and add a low or arched handle.</p></section>
+<p><b>Try it on paper:</b> Outline a bowl or a vase. Give it a repeating band of dots or waves. For a basket instead, number four bands from bottom to top, choose light or dark for each, and add a low or arched handle.</p>
+<details id="pottery-practice" hidden><summary>Preview a pottery design</summary>
+<p>Choose a shape and a band of decoration. The sketch and its description update as you try combinations. Nothing is saved.</p>
+<p><label for="pottery-shape">Shape</label><select id="pottery-shape"><option value="bowl">Bowl</option><option value="vase">Vase</option></select></p>
+<p><label for="pottery-pattern">Decoration</label><select id="pottery-pattern"><option value="waves">River waves</option><option value="dots">Pebble dots</option></select></p>
+<svg id="pottery-sketch" viewBox="0 0 120 106" aria-hidden="true" focusable="false">
+<path id="pottery-profile" fill="#c96e4b" stroke="#5a3326" stroke-width="2" stroke-linejoin="round"/>
+<path id="pottery-band" fill="none" stroke="#4a2b22" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+<p id="pottery-description" role="status" aria-atomic="true"></p>
+</details></section>
 <section id="riverbend-casting"><h2>Riverbend: watch an imagined float</h2>
 <p>The recorded Riverbend village description mentions fishing (page 3). This is a paper or spoken companion to the prototype’s optional riverside cast. You don’t need gear, and there is no catch, timer, score or saved progress.</p>
 <ol>
@@ -84,7 +96,19 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p>The recorded Meadowbrook village description includes produce markets (page 2). These produce choices and the basket exercise come from the prototype, not a historical vendor list.</p>
 <p><b>Try it on paper or aloud:</b> Give three empty baskets the labels first, second, and third. For each basket, choose <b>Apples</b>, <b>Carrots</b>, or <b>Leafy greens</b>. You can repeat a choice. Read the finished table in order so somebody else could recreate it without seeing it.</p>
 <p><b>Try a variation:</b> Change only the middle basket. Tell a partner which basket changed and which two stayed the same. Then try a table with the same produce at both ends and a different choice in the middle.</p>
-<p>In the park, search the Park map for <b>Meadowbrook market table</b> to try this at the worktable. It is practice only; nothing is bought, traded, scored, or saved.</p></section>
+<p>In the park, search the Park map for <b>Meadowbrook market table</b> to try this at the worktable. It is practice only; nothing is bought, traded, scored, or saved.</p>
+<details id="market-practice" hidden><summary>Compare two arrangements</summary>
+<p>Fill the three baskets and choose <b>Keep as first arrangement</b>. Then change your choices. The comparison tells you which baskets changed.</p>
+<div role="group" aria-label="Arrange three baskets">
+<p><label for="market-first">First basket</label><select id="market-first"><option value="">Empty</option><option>Apples</option><option>Carrots</option><option>Leafy greens</option></select></p>
+<p><label for="market-second">Second basket</label><select id="market-second"><option value="">Empty</option><option>Apples</option><option>Carrots</option><option>Leafy greens</option></select></p>
+<p><label for="market-third">Third basket</label><select id="market-third"><option value="">Empty</option><option>Apples</option><option>Carrots</option><option>Leafy greens</option></select></p>
+</div>
+<button id="market-keep" type="button">Keep as first arrangement</button>
+<button id="market-clear" type="button">Start again</button>
+<p id="market-reference" hidden></p>
+<p id="market-comparison" role="status" aria-atomic="true"></p>
+</details></section>
 <section id="whispering-pines"><h2>Whispering Pines: pinewood inlay</h2>
 <p>The recorded Whispering Pines village description includes woodworking and resin crafts (pages 2–4). In the park, the story board and bench offer <b>Pinewood inlay practice</b>.</p>
 <p><b>Try it on paper:</b> Draw three slots labeled left, center, and right. Pick pinewood or amber for each. Try matching the outer slots and using the other material in the center. This is a design exercise with imaginary materials.</p>
@@ -106,6 +130,6 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 </section>
 <p>The recorded village descriptions are the inspiration. The workshop layouts, choices, and paper exercises are interpretations made for this prototype.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a> · <a href="../">Return to Krownlandia Gateway</a> · <a href="yet-to-build.html">Read the community roadmap</a></p></footer>
-</main><script type="module" src="pinewood-inlay.js"></script>
+</main><script type="module" src="pinewood-inlay.js"></script><script type="module" src="meadowbrook-market.js"></script><script type="module" src="riverbend-pottery.js"></script>
 </body>
 </html>

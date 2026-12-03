@@ -30,7 +30,12 @@ export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBo
   const from=nearest();if(!from||from.id===destination.id||ride||!canBoard())return false;
   beforeBoard();
   if(skipAnimation){dialog.close();finish(destination,'arrival',true);return true;}
-  ride={from,to:destination,path:route(from,destination),segment:0,t:0};lookYaw=lookPitch=0;manualPause=false;toggle.textContent='Pause';
+  const path=route(from,destination);
+  const legs=path.slice(0,-1).map((start,i)=>{
+   const end=path[i+1],dx=end.x-start.x,dz=end.z-start.z;
+   return {x:start.x,z:start.z,dx,dz,length:Math.hypot(dx,dz),yaw:Math.atan2(-dx,-dz)};
+  });
+  ride={from,to:destination,legs,segment:0,t:0,posedSegment:-1,posedT:0};lookYaw=lookPitch=0;manualPause=false;toggle.textContent='Pause';
   car.position.set(from.x,0,from.z);dialog.close();dock.hidden=false;say(rideStatus(false)+'.');toggle.focus();return true;
  }
  function render(){
@@ -56,5 +61,26 @@ export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBo
   }
  }
  function open(){if(dialog.open)return;pause();if(!ride)say('');render();dialog.showModal();}nav.onclick=open;toggle.onclick=()=>{if(!ride)return;manualPause=!manualPause;toggle.textContent=manualPause?'Resume':'Pause';say(rideStatus(manualPause)+'.');};cancel.onclick=()=>{if(ride)finish(ride.from,'return');};
- return {stops,route,open,board,get near(){return nearest()},get active(){return !!ride},get isOpen(){return dialog.open},cancel(){if(ride)finish(ride.from);},look(dx,dy){lookYaw-=dx*.004;lookPitch=Math.max(-1.1,Math.min(1.1,lookPitch-dy*.004));},update(dt,paused){if(!ride)return;let remaining=paused||manualPause?0:dt*7;while(ride&&remaining>0){const a=ride.path[ride.segment],b=ride.path[ride.segment+1],length=Math.hypot(b.x-a.x,b.z-a.z),step=Math.min(remaining,length-ride.t);ride.t+=step;remaining-=step;if(ride.t>=length){ride.segment++;ride.t=0;if(ride.segment===ride.path.length-1){finish(ride.to,'arrival');return;}}}if(!ride)return;const a=ride.path[ride.segment],b=ride.path[ride.segment+1],t=ride.t/Math.hypot(b.x-a.x,b.z-a.z);car.position.set(a.x+(b.x-a.x)*t,0,a.z+(b.z-a.z)*t);car.rotation.y=Math.atan2(-(b.x-a.x),-(b.z-a.z));camera.position.set(car.position.x,2.05,car.position.z);camera.rotation.set(lookPitch,car.rotation.y+lookYaw,0);rideStatus(manualPause||paused);}};
+ return {stops,route,open,board,get near(){return nearest()},get active(){return !!ride},get isOpen(){return dialog.open},cancel(){if(ride)finish(ride.from);},look(dx,dy){lookYaw-=dx*.004;lookPitch=Math.max(-1.1,Math.min(1.1,lookPitch-dy*.004));},update(dt,paused){
+  if(!ride)return;
+  let remaining=paused||manualPause?0:dt*7;
+  while(remaining>0){
+   const {length}=ride.legs[ride.segment],step=Math.min(remaining,length-ride.t);
+   ride.t+=step;remaining-=step;
+   if(ride.t>=length){
+    ride.segment++;ride.t=0;
+    if(ride.segment===ride.legs.length){finish(ride.to,'arrival');return;}
+   }
+  }
+  const leg=ride.legs[ride.segment];
+  if(ride.segment!==ride.posedSegment||ride.t!==ride.posedT){
+   const fraction=ride.t/leg.length;
+   car.position.set(leg.x+leg.dx*fraction,0,leg.z+leg.dz*fraction);
+   car.rotation.y=leg.yaw;ride.posedSegment=ride.segment;ride.posedT=ride.t;
+  }
+  // The world refreshes camera rotation before rides; reapply the view even while stopped.
+  camera.position.set(car.position.x,2.05,car.position.z);
+  camera.rotation.set(lookPitch,leg.yaw+lookYaw,0);
+  rideStatus(manualPause||paused);
+ }};
 }

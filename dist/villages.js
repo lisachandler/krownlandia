@@ -108,7 +108,18 @@ export function installVillages({scene,camera,colliders,pause,guideTo,getSouveni
  function showThreads(rows){threadTiles.forEach((m,i)=>{const r=Math.floor(i/8),c=i%8;m.material=rows[r]&&(r+c)%2===0?threadMaterials[rows[r]]:cream;});}
  function showProduce(baskets){produceSlots.forEach((slot,i)=>slot.forEach(m=>{m.visible=!!baskets[i];if(baskets[i])m.material=produceMaterials[baskets[i]];}));}
  let craftContext=null;
- const craftNear=()=>craftPlaces.find(p=>Math.hypot(camera.position.x-p.x,camera.position.z-p.z)<1.65)||null;
+ // These fixtures do not move. Compare the live camera position even between frames.
+ function atPosition(find){
+  let lastX,lastZ,result=null,checked=false;
+  return ()=>{
+   const {x,z}=camera.position;
+   if(!checked||x!==lastX||z!==lastZ){
+    result=find(x,z)||null;lastX=x;lastZ=z;checked=true;
+   }
+   return result;
+  };
+ }
+ const craftNear=atPosition((x,z)=>craftPlaces.find(p=>Math.hypot(x-p.x,z-p.z)<1.65));
  function craftAllowed(){return !craftContext||(canCraft()&&craftNear()?.id===craftContext);}
  let home=null,storageOK=true;try{const id=localStorage.getItem('krownlandia-home-v1');if(homes.some(h=>h.id===id))home=id;}catch{storageOK=false;}
  const palettes={original:null,rose:'#c86d91',ocean:'#397d9c',forest:'#47664b',sunshine:'#c89a3f'},decor={};
@@ -157,7 +168,7 @@ export function installVillages({scene,camera,colliders,pause,guideTo,getSouveni
  const updateHomeShortcut=()=>{const chosen=homes.find(h=>h.id===home);homeShortcut.title=chosen?'Walking directions to '+chosen.name:'Choose a home in Villages & homes';};updateHomeShortcut();
  function guideHome(){const chosen=homes.find(h=>h.id===home);if(!chosen){open();return;}pause();guideTo({...chosen.door,name:chosen.name});dialog.close();}
  homeShortcut.onclick=guideHome;
- const nearest=()=>homes.find(h=>Math.abs(camera.position.x-h.x)<4&&Math.abs(camera.position.z-h.z)<3.6)||null;
+ const nearest=atPosition((x,z)=>homes.find(h=>Math.abs(x-h.x)<4&&Math.abs(z-h.z)<3.6));
  function button(text,id,action){const b=document.createElement('button');b.textContent=text;b.id=id;b.onclick=action;return b;}
  const weaving=createMeadowWeaving(()=>dialog.open&&Array.from(body.children).includes(weaving)&&craftAllowed(),showThreads);
  const market=createMeadowMarket(()=>dialog.open&&Array.from(body.children).includes(market)&&craftAllowed(),()=>{pause();const c=commons.find(c=>c.id==='meadow');guideTo({x:c.x,z:c.z+5,name:c.name});dialog.close();},showProduce);
@@ -184,7 +195,7 @@ export function installVillages({scene,camera,colliders,pause,guideTo,getSouveni
   const hostHeading=document.createElement('h3');hostHeading.textContent='Meet your village hosts · '+getHosts().filter(p=>p.met).length+' / 3';body.append(hostHeading);for(const p of getHosts())body.append(button((p.met?'Met ':'Meet ')+p.name,'hostGo-'+p.id,()=>{guideTo({x:p.x,z:p.z+1.5,name:p.name+' · Village host'});dialog.close();}));
   if(!storageOK){const p=document.createElement('p');p.textContent='Browser storage unavailable: your home choice lasts for this visit.';body.append(p);}
  }
- const mailboxNear=()=>homes.find(h=>Math.hypot(camera.position.x-h.mailbox.x,camera.position.z-h.mailbox.z)<1.25)||null;
+ const mailboxNear=atPosition((x,z)=>homes.find(h=>Math.hypot(x-h.mailbox.x,z-h.mailbox.z)<1.25));
  const welcomeNotes={riverbend:'Welcome to Riverbend. These first cottages draw on the original village’s river life, pottery and woven baskets. Visit the Pottery Courtyard, then follow the bank path to the lantern boats and riverside discovery display.',meadow:'Welcome to Meadow Village. These cream cottages gather around a flower garden. Take a slow walk to the Meadow Picnic Garden, settle on a bench, and make room for a little rest between park adventures.',harbor:'Welcome to Bluewater Village. Blue-trimmed homes and reflecting water set the pace here. Bluewater Terrace is a shared place to sit, enjoy the village, and plan your next park visit.',woodland:'Welcome to Woodland Village. Timber cabins sit beneath the trees, with the Woodland Lantern Circle nearby. Find a seat around the shared center, or ride the tram north to Eldergrove.',eldergrove:'Welcome to Eldergrove. These timber homes draw on the community’s forest and woodcraft traditions. Visit the Great Elder Tree clearing to explore the tree, craft shelter and herb garden, then return to the Woodland Table to relax.'};
  function openMailbox(){const h=mailboxNear();if(!h)return;requestedDisplay=null;returnToJournal=null;pause();title.textContent='A welcome note · '+h.name;body.replaceChildren();const note=document.createElement('p');note.id='mailboxNote';note.textContent=welcomeNotes[h.village];const detail=document.createElement('p');detail.textContent='Every home welcomes visitors. You can choose a home base from inside and personalize its furniture, keepsake display and porch lantern.';body.append(note,detail);const walk=(label,id,p)=>button(label,id,()=>{pause();guideTo(p);dialog.close();});const c=commons.find(c=>c.id===h.village),porch=seats.find(s=>s.homeId===h.id&&s.furniture==='porch'),stop=getTramStops().find(s=>s.id===(h.village==='riverbend'?'eldergrove':h.village));body.append(walk('Visit '+c.name,'mailboxCommons',{x:c.x,z:c.z+5,name:c.name}),walk('Find this home’s porch bench','mailboxPorch',{...porch.approach,name:porch.name}));if(stop)body.append(walk('Find the village tram','mailboxTram',{x:stop.x+2.2,z:stop.z,name:stop.name+' tram stop'}));if(h.village==='riverbend')for(const point of getRiverbendDestinations())body.append(walk('Visit '+point.name,'mailboxRiverbend-'+point.id,{x:point.x,z:point.z,name:point.name}));if(h.village==='eldergrove')body.append(walk('Visit the Great Elder Tree','mailboxTree',{x:35,z:121,name:'Eldergrove · Great Elder Tree'}));body.append(button('Browse villages & homes','mailboxDirectory',()=>{title.textContent='Villages & homes';render();}));dialog.showModal();}
  function open(){requestedDisplay=null;returnToJournal=null;pause();title.textContent='Villages & homes';render();dialog.showModal();}nav.onclick=open;
@@ -249,6 +260,6 @@ export function createMeadowMarket(canUse,visitGarden,onChange=()=>{}){
  panel.focusActivity=()=>{(finished?visit:baskets.length===3?finish:pick[0]).focus();};
  const paperRow=document.createElement('p'),paper=document.createElement('a');paper.id='marketPaper';
  paper.href='/reports/village-craft-guide.html#meadowbrook-market';paper.target='_blank';paper.rel='noopener';
- paper.textContent='Arrange a table on paper (new tab)';paperRow.append(paper);
+ paper.textContent='Arrange a table without 3D (new tab)';paperRow.append(paper);
  panel.append(summary,note,display,status,controls,paperRow);render();return panel;
 }
