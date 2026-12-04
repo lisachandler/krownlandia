@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as T from '../dist/vendor/three.module.js';
 const nodes=new Map();
 function element(tag){return {tag,children:[],attrs:{},set id(id){nodes.set(id,this)},append(...xs){this.children.push(...xs)},setAttribute(k,v){this.attrs[k]=v},replaceChildren(...xs){this.children=xs},showModal(){this.open=true},close(){this.open=false},focus(){document.activeElement=this},getContext(){return {fillRect(){},fillText(){},measureText(){return {width:100}}}}};}
@@ -8,7 +9,17 @@ const camera=new T.PerspectiveCamera();camera.position.set(-41,1.75,133.5);
 let discoveries=0,seat=null;
 const river=installRiverbend({scene:new T.Scene(),camera,colliders:[],pause(){},rewards:{state:()=>({claims:[],done:[],saved:true}),completeRiverbend(){discoveries++}},getCurrentSeat:()=>seat});
 const $=id=>nodes.get('riverbend'+id),click=id=>$('Craft-'+id).onclick();
-assert(river.open());assert.equal($('Craft').open,false);click('bowl');assert.match($('CraftStatus').textContent,/Step 1/);
+assert(river.open());assert.equal($('Craft').open,false);
+const study=$('WaterStudy'),studyLink=$('WaterStudyLink');
+assert(study.children.includes(studyLink)&&!study.open);
+assert.equal(studyLink.href,'/reports/living-water-study.html');
+assert.equal(studyLink.target,'_blank');assert.equal(studyLink.rel,'noopener');
+const studyPage=readFileSync(new URL('../dist'+studyLink.href,import.meta.url),'utf8');
+assert.match(studyPage,/@Cooprativeos[^<]*page 15/);
+assert.equal((studyPage.match(/<h2\b/g)||[]).length,3);
+assert.doesNotMatch(studyPage,/<(?:script|form|iframe)\b/);
+study.open=true;$('Close').onclick();assert(river.open());assert(!study.open);
+assert.equal(discoveries,0);click('bowl');assert.match($('CraftStatus').textContent,/Step 1/);
 $('Craft').open=true;click('waves');click('finish');assert.match($('CraftStatus').textContent,/Step 1/);
 for(const shape of ['bowl','vase'])for(const pattern of ['waves','dots']){
  click(shape);assert.equal($('Craft-'+shape).attrs['aria-pressed'],'true');assert.match($('CraftStatus').textContent,/Step 2/);

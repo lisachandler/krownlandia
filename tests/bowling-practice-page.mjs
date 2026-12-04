@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read = p => readFileSync(p, 'utf8');
+const html = read('dist/reports/bowling-practice.html');
+assert.match(html, /<details id="practice-rack" hidden>/);
+assert.match(html, /type="module" src="bowling-practice\.js"/);
+assert.match(html, /Leave only pins 1 and 5/);
+assert.match(html, /@mariromero22.*page 10/);
+const rowData = [...html.matchAll(/<th scope="row">(\w+)<\/th><td>([\d, ]+)/g)];
+const groups = Object.fromEntries(rowData.map(([,a,p])=>[a,p.split(', ').map(Number)]));
+const map = read('dist/park-map.js');
+for (const [a,p] of Object.entries(groups)) assert(map.includes(`${a}:[${p.join(',')}]`));
+const control = () => ({value:'', events:{}, addEventListener(k,f){this.events[k]=f;}, focus(){this.focused=true;}});
+const [aim,roll,reset,status] = Array.from({length:4},control);
+const box = {open:false,hidden:true,querySelector:k=>({'#practice-aim':aim,'#practice-roll':roll,'#practice-reset':reset,'#practice-status':status})[k]};
+globalThis.document = {querySelector:()=>box,querySelectorAll:()=>rowData.map(([,a,p])=>({cells:[{textContent:a},{textContent:p}]}))};
+await import('../dist/reports/bowling-practice.js');
+assert.equal(box.hidden,false);
+roll.events.click(); assert.match(status.textContent,/Rolls: 0/);
+box.open=true;
+for (const a of Object.keys(groups)) for (const b of Object.keys(groups)) {
+  reset.events.click(); assert(aim.focused && !roll.disabled);
+  aim.value=a; roll.events.click();
+  aim.value=b; roll.events.click();
+  const left=Array.from({length:10},(_,i)=>i+1).filter(p=>!groups[a].includes(p)&&!groups[b].includes(p));
+  assert(status.textContent.endsWith(`Rolls: 2 of 2. Standing pins: ${left.join(', ')}.`));
+  assert(roll.disabled && reset.focused);
+  const final=status.textContent;
+  roll.events.click(); assert.equal(status.textContent, final);
+}
+console.log('PASS: all nine ordered roll pairs, map pin parity, collapsed guard, third-roll guard, reset and focus.');

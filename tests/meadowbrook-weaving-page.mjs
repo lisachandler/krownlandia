@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const guide=readFileSync('dist/reports/village-craft-guide.html','utf8');
+assert.match(guide,/<details id="weave-practice" hidden>/);
+assert.match(guide,/Draw six rows/);
+assert.match(guide,/type="module" src="meadowbrook-weaving\.js"/);
+const node=()=>({events:{},addEventListener(k,fn){this.events[k]=fn;},focus(){this.focused=true;}});
+const [rose,gold,repeat,undo,clear,status]=Array.from({length:6},node);
+const panel={open:false,hidden:true,querySelector:key=>({'#weave-rose':rose,'#weave-gold':gold,'#weave-repeat':repeat,'#weave-undo':undo,'#weave-clear':clear,'#weave-status':status})[key]};
+globalThis.document={querySelector:()=>panel};
+Object.defineProperty(globalThis,'localStorage',{get(){throw Error('Weaving must not access storage');}});
+await import('../dist/reports/meadowbrook-weaving.js');
+assert(!panel.hidden&&repeat.disabled);
+rose.events.click();assert.match(status.textContent,/^No rows/);
+panel.open=true;
+let tested=0;
+for(let n=1;n<6;n++)for(let mask=0;mask<2**n;mask++){
+ const seed=Array.from({length:n},(_,i)=>(mask & (1<<i))?'gold':'rose');
+ for(const c of seed)(c==='gold'?gold:rose).events.click();
+ repeat.events.click();
+ assert.match(status.textContent,new RegExp('^6 of 6 rows: '+Array.from({length:6},(_,i)=>seed[i%n]).join(', ')));
+ assert(rose.disabled&&gold.disabled&&repeat.disabled&&undo.focused);
+ undo.events.click();
+ assert.equal(status.textContent,n+' of 6 rows: '+seed.join(', ')+'.');
+ assert(repeat.focused&&!repeat.disabled);
+ clear.events.click();assert.match(status.textContent,/^No rows/);tested++;
+}
+assert.equal(tested,62);
+for(let i=0;i<7;i++)gold.events.click();
+assert.match(status.textContent,/^6 of 6 rows: gold, gold, gold, gold, gold, gold\.$/);
+undo.events.click();assert.match(status.textContent,/^5 of 6/);
+clear.events.click();assert(rose.focused);
+console.log('PASS: all 62 starting patterns, whole-repeat undo, row limit, restart, disabled controls and focus.');

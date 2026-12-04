@@ -27,6 +27,7 @@ export function installRewards({scene,colliders,pause,stillWater=()=>false,getHo
  function stopFountain(){started=null;play.textContent='Play once';stage.textContent='';}
  function canPlay(){return dialog.open&&score.open&&current==='fountain'&&near==='fountain'&&snapshot.playing&&!document.hidden&&!stillWater();}
  play.onclick=()=>{if(started!==null){stopFountain();return;}if(canPlay()){started=last;play.textContent='Stop';stage.textContent='Ring';}};
+ const scoreGuide=document.createElement('p');scoreGuide.innerHTML='<a href="/reports/arts-sampler.html#fountain-score" target="_blank" rel="noopener">Read and rearrange the score without 3D (opens in a new tab)</a>';score.append(scoreGuide);
  score.ontoggle=()=>{if(!score.open)stopFountain();};
  dialog.onclose=()=>{score.open=false;stopFountain();};
  function fountainTime(ms){if(!score.open&&started===null)return -1;

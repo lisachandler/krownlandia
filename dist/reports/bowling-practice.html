@@ -10,8 +10,9 @@ body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 table{border-collapse:collapse}th,td{padding:.25rem .6rem;text-align:left;border-block-end:1px solid #a7a394}
 article{border-block-start:1px solid #a7a394;padding-block:.7rem}
 a{color:#055576;text-underline-offset:.2em}summary{cursor:pointer;font-weight:700}
-a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:#fff;color:#111}main{padding:0}footer{display:none}article{break-inside:avoid}}
+:focus-visible{outline:3px solid #945312;outline-offset:3px}
+#practice-rack{margin-block:1rem}button,select{font:inherit;min-block-size:2.75rem}
+@media print{:root{background:#fff;color:#111}main{padding:0}footer,#practice-rack{display:none}article{break-inside:avoid}}
 </style>
 </head>
 <body><main>
@@ -20,12 +21,19 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 <table>
 <caption>Pins each aim can reach</caption>
 <thead><tr><th scope="col">Aim</th><th scope="col">Pins</th></tr></thead>
-<tbody>
+<tbody id="aim-groups">
 <tr><th scope="row">Left</th><td>2, 4, 7, 8</td></tr>
 <tr><th scope="row">Center</th><td>1, 2, 3, 5</td></tr>
 <tr><th scope="row">Right</th><td>3, 6, 9, 10</td></tr>
 </tbody>
 </table>
+<details id="practice-rack" hidden>
+<summary>Play a two-roll practice rack</summary>
+<p>Choose an aim, roll, then choose again. The rack names the pins that fell and those still standing. Restart for another pair of rolls. Nothing is saved.</p>
+<p><label for="practice-aim">Aim</label> <select id="practice-aim"><option>Left</option><option selected>Center</option><option>Right</option></select>
+<button id="practice-roll" type="button">Roll</button> <button id="practice-reset" type="button">Restart rack</button></p>
+<p id="practice-status" role="status" aria-atomic="true"></p>
+</details>
 <article><h2>Try the same aim twice</h2>
 <p>Roll Center twice. How many pins does the second roll knock down? Which pins are still standing?</p>
 <details><summary>Check your answer</summary><p>None fall on roll two. Pins 4, 6, 7, 8, 9, 10 are still standing because Center already knocked down every pin it could reach.</p></details></article>
@@ -37,4 +45,4 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 <details><summary>Check the pairs</summary><p>Eight pins. Left and Right share no pins, so each knocks down four. Center and Right share pin 3; together they knock down seven. Left and Center share pin 2; together they also knock down seven. Using the same aim twice knocks down four.</p></details></article>
 <p>Krown Bowling is credited to @mariromero22 in the historical inventory (page 10). This puzzle uses the prototype’s Park map rules. It does not award points or record progress.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="bowling-practice.js"></script></body></html>

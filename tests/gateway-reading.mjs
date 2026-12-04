@@ -22,6 +22,15 @@ for (const anchor of ['composition','storyboard','sketchpad','framing']) {
 }
 assert.match(arts,/Express Yourself School of Arts, credited to @elizabeths14/);
 assert.match(arts,/KROWN Cinema, credited to @laloreto/);
+const fountainScore=arts.match(/<section aria-labelledby="fountain-score">([\s\S]*?)<\/section>/)[1];
+const rewardsSource=fs.readFileSync('dist/rewards.js','utf8');
+const stageDescriptions=[...rewardsSource.matchAll(/^  \['(Ring|Pairs|Krown)','[^']+','([^']+)'\]/gm)].map(match=>match.slice(1));
+assert.deepEqual(stageDescriptions.map(([name])=>name),['Ring','Pairs','Krown']);
+assert.deepEqual([...fountainScore.matchAll(/<li><b>([^:]+):<\/b> ([^<]+)<\/li>/g)].map(match=>match.slice(1)),stageDescriptions);
+assert.match(fountainScore,/@thebrainchild0x in the historical inventory \(page 15\)/);
+assert.match(fountainScore,/On paper or aloud/);
+assert.doesNotMatch(fountainScore,/<(?:script|button|input|canvas|video|audio)\b/);
+assert.match(rewardsSource,/scoreGuide.innerHTML='<a href="\/reports\/arts-sampler.html#fountain-score" target="_blank" rel="noopener">[^<]+<\/a>';score.append\(scoreGuide\)/);
 const framing=arts.match(/<section aria-labelledby="framing">([\s\S]*?)<\/section>/)[1];
 assert.match(framing,/Krown Photo Studio, credited to @AlexHM in the historical inventory \(page 10\)/);
 assert.deepEqual([...framing.matchAll(/<li><b>([^:]+):/g)].map(x=>x[1]),['Wide','Detail','Layered']);
@@ -56,13 +65,13 @@ assert.match(shelf,/<details id="shelfSearch" hidden>/);
 const shelfNav=shelf.match(/<nav aria-label="Browse the Reading Shelf">([\s\S]*?)<\/nav>/)[1];
 const targets=[...shelfNav.matchAll(/href="#([a-z]+)">([^<]+)<\/a>/g)].map(([,id,label])=>[id,label]);
 assert.deepEqual(targets.map(([id])=>id),['make','imagine','puzzles','visit']);
-const groupSizes=[5,8,12,6];
+const groupSizes=[5,9,12,8];
 for(const [i,[id,label]] of targets.entries()){
  const group=shelf.split('<section aria-labelledby="'+id+'"><h2 id="'+id+'">'+label+'</h2>')[1].split('</section>')[0];
  assert.equal([...group.matchAll(/href="[\w-]+\.html"/g)].length,groupSizes[i]);
 }
 const shelfFiles=[...shelf.matchAll(/href="([\w-]+\.html)"/g)].map(m=>m[1]);
-assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','terrakinn-office.html','community-bulletin.html']);
+assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','living-water-study.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','eldergrove-discovery-walk.html','evening-lights-walk.html','terrakinn-office.html','community-bulletin.html']);
 for(const name of shelfFiles){
  const page=fs.readFileSync('dist/reports/'+name,'utf8');
  assert.match(page,/<a href="reading-shelf\.html">(?:Return to the )?Reading Shelf<\/a>/,name+' should link back to the shelf even when opened directly');
@@ -109,6 +118,11 @@ for(const path of paths)assert(fs.statSync('dist'+path).size>0);
 const nodes=new Map(),bodyClasses=new Set(['gateway-pending']);let focus,canvasAttempts=0;
 globalThis.innerWidth=800;globalThis.innerHeight=600;
 globalThis.document={body:{classList:{remove:name=>bodyClasses.delete(name)}},querySelector(k){if(!nodes.has(k))nodes.set(k,{hidden:k==='#gatewayReading',focus(){focus=k},setAttribute(name,value){this[name]=value},append(node){this.child=node},removeAttribute(name){delete this[name]}});return nodes.get(k)},createElementNS(){canvasAttempts++;throw Error('test: graphics canvas unavailable')}};
+const listeners=new Map();
+globalThis.addEventListener=(type,fn)=>{if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);};
+globalThis.removeEventListener=(type,fn)=>listeners.get(type)?.delete(fn);
+const dispatch=(type,event)=>listeners.get(type)?.forEach(fn=>fn(event));
+Object.defineProperty(document,'activeElement',{get:()=>nodes.get(focus)});
 const logged=[],log=console.error;console.error=(...args)=>logged.push(args);
 try{
  const {startGateway,installGatewayEntry}=await import('../dist/gateway-start.js');
@@ -186,7 +200,24 @@ try{
  assert.equal(await startGateway(async()=>{}),true);
  assert.equal(focus,null);assert(nodes.get('#gatewayReading').hidden);
  const entry=get('enter'),gate=get('startAtGate');
- globalThis.localStorage={getItem:key=>key==='krownlandia-visit-v1'?JSON.stringify({x:2,z:28,yaw:0,pitch:0,night:false}):null};
+ const saved=JSON.stringify({x:2,z:28,yaw:0,pitch:0,night:false});
+ let raw=null,visitReads=0,loads=0;
+ globalThis.localStorage={getItem(key){assert.equal(key,'krownlandia-visit-v1');visitReads++;return raw;},setItem(){assert.fail('preview cannot write')}};
+ const notify=(key,storageArea=localStorage)=>dispatch('storage',{key,storageArea});
+ installGatewayEntry(()=>{loads++;throw Error('unexpected load');});
+ assert.equal(entry.textContent,'Enter the courtyard');assert(gate.hidden);
+ const before=visitReads;
+ raw=saved;
+ notify('krownlandia-home-v1');notify('krownlandia-visit-v1',{});
+ assert.equal(visitReads,before);
+ notify('krownlandia-visit-v1');
+ assert.equal(entry.textContent,'Continue exploring');assert(!gate.hidden);assert(!get('resumeInfo').hidden);
+ gate.focus();raw=null;notify(null);
+ assert.equal(entry.textContent,'Enter the courtyard');assert(gate.hidden);assert(get('resumeInfo').hidden);assert.equal(focus,'#enter');
+ raw=saved;dispatch('pageshow',{persisted:true});assert(!gate.hidden);
+ raw='{invalid';notify('krownlandia-visit-v1');assert(gate.hidden);assert.equal(loads,0);
+ raw=saved;
+ listeners.clear();
  for(const [selector,expected] of [[entry,'continue'],[gate,'gate']]){
   bodyClasses.add('gateway-pending');
   let complete,loadCount=0,action='';
@@ -196,6 +227,7 @@ try{
   const started=selector.onclick();
   await (selector===entry?gate:entry).onclick();
   assert.equal(loadCount,1);
+  assert.equal(listeners.get('storage').size,0);assert.equal(listeners.get('pageshow').size,0);
   assert.equal(get('gatewayLoading').textContent,'Loading the 3D park…');
   complete();await started;
   assert.equal(action,expected);assert.equal(focus,'#world');

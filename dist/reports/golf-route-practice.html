@@ -3,20 +3,27 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plan a practice golf route · Krownlandia</title>
 <style>
-:root{background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}table{width:100%;border-collapse:collapse}caption{text-align:left;font-weight:bold}th,td{text-align:left;vertical-align:top;padding:.4rem;border-bottom:1px solid #9b9e8e}article{margin-block:1.2rem}summary{cursor:pointer;font-weight:bold;padding-block:.6rem}a{color:#055576;text-underline-offset:.2em}a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}@media print{:root{background:white;color:black}main{padding:0}article{break-inside:avoid}footer{display:none}}
+:root{background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}table{width:100%;border-collapse:collapse}caption{text-align:left;font-weight:bold}th,td{text-align:left;vertical-align:top;padding:.4rem;border-bottom:1px solid #9b9e8e}article{margin-block:1.2rem}summary{cursor:pointer;font-weight:bold;padding-block:.6rem}a{color:#055576;text-underline-offset:.2em}:focus-visible{outline:3px solid #945312;outline-offset:3px}button{font:inherit;min-block-size:2.75rem}#route-practice{margin-block:1rem}@media print{:root{background:white;color:black}main{padding:0}article{break-inside:avoid}footer,#route-practice{display:none}}
 </style></head><body><main>
 <h1>Plan a practice golf route</h1>
 <p>Move a token on paper or say your route aloud. Start on the tee for each challenge. Choose Short or Long and use the table to find where you land. Each move counts as one stroke. Stop at the cup. These are puzzle moves, so no aiming, timing or golf experience is needed.</p>
 <table>
 <caption>Where each shot lands</caption>
 <thead><tr><th scope="col">Start here</th><th scope="col">Short shot</th><th scope="col">Long shot</th></tr></thead>
-<tbody>
+<tbody id="route-table">
 <tr><th scope="row">Tee</th><td>Bend</td><td>Near green</td></tr>
 <tr><th scope="row">Bend</th><td>Near green</td><td>Far green</td></tr>
 <tr><th scope="row">Near green</th><td>Cup</td><td>Far green</td></tr>
 <tr><th scope="row">Far green</th><td>Cup</td><td>Bend</td></tr>
 </tbody>
 </table>
+<details id="route-practice" hidden>
+<summary>Play the practice route</summary>
+<p>Choose a shot and read where it lands. Open your route to review the shots in order. Return to the tee for a fresh attempt. Nothing is saved.</p>
+<p><button type="button" data-shot="Short">Short</button> <button type="button" data-shot="Long">Long</button> <button type="button" id="route-reset">Return to the tee</button></p>
+<p id="route-status" role="status" aria-atomic="true"></p>
+<details id="route-review"><summary>Review your route from the tee</summary><ol id="route-history"></ol></details>
+</details>
 <article><h2>Reach the cup in as few strokes as possible</h2>
 <p>Count the shots and name each place you land. Can you reach the cup directly from the tee?</p>
 <details><summary>Check the shortest route</summary><p>Two strokes: Long to Near green, then Short to Cup. Neither shot from the tee goes straight to the cup.</p></details></article>
@@ -29,4 +36,4 @@
 <p>Inspired by the Krownlandia Pines and Bluffs Golf Courses listed in the historical inventory (page 11). This is a new tabletop puzzle; neither course is built in the 3D park. The separately credited housing entries are unchanged. The puzzle awards no points and saves no results.</p>
 <p>In the park, the Clubhouse board and meeting chairs offer the same layout under <b>Practice golf route</b>.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="golf-route-practice.js"></script></body></html>

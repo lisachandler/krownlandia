@@ -11,8 +11,8 @@ function element(){
 }
 globalThis.document={createElement:element,querySelector(s){if(!nodes.has(s))nodes.set(s,element());return nodes.get(s)},head:element(),body:element()};
 const camera=new T.PerspectiveCamera(),scene=new T.Scene(),at=(x,z)=>camera.position.set(x,1.75,z);
-let guide=null,allowed=true,starts=0;
-const tram=installTram({scene,camera,beforeBoard(){starts++;},pause(){},guideTo(point){guide=point;},canBoard:()=>allowed,onExit:({x,z})=>at(x,z)});
+let guide=null,allowed=true,canSkip=true,starts=0;
+const tram=installTram({scene,camera,beforeBoard(){starts++;},pause(){},guideTo(point){guide=point;},canBoard:()=>allowed,canSkip:()=>canSkip,onExit:({x,z})=>at(x,z)});
 const $=s=>document.querySelector(s);
 const pause=$('#tramPause'),cancel=$('#tramCancel'),dock=$('#tramRide'),world=$('#world');
 assert.equal($('#tramAnnouncement').attrs.role,'status');
@@ -109,3 +109,24 @@ for(const from of tram.stops) for(const to of tram.stops){
 assert.equal(measures,0,'ride updates reuse leg lengths');
 assert.equal(headings,0,'ride updates reuse leg headings');
 console.log('PASS: 20 directed stop pairs match the previous path calculation; paused car reuses its pose and the view still follows look input.');
+
+const inRideSkip=$('#tramSkipRide');
+assert(dock.children.includes(inRideSkip));
+assert.equal(inRideSkip.textContent,'Skip to destination');
+for(let i=0;i<tram.stops.length;i++){
+ const from=tram.stops[i],to=tram.stops[(i+1)%tram.stops.length];
+ at(from.x+2.2,from.z);tram.open();$('#tramTo-'+to.id).onclick();
+ tram.update(.2,false);
+ if(i%2===0)pause.onclick();
+ const ridePosition=camera.position.clone(),count=messages.length;
+ canSkip=false;inRideSkip.onclick();assert(tram.active&&camera.position.equals(ridePosition));
+ canSkip=true;tram.open();inRideSkip.onclick();assert(tram.active&&camera.position.equals(ridePosition));$('#tramClose').onclick();
+ const before=starts;inRideSkip.focus();inRideSkip.onclick();
+ assert(!tram.active&&dock.hidden);
+ assert.equal(camera.position.x,to.x+2.2);assert.equal(camera.position.z,to.z);
+ assert.equal(document.activeElement,world);
+ assert.equal(messages.length,count+1);
+ assert.equal(messages.at(-1),'Arrived at '+to.name+'.');
+ inRideSkip.onclick();tram.update(.1,false);assert.equal(starts,before);assert.equal(messages.length,count+1);
+}
+console.log('PASS: skip during moving or paused trips, all five arrival platforms, modal and disabled-input guards, one announcement and focus return.');

@@ -1,5 +1,6 @@
 import './west-bank-links.mjs';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createNavigator} from '../dist/navigation-core.js';
 const a=window.krownlandia,$=s=>document.querySelector(s),open=()=>$('#communityWalkButton').onclick();
 const before=a.camera.position.clone(),progress=JSON.stringify(a.getState().rewards),planner=createNavigator(a.blocked);
@@ -12,8 +13,17 @@ console.log('PASS: original walk preserved, three connected Riverbend destinatio
 open();$('#communityWalkRoute-eldergrove').onclick();
 assert.equal(a.communityWalk.route,'eldergrove');assert.equal(a.communityWalk.stops.length,3);
 assert.equal($('#communityWalkTitle').textContent,'Eldergrove Discovery Walk');
+const forestReading=$('#communityWalkReading'),forestLink=$('#communityWalkReadingLink');
+assert(!forestReading.hidden&&!forestReading.open);
+assert.equal(forestLink.href,'/reports/eldergrove-discovery-walk.html');assert.equal(forestLink.target,'_blank');assert.equal(forestLink.rel,'noopener');
+const forestGuide=readFileSync(new URL('../dist/reports/eldergrove-discovery-walk.html',import.meta.url),'utf8');
+const forestStops=[...forestGuide.matchAll(/<h2 id="[^"]+">[1-3]\. ([^<]+)<\/h2>/g)].map(m=>m[1]);
+assert.deepEqual(forestStops,a.communityWalk.stops.map(s=>s.name));
+for(const id of ['clearing','homes','clubhouse']){assert(forestGuide.includes('href="#'+id+'"'));assert(forestGuide.includes('<section id="'+id+'"'));}
+assert.doesNotMatch(forestGuide,/<(?:script|form|iframe)\b/);
+forestReading.open=true;
 assert($('#communityWalkProgress').textContent.startsWith('0 / 3'));
-from={x:0,z:30};for(const stop of a.communityWalk.stops){assert(!a.blocked(stop.point.x,stop.point.z));assert(planner.route(from,stop.point).length,'forest route to '+stop.name);$('#communityWalkGo-'+stop.id).onclick();assert(!a.communityWalk.isOpen);open();assert.equal(a.communityWalk.route,'eldergrove');from=stop.point;}
+from={x:0,z:30};for(const stop of a.communityWalk.stops){assert(!a.blocked(stop.point.x,stop.point.z));assert(planner.route(from,stop.point).length,'forest route to '+stop.name);$('#communityWalkGo-'+stop.id).onclick();assert(!a.communityWalk.isOpen);open();assert.equal(a.communityWalk.route,'eldergrove');assert(!forestReading.open);from=stop.point;}
 assert.deepEqual(a.communityWalk.stops[1].point,a.villages.homes.find(h=>h.id==='eldergrove-1').door);
 assert.equal(JSON.stringify(a.getState().rewards),progress);assert(a.camera.position.equals(before));
 $('#communityWalkClose').onclick();
@@ -27,6 +37,18 @@ const beforeCraft=a.camera.position.clone(),craftProgress=JSON.stringify(a.getSt
 open();$('#communityWalkRoute-crafts').onclick();
 assert.equal(a.communityWalk.route,'crafts');
 assert.equal($('#communityWalkTitle').textContent,'Village Craft Trail');
+const craftReading=$('#communityWalkReading'),craftLink=$('#communityWalkReadingLink');
+assert(!craftReading.hidden&&!craftReading.open);
+assert.equal(craftLink.href,'/reports/village-craft-guide.html#craft-trail');
+assert.equal(craftLink.target,'_blank');assert.equal(craftLink.rel,'noopener');
+const guide=readFileSync(new URL('../dist/reports/village-craft-guide.html',import.meta.url),'utf8');
+const card=guide.match(/<section id="craft-trail"[^>]*>([\s\S]*?)<\/section>/)[1];
+const paperStops=[...card.matchAll(/<a href="#([^"]+)">([^<]+)/g)].map(([,id,name])=>({id,name}));
+assert.deepEqual(paperStops.map(stop=>stop.name),a.communityWalk.stops.map(stop=>stop.name));
+assert.equal(new Set(paperStops.map(s=>s.id)).size,5);
+for(const stop of paperStops)assert(guide.includes('<section id="'+stop.id+'">'));
+assert.doesNotMatch(card,/<script|<iframe|<form/);
+craftReading.open=true;
 assert.deepEqual(a.communityWalk.stops.map(s=>s.id),['meadowbrook-crafts','riverbend-crafts','eldergrove-crafts','stonehearth-crafts','pines-crafts']);
 assert.deepEqual(a.communityWalk.stops[0].point,a.villages.craftPlaces.find(p=>p.id==='meadow-loom'));
 assert.deepEqual(a.communityWalk.stops.at(-1).point,a.whisperingPines.seats[0].approach);
@@ -37,7 +59,7 @@ for(const stop of a.communityWalk.stops){
  assert(!a.blocked(stop.point.x,stop.point.z));
  assert(planner.route(start,stop.point).length,stop.name);
  $('#communityWalkGo-'+stop.id).onclick();assert(!a.communityWalk.isOpen);
- open();assert.equal(a.communityWalk.route,'crafts');start=stop.point;
+ open();assert.equal(a.communityWalk.route,'crafts');assert(!craftReading.open);start=stop.point;
 }
 $('#communityWalkRoute-community').onclick();
 for(const id of ['Progress','Next','Rewards','Filters'])assert(!$('#communityWalk'+id).hidden,id);
@@ -139,3 +161,27 @@ assert(!rest.open&&!rest.hidden);rest.open=true;
 $('#communityWalkBench-og-scout-rest').onclick();assert(!a.communityWalk.isOpen);
 assert(a.camera.position.equals(scoutStart));assert.equal(JSON.stringify(a.getState().rewards),scoutProgress);
 console.log('PASS: OG scouting connects three published stops and a bench, with no automatic movement or saved rewards.');
+
+const nightStart=a.camera.position.clone(),nightProgress=JSON.stringify(a.getState());
+open();$('#communityWalkRoute-evening-lights').onclick();
+assert.equal(a.communityWalk.route,'evening-lights');
+const evening=a.communityWalk.stops;
+assert.deepEqual(evening.map(s=>s.point),a.fireflyBenches.seats.map(s=>s.approach));
+assert.deepEqual(evening.map(s=>s.id),['evening-woodland','evening-clearing','evening-homes']);
+const eveningPage=readFileSync(new URL('../dist/reports/evening-lights-walk.html',import.meta.url),'utf8');
+assert.deepEqual([...eveningPage.matchAll(/<h2 id="[^"]+">[1-3]\. ([^<]+)<\/h2>/g)].map(x=>x[1]),evening.map(s=>s.name));
+assert.match(eveningPage,/@Cooprativeos[^<]*page 15/);
+assert.doesNotMatch(eveningPage,/<(?:script|form|iframe)\b/);
+assert(!$('#communityWalkReading').open&&!$('#communityWalkReading').hidden);
+assert.equal($('#communityWalkReadingLink').href,'/reports/evening-lights-walk.html');
+for(const id of ['Progress','Next','Rewards','Ready','Filters'])assert($('#communityWalk'+id).hidden,id);
+for(const stop of evening){
+ for(const other of evening.filter(s=>s!==stop))assert(planner.route(other.point,stop.point).length,stop.name);
+ assert(!a.blocked(stop.point.x,stop.point.z));
+ $('#communityWalkGo-'+stop.id).onclick();assert(!a.communityWalk.isOpen);
+ open();assert.equal(a.communityWalk.route,'evening-lights');
+}
+$('#communityWalkClose').onclick();
+assert(a.camera.position.equals(nightStart));assert(!a.seating.active);
+assert.equal(JSON.stringify(a.getState()),nightProgress);
+console.log('PASS: all six directed firefly-bench legs, text guide parity, no auto-sit or lighting, and unchanged visitor progress.');

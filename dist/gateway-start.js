@@ -1,4 +1,4 @@
-import {createVisit} from './visit-core.js';
+import {createVisit,VISIT_STORAGE_KEY} from './visit-core.js';
 
 function installGatewayBackup(){
  const panel=document.querySelector('#gatewayBackup'),prepare=document.querySelector('#gatewayBackupPrepare'),download=document.querySelector('#gatewayBackupDownload'),status=document.querySelector('#gatewayBackupStatus');
@@ -93,18 +93,33 @@ export function installGatewayEntry(loadWorld){
  const entry=$('#enter'),gate=$('#startAtGate'),status=$('#gatewayLoading');
  const closeBackup=installGatewayBackup();
  // Preview only; world.js still validates saved positions against actual scenery.
- const preview=createVisit({getItem:key=>localStorage.getItem(key)},()=>false).read();
- if(preview){
-  entry.textContent='Continue exploring';
-  gate.hidden=false;
-  const summary=$('#resumeInfo');
-  summary.hidden=false;
-  summary.textContent='Saved visit found. Start at the gate to keep your rewards, home and keepsakes while changing your starting spot.';
+ const visit=createVisit({getItem:key=>localStorage.getItem(key)},()=>false);
+ const summary=$('#resumeInfo');
+ let loading=false,hasSavedVisit;
+ function refreshVisit(){
+  if(loading)return;
+  const saved=Boolean(visit.read());
+  if(saved===hasSavedVisit)return;
+  hasSavedVisit=saved;
+  entry.textContent=saved?'Continue exploring':'Enter the courtyard';
+  if(!saved&&document.activeElement===gate)entry.focus();
+  gate.hidden=!saved;
+  summary.hidden=!saved;
+  summary.textContent=saved?'Saved visit found. Start at the gate to keep your rewards, home and keepsakes while changing your starting spot.':'';
  }
- let loading=false;
+ const visitChanged=event=>{
+  if(event.key!==null&&event.key!==VISIT_STORAGE_KEY)return;
+  try{if(event.storageArea!==localStorage)return;}catch{return;}
+  refreshVisit();
+ };
+ refreshVisit();
+ addEventListener('storage',visitChanged);
+ addEventListener('pageshow',refreshVisit);
  async function enter(useGate){
   if(loading)return;
   loading=true;
+  removeEventListener('storage',visitChanged);
+  removeEventListener('pageshow',refreshVisit);
   closeBackup();
   // Keep the focused button in place while import is pending. Ignore repeat activations.
   entry.setAttribute('aria-disabled','true');gate.setAttribute('aria-disabled','true');

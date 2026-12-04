@@ -31,3 +31,21 @@ let reads=0;$('#backupFile').disabled=true;$('#backupFile').files=[{size:1,text:
 $('#backupClose').onclick();const closedMessage=$('#backupStatus').textContent;$('#backupDownload').onclick();await $('#backupFile').onchange();$('#backupRestore').onclick();$('#backupClose').onclick();assert.equal(reads,0);assert.equal(blob,null);assert.equal(reloads,beforeReloads);assert.equal(JSON.stringify([...values]),beforeGuard);assert.equal($('#backupStatus').textContent,closedMessage);
 $('#backupButton').disabled=true;open();assert(!$('#backupMenu').open);$('#backupButton').disabled=false;open();assert($('#backupMenu').open);assert($('#backupRestore').hidden);assert.equal($('#backupStatus').textContent,'');await pick(current);$('#backupRestore').onclick();assert.equal(reloads,beforeReloads+1);
 console.log('PASS: repeated opening preserves file preview and pending read; disabled/closed actions are inert; fresh opening resets review and explicit restore still works.');
+
+// Another tab can change meaningful saved values while this dialog is open.
+open();await pick(empty);
+const managedRewards='krownlandia-rewards-v1',managedHome='krownlandia-home-v1',visit='krownlandia-visit-v1';
+values.set(managedRewards,JSON.stringify({claims:['gate:arrival','gate:task'],done:[]}));
+values.set(managedHome,'meadow-2');
+const different=JSON.stringify([...values]),reviewCount=reloads;
+$('#backupRestore').onclick();
+assert.equal(reloads,reviewCount);
+assert.equal(JSON.stringify([...values]),different,'first confirmation never writes over a stale preview');
+assert.match($('#backupStatus').textContent,/changed since this preview/);
+assert.match($('#backupCurrent').textContent,/Home: meadow-2/);
+assert(!$('#backupRestore').hidden);
+values.set(managedHome,'meadow-3');
+$('#backupRestore').onclick();assert.equal(reloads,reviewCount);assert.match($('#backupCurrent').textContent,/Home: meadow-3/);
+values.set(visit,'{"x":0,"z":30}'); // regular position saves do not invalidate the refreshed review
+$('#backupRestore').onclick();assert.equal(reloads,reviewCount+1);assert.equal(values.size,0);
+console.log('PASS: changed saved progress updates the comparison without writing; repeated changes require review, and automatic visit saves do not block confirmation.');

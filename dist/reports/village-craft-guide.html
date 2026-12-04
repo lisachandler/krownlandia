@@ -11,7 +11,9 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 #inlay-practice summary{cursor:pointer;font-weight:bold;padding:.5rem 0}#inlay-practice label{display:block;font-weight:bold}#inlay-practice select,#inlay-practice button{font:inherit;min-height:2.75rem;max-width:100%}#inlay-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #market-practice summary{cursor:pointer;font-weight:bold;padding:.5rem 0}#market-practice label{display:block;font-weight:bold}#market-practice select,#market-practice button{font:inherit;min-height:2.75rem;max-width:100%}#market-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #pottery-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#pottery-practice label{display:block;font-weight:bold}#pottery-practice select{font:inherit;min-height:2.75rem;max-width:100%}#pottery-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#pottery-sketch{display:block;width:min(100%,14rem);height:auto;margin:.5rem 0}
-@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#pottery-practice,#market-practice,#inlay-practice{display:none}}
+#weave-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#weave-practice button{font:inherit;min-height:2.75rem}#weave-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
+#cast-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#cast-practice button{font:inherit;min-height:2.75rem}#cast-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice{display:none}}
 </style>
 </head>
 <body>
@@ -32,6 +34,18 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <li><a href="#whispering-pines">Whispering Pines: pinewood inlay</a></li>
 <li><a href="#sewing-club">Sewing Club: stitch sampler</a></li>
 </ul></nav>
+<section id="craft-trail" aria-labelledby="craft-trail-title">
+<h2 id="craft-trail-title">Village Craft Trail: five stops without 3D</h2>
+<p>Follow the park’s suggested order, or choose any one stop. For a quick paper or spoken visit, use the short prompts below. The links open the full exercises farther down this page. This itinerary doesn’t track visits or award points.</p>
+<ol>
+<li><a href="#meadowbrook">Meadowbrook weaving table</a> — Name six rows in rose or gold, then change one row.</li>
+<li><a href="#riverbend">Riverbend pottery and baskets</a> — Choose waves or dots for a bowl, or name four bands for a basket.</li>
+<li><a href="#eldergrove">Eldergrove woodcraft shelter</a> — Describe a wood plaque with a leaf or branch.</li>
+<li><a href="#stonehearth">Stonehearth pattern courtyard</a> — Name four smooth or striped tiles in reading order.</li>
+<li><a href="#whispering-pines">Whispering Pines inlay bench</a> — Choose pinewood or amber for three slots. Try matching the two ends.</li>
+</ol>
+<p>The crafts draw on the recorded village descriptions, including Meadowbrook (page 2) and Riverbend (page 3). The stop order and prompts are prototype choices.</p>
+</section>
 <section id="riverbend"><h2>Riverbend: pottery and baskets</h2>
 <p>The recorded Riverbend village description includes pottery and woven baskets (page 3). In the park, <b>Discover Riverbend</b> offers both practices.</p>
 <p><b>Try it on paper:</b> Outline a bowl or a vase. Give it a repeating band of dots or waves. For a basket instead, number four bands from bottom to top, choose light or dark for each, and add a low or arched handle.</p>
@@ -44,6 +58,16 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <path id="pottery-band" fill="none" stroke="#4a2b22" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
 <p id="pottery-description" role="status" aria-atomic="true"></p>
+</details>
+<details id="basket-practice" hidden><summary>Plan a basket pattern</summary>
+<p>Choose four bands from bottom to top and pick a handle. The preview reads back your pattern so you or a friend can recreate it. These are prototype choices. Nothing is saved.</p>
+<p><label for="basket-band-1">Band 1 (bottom)</label><select id="basket-band-1" data-band><option value="">Empty</option><option value="light">Light</option><option value="dark">Dark</option></select></p>
+<p><label for="basket-band-2">Band 2</label><select id="basket-band-2" data-band><option value="">Empty</option><option value="light">Light</option><option value="dark">Dark</option></select></p>
+<p><label for="basket-band-3">Band 3</label><select id="basket-band-3" data-band><option value="">Empty</option><option value="light">Light</option><option value="dark">Dark</option></select></p>
+<p><label for="basket-band-4">Band 4 (top)</label><select id="basket-band-4" data-band><option value="">Empty</option><option value="light">Light</option><option value="dark">Dark</option></select></p>
+<p><label for="basket-handle">Handle</label><select id="basket-handle"><option value="">None</option><option value="arched">Arched</option><option value="low">Low</option></select></p>
+<button id="basket-clear" type="button">Clear pattern</button>
+<p id="basket-description" role="status" aria-atomic="true"></p>
 </details></section>
 <section id="riverbend-casting"><h2>Riverbend: watch an imagined float</h2>
 <p>The recorded Riverbend village description mentions fishing (page 3). This is a paper or spoken companion to the prototype’s optional riverside cast. You don’t need gear, and there is no catch, timer, score or saved progress.</p>
@@ -52,6 +76,12 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <li><b>Near the bank:</b> Imagine the float resting beside the shore. When you reel it in, picture or describe the ring it leaves.</li>
 <li><b>In the current:</b> Imagine the float drifting along. When you reel it in, draw or describe the curved wake it leaves on its way back.</li>
 </ol>
+<details id="cast-practice" hidden>
+<summary>Try both casts with buttons</summary>
+<p>Choose where to cast, then reel in when you’re ready. The text describes what the float does and the mark it leaves in the water. Nothing is saved.</p>
+<p><button type="button" id="guide-cast-bank">Cast near the bank</button> <button type="button" id="guide-cast-current">Cast into the current</button> <button type="button" id="guide-cast-reel">Reel in</button></p>
+<p id="guide-cast-status" role="status" aria-atomic="true"></p>
+</details>
 <p>Try both spots. How would you tell a friend which float moved before you reeled it in? In the park, open <b>Discover Riverbend → Try a riverside cast</b> for the button version.</p></section>
 <section id="riverbend-lanterns"><h2>Riverbend: lantern boats without motion</h2>
 <p>The recorded Riverbend village description includes lantern boats (page 3). The park’s three boats and oval path are a prototype interpretation, separate from any scheduled event.</p>
@@ -91,7 +121,13 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <section id="meadowbrook"><h2>Meadowbrook: weaving</h2>
 <p>The recorded Meadowbrook description includes textiles, natural dyes, and weaving (page 2). Search the park map for <b>Meadowbrook weaving table</b> if you want to try the in-park sampler.</p>
 <p><b>Try it on paper:</b> Draw six rows. Choose rose or gold for each row, or write the color names instead. Try a repeating sequence, then change one row and describe what changed.</p>
-<p><b>Repeat from a starting pattern:</b> Pick a short sequence and repeat it until you have six rows. For example, rose, gold, gold, rose makes rose, gold, gold, rose, rose, gold. What happens if the sequence does not fit evenly? The in-park sampler can fill the remaining rows this way, and undo the whole repeat at once.</p></section>
+<p><b>Repeat from a starting pattern:</b> Pick a short sequence and repeat it until you have six rows. For example, rose, gold, gold, rose makes rose, gold, gold, rose, rose, gold. What happens if the sequence does not fit evenly? The in-park sampler can fill the remaining rows this way, and undo the whole repeat at once.</p>
+<details id="weave-practice" hidden><summary>Try a six-row repeat</summary>
+<p>Add rose or gold rows. Try repeating a short starting pattern, then undo the repeat and try a different last row. Read the finished pattern from first row to last. Nothing is saved.</p>
+<p><button type="button" id="weave-rose">Add rose row</button> <button type="button" id="weave-gold">Add gold row</button> <button type="button" id="weave-repeat">Repeat to fill six rows</button></p>
+<p><button type="button" id="weave-undo">Undo last row</button> <button type="button" id="weave-clear">Clear pattern</button></p>
+<p id="weave-status" role="status" aria-atomic="true"></p>
+</details></section>
 <section id="meadowbrook-market"><h2>Meadowbrook: market table</h2>
 <p>The recorded Meadowbrook village description includes produce markets (page 2). These produce choices and the basket exercise come from the prototype, not a historical vendor list.</p>
 <p><b>Try it on paper or aloud:</b> Give three empty baskets the labels first, second, and third. For each basket, choose <b>Apples</b>, <b>Carrots</b>, or <b>Leafy greens</b>. You can repeat a choice. Read the finished table in order so somebody else could recreate it without seeing it.</p>
@@ -131,5 +167,8 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p>The recorded village descriptions are the inspiration. The workshop layouts, choices, and paper exercises are interpretations made for this prototype.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a> · <a href="../">Return to Krownlandia Gateway</a> · <a href="yet-to-build.html">Read the community roadmap</a></p></footer>
 </main><script type="module" src="pinewood-inlay.js"></script><script type="module" src="meadowbrook-market.js"></script><script type="module" src="riverbend-pottery.js"></script>
+<script type="module" src="riverbend-basket.js"></script>
+<script type="module" src="meadowbrook-weaving.js"></script>
+<script type="module" src="riverbend-float.js"></script>
 </body>
 </html>

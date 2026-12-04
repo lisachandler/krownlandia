@@ -99,3 +99,27 @@ try{
  assert(idleGuide(1860,pos,newGoal,true).distance>0);assert(idleTrail.visible);
 }finally{Math.hypot=hypot;}
 console.log('PASS: stationary route measurements are no longer scanned for visible or text-only guidance; transitions, distances and marker reuse stay consistent.');
+
+const movingScene=new T.Scene(),moving=installNavigation({scene:movingScene,blocked:()=>false,staticEdges:true});
+const longGoal={x:0,z:100},startMove={x:0,z:0};
+moving(0,startMove,longGoal,true);
+// The straight path starts with the duplicate origin then runs along grid cells 1 to 99.
+let reference=[startMove,...Array.from({length:100},(_,z)=>({x:0,z}))];
+const movingTrail=movingScene.getObjectByName('Walking guidance trail');
+let calls=0;
+Math.hypot=(...args)=>{calls++;return hypot(...args);};
+try{
+ for(let i=0;i<90;i++){
+  const position={x:(i%3===0?.2:0),z:(i+1)*.08}, visible=i%5!==0;
+  while(reference.length>1&&hypot(reference[0].x-position.x,reference[0].z-position.z)<1)reference.shift();
+  const kept=reference.filter(p=>hypot(p.x-position.x,p.z-position.z)>.65);
+  let expected=0,prior=position;
+  for(const point of kept){expected+=hypot(point.x-prior.x,point.z-prior.z);prior=point;}
+  assert.deepEqual(moving(16*(i+1),position,longGoal,visible,true),{next:kept[0]??longGoal,distance:expected});
+  assert.equal(movingTrail.visible,visible&&kept.length>0);
+  assert.equal(movingTrail.count,visible?kept.length:0);
+  if(visible)for(const [j,p] of kept.entries())assert.equal(movingTrail.instanceMatrix.array[j*16+14],p.z);
+ }
+ assert(calls<450,`expected at most five live distances per frame on average, got ${calls}`);
+}finally{Math.hypot=hypot;}
+console.log('PASS: 90 moving frames retain exact distance, next waypoint and visible markers while reusing fixed segment lengths.');

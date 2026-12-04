@@ -238,7 +238,8 @@ export function createMeadowWeaving(canUse,onChange=()=>{}){
   rose.disabled=gold.disabled=finished||rows.length===6;undo.disabled=finished||rows.length===0;finish.disabled=finished||rows.length!==6;restart.disabled=rows.length===0;onChange([...rows],finished);
  }
  panel.focusActivity=()=>{(finished?restart:rows.length===6?finish:rose).focus();};
- panel.append(summary,note,preview,status,controls);render();return panel;
+ const guide=document.createElement('a');guide.href='/reports/village-craft-guide.html#meadowbrook';guide.target='_blank';guide.rel='noopener';guide.textContent='Try Meadowbrook weaving without 3D (new tab)';
+ panel.append(summary,note,preview,status,controls,guide);render();return panel;
 }
 
 // The market concept is historical; these produce choices and activity are prototype additions.

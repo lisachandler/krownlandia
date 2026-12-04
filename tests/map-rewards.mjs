@@ -66,7 +66,9 @@ const rowsOnPaper=[...paper.matchAll(/<th scope="row">(Left|Center|Right)<\/th><
 assert.deepEqual(rowsOnPaper.map(([,name,pins])=>name+' · '+pins),aim.children.map(o=>o.textContent));
 assert.match(paper,/@mariromero22 in the historical inventory \(page 10\)/);
 assert.equal([...paper.matchAll(/<details><summary>/g)].length,3);
-assert.doesNotMatch(paper,/<script\b|<form\b/);
+const optionalRackModule='<script type="module" src="bowling-practice.js"></script>';
+assert(paper.includes(optionalRackModule));
+assert.doesNotMatch(paper.replace(optionalRackModule,''),/<script\b|<form\b/);
 const saved=JSON.stringify(state),priorGuidance=guided;
 card.open=true;roll.onclick();aim.value='Left';roll.onclick();
 assert.match(status.textContent,/Rolls: 2 of 2. Standing pins: 6, 9, 10\./);
