@@ -9,6 +9,9 @@
 body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
 section{border-top:1px solid #a7a394;padding-top:.5rem;margin-top:1.4rem}summary{padding:.45rem 0;cursor:pointer}
 a{color:#055576;text-underline-offset:.2em}a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
+#fieldNotebook label{display:block;margin-top:.65rem}#fieldNotebook select,#fieldNotebook button{font:inherit;max-width:100%;min-height:2.75rem}
+#fieldNotebook button{margin:.65rem .5rem 0 0}#fieldNotebook :focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{#fieldNotebook{display:none}}
 </style>
 </head>
 <body><main>
@@ -25,8 +28,23 @@ a{color:#055576;text-underline-offset:.2em}a:focus-visible,summary:focus-visible
 <details><summary>Read two possible stories</summary>
 <p>An imaginary leaf tailor may have laid them out for a pattern. Or someone may have arranged them while resting. Look for another pattern with the same number and direction of leaves.</p></details>
 </section>
+<section aria-labelledby="notebook-title"><h2 id="notebook-title">Build a practice field note</h2>
+<p>On paper or aloud, try three sentences: “I noticed …”, “It might be …”, and “I’d look for …”. Then name another explanation that the same clue could fit.</p>
+<details id="fieldNotebook" hidden><summary>Try the practice notebook</summary>
+<p>Choose a scene, a possible explanation and a next clue. This practice note is temporary and is never shared.</p>
+<label for="fieldScene">Scene</label>
+<select id="fieldScene"><option value="sand">A trail in the sand</option><option value="leaves">A ring of leaves</option></select>
+<p id="fieldObservation"></p>
+<label for="fieldIdea">Possible explanation</label>
+<select id="fieldIdea"></select>
+<label for="fieldClue">Next clue to look for</label>
+<select id="fieldClue"></select>
+<button type="button" id="fieldBuild">Read my note</button><button type="button" id="fieldClear">Start over</button>
+<p id="fieldNote" role="status" aria-atomic="true"></p>
+</details>
+</section>
 <section aria-labelledby="own"><h2 id="own">Make your own field note</h2>
 <p>Start with one thing you could see, hear or feel. Give it two different explanations. End by naming a clue that would help you tell the explanations apart.</p>
 </section>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a> · <a href="../">Return to Krownlandia Gateway</a></p></footer>
-</main></body></html>
+</main><script type="module" src="field-notebook.js"></script></body></html>

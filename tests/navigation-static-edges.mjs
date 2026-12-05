@@ -22,4 +22,22 @@ let changed=false;
 const dynamic=createNavigator((x,z)=>changed&&z>3.1&&z<3.8);
 assert(dynamic.route(start,target).length);
 changed=true;assert.equal(dynamic.route(start,target).length,0);
-console.log('PASS: cached and uncached routes match, repeated checks drop, and mutable callers remain uncached.');
+// An off-grid bend can reach two grid points; the nearer point is a dead end.
+const bend={x:.48,z:.4},pocket={x:0,z:0},exit={x:1,z:0},beyond={x:6,z:0};
+function distanceToBend(x,z,endX){
+ const dx=bend.x-endX,dz=bend.z;
+ const t=Math.max(0,Math.min(1,((x-endX)*dx+z*dz)/(dx*dx+dz*dz)));
+ return Math.hypot(x-endX-t*dx,z-t*dz);
+}
+const bentPassage=(x,z)=>x<.8&&distanceToBend(x,z,0)>.07&&distanceToBend(x,z,1)>.07;
+for(const staticEdges of [false,true]){
+ const planner=createNavigator(bentPassage,{staticEdges});
+ assert(planner.clear(bend,pocket)&&planner.clear(bend,exit));
+ assert(!planner.clear(pocket,exit));
+ const path=planner.route(bend,beyond);
+ assert.deepEqual(path.slice(0,2),[bend,exit]);
+ assert(Math.hypot(path.at(-1).x-beyond.x,path.at(-1).z-beyond.z)<1.8);
+ for(let i=1;i<path.length;i++)assert(planner.clear(path[i-1],path[i]));
+ assert.deepEqual(planner.route(pocket,beyond),[],'a blocked approach remains unreachable');
+}
+console.log('PASS: route caching, mutable checks and collision-checked fallback through an off-grid bend.');

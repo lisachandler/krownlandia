@@ -236,3 +236,21 @@ try{
  assert.equal(landmarkChecks,2*STATIONS.length);
 }finally{Math.hypot=realHypot;}
 console.log('PASS: map compass reuses nearest landmark during 240 stationary or turning updates, refreshes on position change, and keeps route selection explicit.');
+
+$('#mapSearchClear').onclick();
+recreationPlaces.push(
+ {id:'cafe-test',name:'Lisa’s Café (West Terrace)',kind:'Food',x:3,z:4});
+for(const [query,match] of [
+ ['Roasted · Crown Palace','Roasted · Krown Palace'],
+ ['“ROASTED”—KROWN PALACE','Roasted · Krown Palace'],
+ ["Lisa's Cafe (West Terrace)",'Lisa’s Café (West Terrace)'],
+ ['terrace / cafe','Lisa’s Café (West Terrace)']
+]){
+ find(query);
+ assert.deepEqual(rows().map(row=>row.children[0].textContent.replace(/^\d+\. /,'')),[match]);
+}
+find('Roasted · West Terrace');assert.equal(rows().length,0);
+find('... — ()');assert.equal(rows().length,STATIONS.length);
+assert(!$('#mapSearchClear').hidden);
+$('#mapSearchClear').onclick();assert.equal(document.activeElement,search);
+console.log('PASS: pasted destination punctuation, accent and spelling aliases, all-word matching and punctuation-only reset.');

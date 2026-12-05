@@ -99,7 +99,7 @@ export function installClubhouse({scene,camera,colliders,pause,rewards,getCurren
  short.onclick=()=>addStitch('Short');long.onclick=()=>addStitch('Long');
  unpick.onclick=()=>{if(sewingActive()&&stitched){stitched--;drawSewing('Last stitch removed.');}};
  clear.onclick=()=>{if(sewingActive()&&stitched){stitched=0;drawSewing();short.focus();}};
- const paperSampler=document.createElement('a');paperSampler.id='sewingPaperGuide';paperSampler.href='reports/village-craft-guide.html#sewing-club';paperSampler.target='_blank';paperSampler.rel='noopener';paperSampler.textContent='Try the paper or spoken sampler (new tab)';
+ const paperSampler=document.createElement('a');paperSampler.id='sewingPaperGuide';paperSampler.href='reports/village-craft-guide.html#sewing-club';paperSampler.target='_blank';paperSampler.rel='noopener';paperSampler.textContent='Try the sampler without 3D (new tab)';
  sewing.append(sewingTitle,sewingRules,short,long,sewingStatus,unpick,clear,sewingCredit,paperSampler);
  const golf=document.createElement('details');golf.id='clubGolf';
  const golfSummary=document.createElement('summary');golfSummary.textContent='Practice golf route';

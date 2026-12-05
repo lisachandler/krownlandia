@@ -103,12 +103,12 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    if(orientGo.textContent!==label)orientGo.textContent=label;
   }
  }
- const normalize=value=>value.toLowerCase().replace(/\bcrown\b/g,'krown').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'');
+ const normalize=value=>value.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\bcrown\b/g,'krown');
  const position=(node,x,z)=>{node.style.left=((view==='safari'?(x-38)/90:(x+63)/118)*100)+'%';node.style.top=((view==='safari'?(z+88)/85:(z+92)/272)*100)+'%';};
  function render(){
-  const query=normalize(search.value.trim()),matches=text=>query.split(/\s+/).every(word=>normalize(text).includes(word));
+  const query=normalize(search.value),words=query?query.split(' '):[],matches=text=>{const searchable=normalize(text);return words.every(word=>searchable.includes(word));};
   orientation.hidden=view==='safari';if(orientation.hidden)orientation.open=false;
-  searchBox.hidden=view==='safari';clear.hidden=!query&&!rewardsOnly;clear.textContent=rewardsOnly?'Clear search and filter':'Clear search';collect.setAttribute('aria-pressed',String(rewardsOnly));scenic.setAttribute('aria-pressed',String(query==='scenic'&&!rewardsOnly));crafts.setAttribute('aria-pressed',String(query==='craft activity'&&!rewardsOnly));dialog.classList.toggle('map-searching',(!!query||rewardsOnly)&&view!=='safari');let resultCount=0;
+  searchBox.hidden=view==='safari';clear.hidden=!search.value&&!rewardsOnly;clear.textContent=rewardsOnly?'Clear search and filter':'Clear search';collect.setAttribute('aria-pressed',String(rewardsOnly));scenic.setAttribute('aria-pressed',String(query==='scenic'&&!rewardsOnly));crafts.setAttribute('aria-pressed',String(query==='craft activity'&&!rewardsOnly));dialog.classList.toggle('map-searching',(!!query||rewardsOnly)&&view!=='safari');let resultCount=0;
   const st=rewards();$('#mapSummary').textContent=st.visits+' of '+STATIONS.length+' stations visited · '+st.points+' points';
   const list=locations;list.replaceChildren();resultsJump.hidden=true;
   // Reuse the background, player arrow and marker nodes until the map view changes.

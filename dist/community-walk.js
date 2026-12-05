@@ -35,7 +35,7 @@ export function installCommunityWalk({pause,rewards,stops,routes=[],getLounges=(
  }
  const framing=document.createElement('details');framing.id='communityWalkFraming';framing.hidden=true;
  const framingTitle=document.createElement('summary');framingTitle.textContent='Practice without a camera';
- const framingLink=document.createElement('a');framingLink.id='communityWalkFramingLink';framingLink.target='_blank';framingLink.rel='noopener';framingLink.textContent='Frame one scene three ways (new tab)';
+ const framingLink=document.createElement('a');framingLink.id='communityWalkFramingLink';framingLink.target='_blank';framingLink.rel='noopener';framingLink.textContent='Read the three Photo Walk viewpoints (new tab)';
  framing.append(framingTitle,framingLink);
  const reading=document.createElement('details');reading.id='communityWalkReading';reading.hidden=true;
  const readingTitle=document.createElement('summary');readingTitle.textContent='Explore this walk without 3D';

@@ -12,7 +12,7 @@ globalThis.document={head:element(),body:element(),createElement:element,querySe
 const $=id=>document.querySelector('#'+id);
 let writes=0,label='';
 Object.defineProperty($('pins'),'textContent',{get:()=>label,set:v=>{label=v;writes++;}});
-let saved=JSON.stringify({claims:['journey:task','cafe:pin'],done:['great-journey','coffee-order']});
+let saved=JSON.stringify({claims:['journey:task','cafe:pin'],done:['great-journey','coffee-order'],meal:{name:'Harvest Roast',status:'ready'}});
 globalThis.localStorage={getItem:()=>saved,setItem:(_k,value)=>{saved=value;}};
 const source=readFileSync(new URL('../dist/rewards.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function ');
 let reads=0;
@@ -35,7 +35,9 @@ try{
  update(20,-9);
  assert.equal(rewards.near,'cafe');assert.equal(calls,STATIONS.length);
  assert.equal(label,'Collection · 2 / 4 · view in Rewards');assert.equal(writes,1);
- for(let n=0;n<240;n++)update(20,-9);
+ const bowl=rewards.roastedOrder;
+ assert.deepEqual(bowl,{name:'Harvest Roast',status:'ready'});assert(Object.isFrozen(bowl));
+ for(let n=0;n<240;n++){update(20,-9);assert.strictEqual(rewards.roastedOrder,bowl);}
  assert.equal(calls,STATIONS.length);assert.equal(reads,baselineReads);assert.equal(writes,1);
  for(const [x,z] of [...STATIONS.map(s=>[s.x,s.z]),[20,-6.21],[20,-6.19],[0,500]]){
   const want=ref(x,z),before=calls;
@@ -64,4 +66,4 @@ update(safari.x,safari.z,{safariCompleted:true,collected:true});
 assert.equal(label,'Collection · 4 / 4 · view in Rewards');
 assert.deepEqual(rewards.state().pins,['great-journey','lisas-coffee','safari-explorer']);
 assert.equal(JSON.parse(saved).claims.filter(id=>id==='safari:task').length,1);
-console.log('PASS: 240 stationary frames skip distance scans, reward snapshots and label writes; movement, restored pins, cafe dwell, night eligibility and new claims remain correct.');
+console.log('PASS: 240 stationary frames skip distance scans, full reward snapshots (including Roasted), and label writes; movement, restored pins, cafe dwell, night eligibility and new claims remain correct.');

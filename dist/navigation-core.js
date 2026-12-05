@@ -36,11 +36,25 @@ export function createNavigator(blocked,{staticEdges=false}={}){
   const costs=new Float64Array(walk.length).fill(Infinity),parents=new Int32Array(walk.length).fill(-1),closed=new Uint8Array(walk.length),heap=[];
   function push(i,f){let at=heap.length;heap.push({i,f});while(at){const up=(at-1)>>1;if(heap[up].f<=f)break;heap[at]=heap[up];at=up;}heap[at]={i,f};}
   function pop(){const top=heap[0],last=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let c=i*2+1;if(c+1<heap.length&&heap[c+1].f<heap[c].f)c++;if(heap[c].f>=last.f)break;heap[i]=heap[c];i=c;}heap[i]=last;}return top.i;}
+  function search(){
+   while(heap.length){const i=pop();if(closed[i])continue;closed[i]=1;if(goals.has(i)){const path=[];for(let j=i;j!==-1;j=parents[j])path.push(point(j));return [start,...path.reverse()];}
+    const p=point(i),ix=i%width,iz=Math.floor(i/width);
+    for(let d=0;d<directions.length;d++){const [dx,dz]=directions[d],x=ix+dx,z=iz+dz;if(x<0||x>=width||z<0||z>=height)continue;const j=z*width+x;if(!walk[j]||closed[j])continue;const q=point(j);if(!clearEdge(i,d,p,q))continue;const g=costs[i]+Math.hypot(dx,dz);if(g>=costs[j])continue;costs[j]=g;parents[j]=i;push(j,g+Math.max(0,Math.hypot(q.x-target.x,q.z-target.z)-1.8));}
+   }
+   return [];
+  }
   costs[first]=0;push(first,0);
-  while(heap.length){const i=pop();if(closed[i])continue;closed[i]=1;if(goals.has(i)){const path=[];for(let j=i;j!==-1;j=parents[j])path.push(point(j));return [start,...path.reverse()];}
-   const p=point(i),ix=i%width,iz=Math.floor(i/width);
-   for(let d=0;d<directions.length;d++){const [dx,dz]=directions[d],x=ix+dx,z=iz+dz;if(x<0||x>=width||z<0||z>=height)continue;const j=z*width+x;if(!walk[j]||closed[j])continue;const q=point(j);if(!clearEdge(i,d,p,q))continue;const g=costs[i]+Math.hypot(dx,dz);if(g>=costs[j])continue;costs[j]=g;parents[j]=i;push(j,g+Math.max(0,Math.hypot(q.x-target.x,q.z-target.z)-1.8));}
-  }return [];
+  const preferred=search();
+  if(preferred.length)return preferred;
+  // A clear approach to the nearest grid point can end in a pocket.
+  // The first search exhausted that component; seed only other reachable
+  // grid points, keeping every step (including the approach) collision checked.
+  nearby(start,2,(i,p)=>{
+   if(closed[i])return;
+   const d=Math.hypot(p.x-start.x,p.z-start.z);
+   if(d<2&&clear(start,p)){costs[i]=d;push(i,d+Math.max(0,Math.hypot(p.x-target.x,p.z-target.z)-1.8));}
+  });
+  return search();
  }
  return {route,clear};
 }

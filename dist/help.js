@@ -5,7 +5,7 @@ export function installHelp({pause}){
  const intro=document.createElement('p');intro.textContent='A quick guide to your park. Close this panel to continue exploring.';
  const sections=[
   ['Walk, look & sit',[
-   ['Computer','Walk with WASD or the arrow keys. Hold Shift to move faster. Drag the scene to look around, or use Q / R to turn.'],
+   ['Computer','Walk with WASD or the arrow keys. Hold Shift to move faster. Drag the scene to look around, or use Q / R to turn and I / K to look up or down. The look keys also work while sitting.'],
    ['Touch','Use the left pad to walk and drag the scene to look. Tap the action buttons when they appear.'],
    ['Interact','Move close to a person, ride or rewards station, then press E or tap the action button.'],
    ['Take a seat','Explore → Find a place to rest sets walking directions to nearby seating. Follow the gold trail, then approach a seat and press F or tap Sit. You can look around while seated. Use Stand up to leave; F also leaves seats entered with F.'],

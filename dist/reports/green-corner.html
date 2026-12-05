@@ -10,6 +10,11 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2,h3
 article{border-block-start:1px solid #a7a394;padding-block:.7rem}article h3{margin-block:.35rem}
 a{color:#055576;text-underline-offset:.2em}summary{cursor:pointer;font-weight:700}
 a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
+.layout-plan{display:block;width:min(100%,22rem);height:auto;margin:.5rem 0 .75rem;background:#fffdf5}
+.layout-plan .path{fill:none;stroke:#64615b;stroke-width:15;stroke-linejoin:round}
+.layout-plan .bed{fill:#dbead5;stroke:#376243;stroke-width:1.5;stroke-dasharray:3 2}
+.layout-plan .bench{fill:#79502b;stroke:#47331d;stroke-width:1.5}
+.layout-plan text{fill:#22372a;font:600 13px system-ui,sans-serif;text-anchor:middle}
 @media print{:root{background:#fff;color:#111}main{padding:0}footer{display:none}article{break-inside:avoid}}
 </style>
 </head>
@@ -17,9 +22,16 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 <h1>Plan a green corner</h1>
 <p>Imagine a small park entrance with room for one path, two planting beds, and one bench. Compare three ways to arrange them. Green World Park is credited to @gorayii in the historical inventory (page 15). These layouts come from the prototype exercise at the Community Office Garden; no separate Green World Park venue is built.</p>
 <section aria-labelledby="layouts"><h2 id="layouts">Compare the layouts</h2>
-<article><h3>Direct path</h3><p>A straight path keeps the crossing short. Place the bench in a side bay so a person stopping to rest does not block the route.</p></article>
-<article><h3>Loop around the beds</h3><p>A loop lets visitors see both sides of the planting beds, but takes more path space. Leave room for people to pass at the bench.</p></article>
-<article><h3>Path along the edge</h3><p>Keeping the path to one side leaves a larger planted area together. Orient the bench toward the beds and keep its approach out of the planting.</p></article>
+<p>The plans are sketches, not to scale. Each shows the walkway as a solid band, two labeled beds with dashed borders, and a labeled bench beside the walkway.</p>
+<article><h3>Direct path</h3>
+<svg class="layout-plan" viewBox="0 0 240 163" aria-hidden="true" focusable="false"><path class="path" d="M14 69H226M120 69V100"/><rect class="bed" x="42" y="17" width="60" height="30" rx="3"/><text x="72" y="36">Bed</text><rect class="bed" x="138" y="17" width="60" height="30" rx="3"/><text x="168" y="36">Bed</text><rect class="bench" x="105" y="101" width="30" height="9" rx="2"/><text x="120" y="130">Bench</text></svg>
+<p>A straight path keeps the crossing short. Place the bench in a side bay so a person stopping to rest does not block the route.</p></article>
+<article><h3>Loop around the beds</h3>
+<svg class="layout-plan" viewBox="0 0 240 163" aria-hidden="true" focusable="false"><path class="path" d="M14 72H34M206 72H226M34 72V31H206V106H34Z M120 106V123"/><rect class="bed" x="61" y="52" width="50" height="35" rx="3"/><text x="86" y="73">Bed</text><rect class="bed" x="130" y="52" width="50" height="35" rx="3"/><text x="155" y="73">Bed</text><rect class="bench" x="105" y="126" width="30" height="9" rx="2"/><text x="120" y="152">Bench</text></svg>
+<p>A loop lets visitors see both sides of the planting beds, but takes more path space. Leave room for people to pass at the bench.</p></article>
+<article><h3>Path along the edge</h3>
+<svg class="layout-plan" viewBox="0 0 240 163" aria-hidden="true" focusable="false"><path class="path" d="M14 32H226M120 32V54"/><rect class="bed" x="48" y="80" width="68" height="36" rx="3"/><text x="82" y="102">Bed</text><rect class="bed" x="124" y="80" width="68" height="36" rx="3"/><text x="158" y="102">Bed</text><rect class="bench" x="105" y="56" width="30" height="9" rx="2"/><text x="120" y="76">Bench</text></svg>
+<p>Keeping the path to one side leaves a larger planted area together. Orient the bench toward the beds and keep its approach out of the planting.</p></article>
 </section>
 <section aria-labelledby="try"><h2 id="try">Make a choice and explain it</h2>
 <p>One visitor needs a short crossing; another wants to pause without blocking the way. Choose a layout. Say or sketch where its path, beds and bench go, and describe one compromise. Then choose again for someone who wants to see both sides of the beds.</p>

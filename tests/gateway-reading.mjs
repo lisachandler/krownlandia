@@ -16,7 +16,7 @@ assert.match(html,/<a href="\/reports\/first-visit.html" target="_blank" rel="no
 assert(paths.includes("/reports/village-craft-guide.html"));
 assert(paths.includes("/reports/arts-sampler.html"));
 const arts=fs.readFileSync('dist/reports/arts-sampler.html','utf8');
-for (const anchor of ['composition','storyboard','sketchpad','framing']) {
+for (const anchor of ['composition','storyboard','sketchpad','framing','photo-walk-views']) {
  assert(arts.includes('href="#'+anchor+'"'));
  assert(arts.includes('id="'+anchor+'"'));
 }
@@ -289,7 +289,9 @@ for(const [,file,anchor] of issueLinks){
 }
 const diamond=fs.readFileSync('dist/reports/diamond-throws.html','utf8');
 assert.match(diamond,/Baseball Stadium, credited to @DanGyver.*\(page 10\)/);
-assert.doesNotMatch(diamond,/<(?:script|form|iframe|canvas)\b|https?:\/\//i);
+assert.doesNotMatch(diamond,/<(?:form|iframe|canvas)\b|https?:\/\//i);
+assert.deepEqual(diamond.match(/<script\b[^>]*>[\s\S]*?<\/script>/g),['<script type="module" src="diamond-throws.js"></script>']);
+assert.match(diamond,/<details id="throw-practice" hidden>/);
 const plays=Array.from(diamond.matchAll(/<tr><th scope="row">([ABC])<\/th><td>(First|Second)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><\/tr>/g),
  ([,play,base,ball,runner])=>({play,base,gap:Number(runner)-Number(ball)}));
 const outs=(play,delay=0)=>plays.filter(x=>x.play===play&&x.gap>delay).map(x=>x.base);

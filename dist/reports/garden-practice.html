@@ -10,15 +10,24 @@ body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}
 h1,h2{line-height:1.2}section{border-block-start:1px solid #a7a394;padding-block:.7rem}
 summary{cursor:pointer;font-weight:700}a{color:#055576;text-underline-offset:.2em}
 a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:#fff;color:#111}main{padding:0}footer{display:none}details{break-inside:avoid}}
+#crop-board button{font:inherit;min-height:2.75rem;margin:.3rem .25rem .15rem 0}#crop-board :focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{:root{background:#fff;color:#111}main{padding:0}footer,#crop-board{display:none}details{break-inside:avoid}}
 </style>
 </head>
 <body><main>
 <h1>Plan and tend an imaginary garden</h1>
 <p>Inspired by Community Produce Garden (@lisachandler, historical inventory page 15) and Gardening (@josefan12, page 16). These are fictional practice beds based on the park prototype. Nothing here waters the garden or earns points.</p>
 <section aria-labelledby="layout"><h2 id="layout">Move the crops</h2>
-<p>On paper or aloud, start with three beds, from left to right: <b>Carrots</b>, <b>Tomatoes</b>, <b>Leafy greens</b>. In one rotation, each crop moves one bed to the right. The last crop wraps around to the first bed.</p>
+<p>On paper or aloud, start with three beds, from left to right: <b data-start-crop>Carrots</b>, <b data-start-crop>Tomatoes</b>, <b data-start-crop>Leafy greens</b>. In one rotation, each crop moves one bed to the right. The last crop wraps around to the first bed.</p>
 <p>How many rotations put Tomatoes in the first bed? Then, without rotating again, swap two neighboring beds to move Carrots into the middle.</p>
+<details id="crop-board" hidden><summary>Try the crop buttons</summary>
+<p>Swap neighboring beds or rotate all three. Aim for Tomatoes, Carrots, Leafy greens in that order.</p>
+<button type="button" id="crop-left">Swap beds 1 and 2</button>
+<button type="button" id="crop-right">Swap beds 2 and 3</button>
+<button type="button" id="crop-rotate">Rotate crops right</button>
+<button type="button" id="crop-reset">Reset layout</button>
+<p role="status" aria-atomic="true" id="crop-layout"></p>
+</details>
 <details><summary>Check the layout</summary><p>After two rotations the order is Tomatoes, Leafy greens, Carrots. Swap the second and third beds to get Tomatoes, Carrots, Leafy greens.</p></details>
 </section>
 <section aria-labelledby="care"><h2 id="care">Match each action to a clue</h2>
@@ -31,4 +40,4 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 </section>
 <p>In the park, open <b>Community Produce Garden → Plan a practice plot</b> from the board or a garden seat for the button version.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="garden-layout.js"></script></body></html>

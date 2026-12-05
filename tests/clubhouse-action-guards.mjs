@@ -26,7 +26,8 @@ const puzzleLink=$('#crossingPaperGuide');
 assert(panel.children.some(row=>row.children.includes(puzzleLink)));
 assert.equal(puzzleLink.href,'/reports/crossing-stones.html');assert.equal(puzzleLink.target,'_blank');assert.equal(puzzleLink.rel,'noopener');
 const puzzle=readFileSync(new URL('../dist'+puzzleLink.href,import.meta.url),'utf8');
-assert.match(puzzle,/@laloreto in the historical inventory \(page 10\)/);assert.doesNotMatch(puzzle,/<script\b/);
+assert.match(puzzle,/@laloreto in the historical inventory \(page 10\)/);assert.deepEqual(puzzle.match(/<script\b[^>]*>[\s\S]*?<\/script>/g),['<script type="module" src="crossing-stones.js"></script>']);
+assert.match(puzzle,/<details><summary>Reveal one eight-move solution<\/summary>/);
 const solution=puzzle.match(/id="crossing-solution">([0-9, ]+)</)[1].split(', ').map(Number);
 assert.equal(solution.length,8);
 for(const mirror of [false,true]){

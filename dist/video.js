@@ -24,7 +24,8 @@ export function installVideo({renderer,pause=()=>{},getContext=()=>({})}){
  let active=null,clipUrl=null,clipBytes=0,interval=null,timeout=null,readyNotice=false,issue=false,discardPending=false;
  const supported=typeof Recorder==='function'&&typeof canvas.captureStream==='function';
  const unavailable=()=>renderer.getContext?.()?.isContextLost?.()===true;
- function controls(){panelStop.hidden=!active;panelStop.disabled=!active||!!active.stopping;panelStop.textContent=active?.stopping?'Finishing clip…':'Stop recording';nav.textContent=active?'Recording…':issue?'Recording issue':clipUrl?'Video ready · preview':'Record video';preview.hidden=download.hidden=!!active||!clipUrl;start.disabled=!supported||!!active||unavailable()||discardPending;discard.hidden=!clipUrl||!!active;confirm.hidden=!discardPending;start.textContent=clipUrl?'Record new clip (replace current)':'Start recording';stop.hidden=!active&&!readyNotice;if(!active){stop.disabled=false;stop.textContent=issue?'Recording issue':'Preview clip';}}
+ function controls(){panelStop.hidden=!active;panelStop.setAttribute('aria-disabled',String(!active||!!active.stopping));stop.setAttribute('aria-disabled',String(!!active?.stopping));panelStop.textContent=active?.stopping?'Finishing clip…':'Stop recording';nav.textContent=active?'Recording…':issue?'Recording issue':clipUrl?'Video ready · preview':'Record video';preview.hidden=download.hidden=!!active||!clipUrl;start.disabled=!supported||!!active||unavailable()||discardPending;discard.hidden=!clipUrl||!!active;confirm.hidden=!discardPending;start.textContent=clipUrl?'Record new clip (replace current)':'Start recording';stop.hidden=!active&&!readyNotice;if(!active){stop.textContent=issue?'Recording issue':'Preview clip';}}
+ function focusClipAction(){(clipUrl?download:start.disabled?close:start).focus?.();}
  function cancelDiscard(){discardPending=false;controls();}
  function releaseClip(){preview.pause();preview.removeAttribute('src');preview.load?.();if(clipUrl)URL.revokeObjectURL(clipUrl);clipUrl=null;clipBytes=0;preview.hidden=true;download.hidden=true;download.removeAttribute('href');download.removeAttribute('download');}
  discard.onclick=()=>{if(!dialog.open||discard.disabled||!clipUrl||active||discardPending)return;discardPending=true;controls();keep.focus?.();};
@@ -32,8 +33,8 @@ export function installVideo({renderer,pause=()=>{},getContext=()=>({})}){
  remove.onclick=()=>{if(!dialog.open||remove.disabled||!discardPending||!clipUrl||active)return;releaseClip();discardPending=false;readyNotice=false;issue=false;status.textContent='Clip discarded from this page. Downloaded files and park progress are unchanged.';controls();start.focus?.();};
  function cleanup(session){clearInterval(interval);clearTimeout(timeout);clearTimeout(session.stopTimer);interval=timeout=null;for(const track of session.stream.getTracks())track.stop();}
  function finish(session){
-  if(active!==session)return;cleanup(session);active=null;
-  function fail(message){session.chunks=[];issue=true;readyNotice=!dialog.open;status.textContent=message+(clipUrl?' Your previous clip is still available.':'');controls();}
+  if(active!==session)return;const moveFocus=dialog.open&&document.activeElement===panelStop;cleanup(session);active=null;
+  function fail(message){session.chunks=[];issue=true;readyNotice=!dialog.open;status.textContent=message+(clipUrl?' Your previous clip is still available.':'');controls();if(moveFocus&&!document.hidden)focusClipAction();}
   if(session.failed||!session.chunks.length){fail(session.failureMessage||'Recording could not be completed. Try a shorter clip or another browser.');return;}
   try{
    const type=session.recorder.mimeType||session.chunks[0].type||'video/webm';
@@ -43,14 +44,14 @@ export function installVideo({renderer,pause=()=>{},getContext=()=>({})}){
    releaseClip();
    clipBytes=blob.size;clipUrl=nextUrl;preview.src=clipUrl;download.href=clipUrl;download.download=session.filename.replace(/\.png$/,type.includes('mp4')?'.mp4':'.webm');
   }catch{fail('The browser could not prepare the recording. Please try again.');return;}
-  issue=false;readyNotice=!dialog.open;status.textContent='Clip ready. Preview and download it before leaving.';controls();
+  issue=false;readyNotice=!dialog.open;status.textContent='Clip ready. Preview and download it before leaving.';controls();if(moveFocus&&!document.hidden)focusClipAction();
  }
  function end(reason='Recording stopped.'){
-  if(!active||active.stopping)return;const session=active;session.stopping=true;controls();clearInterval(interval);clearTimeout(timeout);stop.disabled=true;stop.textContent='Finishing clip…';status.textContent=reason;
+  if(!active||active.stopping)return;const session=active;session.stopping=true;controls();clearInterval(interval);clearTimeout(timeout);stop.textContent='Finishing clip…';status.textContent=reason;
   session.stopTimer=setTimeout(()=>{if(active!==session)return;session.failed=true;session.failureMessage='The browser did not finish this recording. The incomplete clip was discarded; you can try again or use Take photo.';finish(session);},10000);
   try{if(session.recorder.state!=='inactive')session.recorder.stop();else finish(session);}catch{session.failed=true;finish(session);}
  }
- function open(){if(dialog.open)return;readyNotice=false;pause();controls();dialog.showModal();}
+ function open(){if(dialog.open)return;const fromNotice=readyNotice&&document.activeElement===stop;readyNotice=false;pause();controls();dialog.showModal();if(fromNotice)focusClipAction();else if(active)panelStop.focus?.();}
  nav.onclick=()=>{if(!nav.disabled)open();};close.onclick=()=>{if(dialog.open&&!close.disabled){preview.pause();cancelDiscard();dialog.close();pause();}};
  dialog.addEventListener('close',()=>{preview.pause();cancelDiscard();});
  start.onclick=()=>{
@@ -65,13 +66,13 @@ export function installVideo({renderer,pause=()=>{},getContext=()=>({})}){
    recorder.onstop=()=>finish(session);recorder.onerror=()=>{if(active!==session)return;session.failed=true;session.failureMessage='The browser interrupted recording. Try again or use Take photo.';end('Recording was interrupted.');};
    active=session;recorder.start(1000);readyNotice=false;issue=false;
    preview.pause();
-   status.textContent='Recording the 3D scene. Stop anytime; recording ends after 30 seconds.';stop.disabled=false;controls();dialog.close();
+   status.textContent='Recording the 3D scene. Stop anytime; recording ends after 30 seconds.';controls();dialog.close();stop.focus?.();
    interval=setInterval(()=>{if(active===session)stop.textContent='Stop recording · '+Math.min(30,Math.floor((Date.now()-session.started)/1000))+'/30s';},1000);
    stop.textContent='Stop recording · 0/30s';timeout=setTimeout(()=>end('30-second clip finished.'),30000);
   }catch{if(stream)for(const t of stream.getTracks())t.stop();active=null;controls();status.textContent='Video recording is unavailable right now. Try another browser or use Take photo.';}
  };
- panelStop.onclick=()=>{if(dialog.open&&!panelStop.disabled&&!panelStop.hidden&&active)end();};
- stop.onclick=()=>{if(stop.disabled||stop.hidden)return;if(active)end();else if(readyNotice&&(clipUrl||issue))open();};
+ panelStop.onclick=()=>{if(dialog.open&&!panelStop.disabled&&!panelStop.hidden&&active&&!active.stopping)end();};
+ stop.onclick=()=>{if(stop.disabled||stop.hidden||active?.stopping)return;if(active)end();else if(readyNotice&&(clipUrl||issue))open();};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)end('Recording stopped when this page was hidden.');});
  canvas.addEventListener('webglcontextlost',()=>end('Recording stopped while graphics recover.'));
  canvas.addEventListener('webglcontextrestored',controls);

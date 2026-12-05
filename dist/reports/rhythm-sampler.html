@@ -9,6 +9,10 @@
 body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
 section{border-top:1px solid #a7a394;padding-top:.5rem;margin-top:1.4rem}
 audio{display:block;width:min(100%,23rem);margin-block:.7rem}a{color:#055576;text-underline-offset:.2em}a:focus-visible,audio:focus-visible{outline:3px solid #945312;outline-offset:3px}
+#rhythm-compose summary{padding-block:.5rem;cursor:pointer;font-weight:bold}
+#rhythm-compose label{display:block}#rhythm-compose select,#rhythm-compose button{font:inherit;min-height:2.75rem;margin:.2rem .4rem .4rem 0}
+#rhythm-compose :focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{#rhythm-compose,audio,footer{display:none}}
 </style>
 </head>
 <body><main>
@@ -26,7 +30,16 @@ audio{display:block;width:min(100%,23rem);margin-block:.7rem}a{color:#055576;tex
 <p>The gap comes earlier, and the last two beats repeat the low note.</p>
 </section>
 <p><b>Try your own:</b> Keep four beats and put one rest somewhere else. Say or write down your pattern so someone can follow it without hearing it.</p>
+<details id="rhythm-compose" hidden><summary>Make a four-beat pattern</summary>
+<p>Choose a low note, a high note, or a rest for each beat. Use exactly one rest. Read back the pattern and try saying or tapping it at your own pace.</p>
+<label for="rhythm-beat-1">Beat 1</label><select id="rhythm-beat-1"><option value="">Choose a sound or a rest</option><option value="Low note">Low note</option><option value="High note">High note</option><option value="Rest">Rest</option></select>
+<label for="rhythm-beat-2">Beat 2</label><select id="rhythm-beat-2"><option value="">Choose a sound or a rest</option><option value="Low note">Low note</option><option value="High note">High note</option><option value="Rest">Rest</option></select>
+<label for="rhythm-beat-3">Beat 3</label><select id="rhythm-beat-3"><option value="">Choose a sound or a rest</option><option value="Low note">Low note</option><option value="High note">High note</option><option value="Rest">Rest</option></select>
+<label for="rhythm-beat-4">Beat 4</label><select id="rhythm-beat-4"><option value="">Choose a sound or a rest</option><option value="Low note">Low note</option><option value="High note">High note</option><option value="Rest">Rest</option></select>
+<div><button type="button" id="rhythm-read">Read my pattern</button><button type="button" id="rhythm-reset">Start over</button></div>
+<p id="rhythm-result" role="status" aria-atomic="true"></p>
+</details>
 <p><a href="airtime-puzzle.html">Try the Airtime Puzzle</a> to arrange a pretend program using written clues.</p>
 <p>In the 3D park, open <b>Practice a four-beat rhythm</b> from the Town Square community board or a square bench to step through these same patterns without audio.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a> · <a href="arts-sampler.html">Return to the Arts Sampler</a> · <a href="../">Krownlandia Gateway</a></p></footer>
-</main></body></html>
+</main><script type="module" src="rhythm-compose.js"></script></body></html>
