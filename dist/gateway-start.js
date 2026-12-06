@@ -3,28 +3,31 @@ import {createVisit,VISIT_STORAGE_KEY} from './visit-core.js';
 function installGatewayBackup(){
  const panel=document.querySelector('#gatewayBackup'),prepare=document.querySelector('#gatewayBackupPrepare'),download=document.querySelector('#gatewayBackupDownload'),status=document.querySelector('#gatewayBackupStatus');
  const inspect=document.querySelector('#gatewayBackupInspect'),file=document.querySelector('#gatewayBackupFile'),inspection=document.querySelector('#gatewayBackupInspection');
+ const changes=document.querySelector('#gatewayBackupChanges'),changeList=document.querySelector('#gatewayBackupChangeList');
  let url=null,revision=0,inspectionRevision=0;
  const describe=({points,keepsakes,home})=>points+' points · '+keepsakes+(keepsakes===1?' keepsake':' keepsakes')+' · Home: '+home+'.';
- function resetInspection(){inspectionRevision++;file.value='';inspection.textContent='';}
+ function clearChanges(){changes.open=false;changes.hidden=true;changeList.replaceChildren();}
+ function resetInspection(){inspectionRevision++;file.value='';inspection.textContent='';clearChanges();}
  inspect.hidden=false;
  inspect.ontoggle=()=>{if(!inspect.open)resetInspection();};
  file.onchange=async()=>{
   if(!panel.open||!inspect.open)return;
   const request=++inspectionRevision,selected=file.files?.[0];
   const active=()=>request===inspectionRevision&&panel.open&&inspect.open;
+  clearChanges();
   inspection.textContent=selected?'Checking your backup…':'';
   if(!selected)return;
   try{
    if(selected.size>100000)throw Error('Backup is too large.');
-   const {parseBackup,exportBackup}=await import('./backup-core.js');
+   const {parseBackup,exportBackup,describeBackupChanges}=await import('./backup-core.js');
    if(!active())return;
    const text=await selected.text();
    if(!active())return;
-   const {summary,createdAt}=parseBackup(text);
+   const {summary,createdAt,data}=parseBackup(text);
    const date=createdAt?'Created '+new Date(createdAt).toLocaleString()+' (your local time). ':'Creation time unavailable. ';
-   let browser, comparison='';
+   let browser, currentData=null, comparison='';
    try{
-    const current=parseBackup(exportBackup(localStorage));
+    const current=parseBackup(exportBackup(localStorage));currentData=current.data;
     if(Object.values(current.data).every(value=>value===null))browser='No saved park data found in this browser.';
     else{
      browser='This browser: '+describe(current.summary);
@@ -33,6 +36,9 @@ function installGatewayBackup(){
      }
     }
    }catch{browser='Saved progress in this browser could not be read.';}
+   changeList.replaceChildren(...describeBackupChanges(currentData,data).map(text=>{
+    const row=document.createElement('li');row.textContent=text;return row;
+   }));changes.hidden=false;
    inspection.textContent='Backup file: '+date+describe(summary)+' '+browser+comparison+' No progress was changed.';
   }catch{
    if(active())inspection.textContent='This file could not be read as a Krownlandia backup. No progress was changed.';

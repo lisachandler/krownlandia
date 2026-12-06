@@ -7,3 +7,4 @@
 #communityWalkFilters{display:flex;flex-wrap:wrap;gap:8px}#communityWalkFilters button:focus-visible{outline:2px solid #244f46;outline-offset:3px}
 
 #communityWalkFilters[hidden],#communityWalkNext[hidden]{display:none}
+#communityWalkStops article details{margin-block-start:.7rem}#communityWalkStops article details summary{padding:.45rem 0;font-weight:600;cursor:pointer}#communityWalkStops article details a{display:inline-flex;align-items:center;min-height:44px;color:#184d60}

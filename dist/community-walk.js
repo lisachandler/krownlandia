@@ -50,7 +50,17 @@ export function installCommunityWalk({pause,rewards,stops,routes=[],getLounges=(
   for(const [i,stop] of stops.entries()){
    const card=document.createElement('article'),heading=document.createElement('h3'),text=document.createElement('p'),credit=document.createElement('p');
    heading.textContent=(i+1)+'. '+stop.name;text.textContent=stop.description;credit.textContent=stop.credit;credit.className='walk-credit';
-   card.append(heading,text,credit,resultButton('Walk here','communityWalkGo-'+stop.id,()=>guide(stop),'Walk to '+stop.name));body.append(card);
+   card.append(heading,text,credit,resultButton('Walk here','communityWalkGo-'+stop.id,()=>guide(stop),'Walk to '+stop.name));
+   if(stop.detour){
+    const detour=stop.detour,details=document.createElement('details');details.id='communityWalkDetour-'+detour.id;
+    const summary=document.createElement('summary');summary.textContent='Optional stop: '+detour.name;
+    const hint=document.createElement('p');hint.textContent=detour.description;
+    const paper=document.createElement('a');paper.id='communityWalkDetourGuide-'+detour.id;
+    paper.href=detour.readingGuide;paper.target='_blank';paper.rel='noopener';paper.textContent='Try it without 3D (new tab)';
+    details.append(summary,hint,resultButton('Walk to '+detour.name,'communityWalkGo-'+detour.id,()=>{if(details.open)guide(detour);}),paper);
+    card.append(details);
+   }
+   body.append(card);
   }
   return;
  }

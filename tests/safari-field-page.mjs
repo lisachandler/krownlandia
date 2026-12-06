@@ -8,7 +8,7 @@ const live=[...safari.matchAll(/\{animal:'([^']+)',slug:'([^']+)',fact:'([^']+)'
  .map(([,animal,slug,fact,look])=>({slug,animal,fact,look,url:'https://animals.sandiegozoo.org/animals/'+slug}));
 assert.equal(live.length,6);assert.deepEqual(sections,live);
 for(const {slug} of live)assert(page.includes('href="#'+slug+'"'));
-assert.match(safari,/fieldPaper\.href='\/reports\/safari-field-guide\.html'/);
+assert.match(safari,/fieldPaper\.href='\/reports\/safari-field-guide\.html#'\+note\.slug/);
 assert.match(safari,/field\.append\(fieldTitle,fieldFact,fieldLook,fieldSource,fieldPaperRow\)/);
 assert.match(page,/does not record sightings, earn the Safari Field Notebook, or change ride progress/);
 assert.doesNotMatch(page,/<(?:script|iframe|form|video|audio)\b/);

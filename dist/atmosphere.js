@@ -78,7 +78,24 @@ export function enrich({scene,camera,stone,trim,grass,leaf,lamps,renderer}) {
   }
   document.addEventListener('visibilitychange',syncSoundAvailability);
   const setGraphicsPaused=paused=>{graphicsPaused=paused;syncSoundAvailability();};
-  const direction=new T.Vector3();
+  const direction=new T.Vector3(),lastAudioPosition=new T.Vector3(),lastAudioRotation=new T.Quaternion();
+  let lastAudioEpoch=-1,lastAudioParent=null;
+  function updateAudioListener(){
+    if(!ac||!audioOn||blocked||ac.state!=='running')return;
+    const listener=ac.listener,{position,quaternion}=camera,refresh=lastAudioEpoch!==visibilityEpoch;
+    if(refresh||!lastAudioPosition.equals(position)){
+      listener.setPosition(position.x,position.y,position.z);
+      lastAudioPosition.copy(position);
+    }
+    // The park camera is unparented. Preserve world direction if a parent is added.
+    if(refresh||camera.parent||lastAudioParent!==camera.parent||!lastAudioRotation.equals(quaternion)){
+      camera.getWorldDirection(direction);
+      listener.setOrientation(direction.x,direction.y,direction.z,0,1,0);
+      lastAudioRotation.copy(quaternion);
+      lastAudioParent=camera.parent;
+    }
+    lastAudioEpoch=visibilityEpoch;
+  }
   let stillRipples=false,stillGarden=false;
   const stillWoods=new Set();
   const animate=(ms,night,still=false)=>{
@@ -93,9 +110,7 @@ export function enrich({scene,camera,stone,trim,grass,leaf,lamps,renderer}) {
       if(still)stillWoods.add(mesh);
       flies.forEach((f,i)=>{const t=ms*f.speed+f.phase;d.position.set(f.x+Math.sin(t)*.7,f.y+Math.sin(t*.7)*.22,f.z+Math.cos(t*.8)*.65);d.rotation.set(0,0,0);d.scale.setScalar(.7+.18*Math.sin(t*1.4));d.updateMatrix();mesh.setMatrixAt(i,d.matrix);});mesh.instanceMatrix.needsUpdate=true;
     }
-    if(ac&&audioOn&&ac.state==='running'){
-      const listener=ac.listener;camera.getWorldDirection(direction);listener.setPosition(camera.position.x,camera.position.y,camera.position.z);listener.setOrientation(direction.x,direction.y,direction.z,0,1,0);
-    }
+    updateAudioListener();
   };
   animate.clearPlanting=({x,z,w,d})=>{const matrix=new T.Matrix4(),position=new T.Vector3();for(let i=0;i<blades.count;i++){blades.getMatrixAt(i,matrix);position.setFromMatrixPosition(matrix);if(Math.abs(position.x-x)<=w/2&&Math.abs(position.z-z)<=d/2){matrix.scale(new T.Vector3(0,0,0));blades.setMatrixAt(i,matrix);}}blades.instanceMatrix.needsUpdate=true;blades.computeBoundingSphere();};
   animate.setGraphicsPaused=setGraphicsPaused;

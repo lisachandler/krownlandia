@@ -1,5 +1,5 @@
 import './video-runtime.mjs';
-import {exportBackup,parseBackup,restoreBackup} from '../dist/backup-core.js';
+import {exportBackup,parseBackup,restoreBackup,describeBackupChanges} from '../dist/backup-core.js';
 import {createNeighbors} from '../dist/neighbors-core.js';
 globalThis.createNeighbors=createNeighbors;
 // Deterministic scene/interaction checks, not a substitute for GPU visual QA.
@@ -12,7 +12,7 @@ import {createVisit} from '../dist/visit-core.js';
 globalThis.createVisit=createVisit;
 import {STATIONS,createRewards} from '../dist/rewards-core.js';
 const nodes=new Map(),handlers={},ctx={fillRect(){},strokeRect(){},fillText(){},measureText(text){return{width:text.length*(parseFloat(this.font)||48)*.6}}};
-function el(){return{set id(v){nodes.set('#'+v,this)},style:{},dataset:{},classList:{values:new Set(),add(v){this.values.add(v)},remove(v){this.values.delete(v)},toggle(v,on){if(on)this.values.add(v);else this.values.delete(v)},contains(v){return this.values.has(v)}},children:[],firstElementChild:{style:{}},append(...v){this.children.push(...v)},replaceChildren(...v){this.children=v},addEventListener(){},setAttribute(){},click(){this.clicked=true},focus(){document.activeElement=this},toBlob(callback){callback(new Blob(['mock PNG'],{type:'image/png'}))},remove(){},getContext(){return ctx},showModal(){this.open=true},close(){this.open=false}}}
+function el(){return{set id(v){nodes.set('#'+v,this)},style:{},dataset:{},classList:{values:new Set(),add(v){this.values.add(v)},remove(v){this.values.delete(v)},toggle(v,on){if(on)this.values.add(v);else this.values.delete(v)},contains(v){return this.values.has(v)}},children:[],firstElementChild:{style:{}},append(...v){this.children.push(...v)},replaceChildren(...v){this.children=v},addEventListener(){},setAttribute(){},removeAttribute(name){delete this[name]},click(){this.clicked=true},focus(){document.activeElement=this},toBlob(callback){callback(new Blob(['mock PNG'],{type:'image/png'}))},remove(){},getContext(){return ctx},showModal(){this.open=true},close(){this.open=false}}}
 globalThis.document={head:el(),body:el(),querySelector(s){if(!nodes.has(s))nodes.set(s,el());return nodes.get(s)},createElement:el,addEventListener(){}};
 const saved=new Map();
 saved.set('krownlandia-visit-v1',JSON.stringify({x:2,z:28,yaw:0,pitch:0,night:false}));
@@ -53,7 +53,7 @@ globalThis.installTownSquare=new Function('T',source('town-square.js')+';return 
 globalThis.installOfficeGarden=new Function('T',source('office-garden.js')+';return installOfficeGarden;')(T);
 globalThis.installBuilders=new Function('T',source('builders.js')+';return installBuilders;')(T);
 globalThis.installHelp=new Function(source('help.js')+';return installHelp;')();
-globalThis.installBackup=new Function('exportBackup','parseBackup','restoreBackup',source('backup.js')+';return installBackup;')(exportBackup,parseBackup,restoreBackup);
+globalThis.installBackup=new Function('exportBackup','parseBackup','restoreBackup','describeBackupChanges',source('backup.js')+';return installBackup;')(exportBackup,parseBackup,restoreBackup,describeBackupChanges);
 globalThis.installJournal=new Function(source('journal.js')+';return installJournal;')();
 globalThis.installResidents=new Function('T',source('residents.js')+';return installResidents;')(T);
 globalThis.installTram=new Function('T',source('tram.js')+';return installTram;')(T);

@@ -50,6 +50,11 @@ const search=$('#mapSearch');map.open();assert.equal(search.value,'scenic');asse
 search.value='missing destination';search.oninput();$('#mapClose').onclick();map.open();assert.equal(search.value,'missing destination');assert.equal(rows().length,0);assert($('#mapSearchCount').textContent.includes('clear the search'));
 $('#mapSearchClear').onclick();assert.equal(document.activeElement,search);assert.equal(rows().length,STATIONS.length);assert.equal(search.value,'');
 $('#mapScenicSeats').onclick();map.update({x:60,z:-24,yaw:0,safari:{active:true,stop:0,phase:'stop'}});map.open();assert($('#mapSearchBox').hidden);assert.equal(search.value,'scenic');assert.equal(rows().length,6);
+const fieldPage=readFileSync(new URL('../dist/reports/safari-field-guide.html',import.meta.url),'utf8');
+const fieldAnchors=[...fieldPage.matchAll(/<section id="([a-z]+)"><h2>/g)].map(m=>m[1]);
+assert.deepEqual(rows().map(row=>row.children[2].href),fieldAnchors.map(id=>'/reports/safari-field-guide.html#'+id));
+assert(rows().every(row=>row.children[2].target==='_blank'&&row.children[2].rel==='noopener'&&row.children[2].onclick===undefined));
+
 map.update({x:0,z:10,yaw:0,safari:{active:false}});map.open();assert(!$('#mapSearchBox').hidden);assert.equal(search.value,'scenic');assert.equal(rows().length,1);assert(rows()[0].children[1].textContent.includes('About 10 m away'));
 $('#mapCollectRewards').onclick();assert.equal($('#mapSearchClear').textContent,'Clear search and filter');$('#mapSearchClear').onclick();assert.equal($('#mapCollectRewards').attributes['aria-pressed'],'false');assert($('#mapSearchClear').hidden);
 console.log('PASS: retained query/filter and empty search, explicit clear/focus, unchanged input, safari auto-view and refreshed distances after returning.');

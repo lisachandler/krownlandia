@@ -49,3 +49,26 @@ $('#backupRestore').onclick();assert.equal(reloads,reviewCount);assert.match($('
 values.set(visit,'{"x":0,"z":30}'); // regular position saves do not invalidate the refreshed review
 $('#backupRestore').onclick();assert.equal(reloads,reviewCount+1);assert.equal(values.size,0);
 console.log('PASS: changed saved progress updates the comparison without writing; repeated changes require review, and automatic visit saves do not block confirmation.');
+
+// Equal counts can hide changes to settings, decor, and partially completed practice.
+const graphics='krownlandia-graphics-v1',decor='krownlandia-home-decor-v1',pattern='krownlandia-school-pattern-v1';
+values.set(graphics,'balanced');values.set(pattern,'[1,2,3]');
+const older=JSON.parse(exportBackup(localStorage));
+older.data[graphics]='lightweight';
+older.data[decor]='{"meadow-1":{"palette":"ocean","souvenir":null}}';
+delete older.data[pattern];
+open();await pick(JSON.stringify(older));
+const details=$('#backupChanges'),displayed=()=>$('#backupChangesList').children.map(n=>n.textContent);
+assert(!details.hidden&&!details.open);
+assert.deepEqual(displayed(),['Home decor: added.','Graphics setting: replaced.','Magic School practice pattern: cleared.']);
+assert.equal(values.get(graphics),'balanced');assert.equal(values.get(pattern),'[1,2,3]');
+details.open=true;values.set(graphics,'lightweight');
+const rereviewReloads=reloads;
+$('#backupRestore').onclick();
+assert.equal(reloads,rereviewReloads);
+assert(details.open);assert.deepEqual(displayed(),['Home decor: added.','Magic School practice pattern: cleared.']);
+assert.equal(values.get(decor),undefined,'refreshing the review does not restore');
+await pick('{bad');assert(details.hidden&&!details.open);assert.deepEqual(displayed(),[]);
+await pick(exportBackup(localStorage));assert.deepEqual(displayed(),['The other backed-up categories are unchanged.']);
+$('#backupClose').onclick();assert(details.hidden);
+console.log('PASS: optional backup change list distinguishes added, replaced and cleared records, handles legacy files, refreshes before writes, and resets on invalid input and close.');

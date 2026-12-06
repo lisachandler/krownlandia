@@ -65,13 +65,13 @@ assert.match(shelf,/<details id="shelfSearch" hidden>/);
 const shelfNav=shelf.match(/<nav aria-label="Browse the Reading Shelf">([\s\S]*?)<\/nav>/)[1];
 const targets=[...shelfNav.matchAll(/href="#([a-z]+)">([^<]+)<\/a>/g)].map(([,id,label])=>[id,label]);
 assert.deepEqual(targets.map(([id])=>id),['make','imagine','puzzles','visit']);
-const groupSizes=[5,9,12,8];
+const groupSizes=[5,9,13,8];
 for(const [i,[id,label]] of targets.entries()){
  const group=shelf.split('<section aria-labelledby="'+id+'"><h2 id="'+id+'">'+label+'</h2>')[1].split('</section>')[0];
  assert.equal([...group.matchAll(/href="[\w-]+\.html"/g)].length,groupSizes[i]);
 }
 const shelfFiles=[...shelf.matchAll(/href="([\w-]+\.html)"/g)].map(m=>m[1]);
-assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','living-water-study.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','eldergrove-discovery-walk.html','evening-lights-walk.html','terrakinn-office.html','community-bulletin.html']);
+assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','living-water-study.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','ice-cream-flights.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','eldergrove-discovery-walk.html','evening-lights-walk.html','terrakinn-office.html','community-bulletin.html']);
 for(const name of shelfFiles){
  const page=fs.readFileSync('dist/reports/'+name,'utf8');
  assert.match(page,/<a href="reading-shelf\.html">(?:Return to the )?Reading Shelf<\/a>/,name+' should link back to the shelf even when opened directly');
@@ -117,7 +117,7 @@ assert.match(html,/<script type="module" src="gateway-start.js"><\/script>/);
 for(const path of paths)assert(fs.statSync('dist'+path).size>0);
 const nodes=new Map(),bodyClasses=new Set(['gateway-pending']);let focus,canvasAttempts=0;
 globalThis.innerWidth=800;globalThis.innerHeight=600;
-globalThis.document={body:{classList:{remove:name=>bodyClasses.delete(name)}},querySelector(k){if(!nodes.has(k))nodes.set(k,{hidden:k==='#gatewayReading',focus(){focus=k},setAttribute(name,value){this[name]=value},append(node){this.child=node},removeAttribute(name){delete this[name]}});return nodes.get(k)},createElementNS(){canvasAttempts++;throw Error('test: graphics canvas unavailable')}};
+globalThis.document={body:{classList:{remove:name=>bodyClasses.delete(name)}},querySelector(k){if(!nodes.has(k))nodes.set(k,{hidden:['#gatewayReading','#gatewayBackupChanges'].includes(k),replaceChildren(...children){this.children=children},focus(){focus=k},setAttribute(name,value){this[name]=value},append(node){this.child=node},removeAttribute(name){delete this[name]}});return nodes.get(k)},createElement(){return {}},createElementNS(){canvasAttempts++;throw Error('test: graphics canvas unavailable')}};
 const listeners=new Map();
 globalThis.addEventListener=(type,fn)=>{if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);};
 globalThis.removeEventListener=(type,fn)=>listeners.get(type)?.delete(fn);
@@ -141,7 +141,8 @@ try{
   assert(!download.hidden);assert.match(download.download,/^krownlandia-progress-.*\.json$/);
   const payload=JSON.parse(await blob.text());assert.equal(payload.version,1);assert.equal(payload.data.krownPin,'1');assert.equal(payload.data['krownlandia-home-v1'],'riverbend-1');assert(!Object.hasOwn(payload.data,'unrelated'));
   const inspector=get('gatewayBackupInspect'),file=get('gatewayBackupFile'),review=get('gatewayBackupInspection');
-  assert(!inspector.hidden);
+  const changes=get('gatewayBackupChanges'),changeRows=()=>get('gatewayBackupChangeList').children.map(n=>n.textContent);
+  assert(!inspector.hidden&&changes.hidden);
   const backupBytes=JSON.stringify(payload),pick=async(value,size=value.length)=>{file.files=[{size,text:async()=>value}];await file.onchange();};
   const readsBefore=reads;
   await pick(backupBytes);assert(!review.textContent,'closed inspector does not read files');assert.equal(reads,readsBefore);
@@ -150,9 +151,12 @@ try{
   assert.match(review.textContent,/your local time/);
   assert.match(review.textContent,/This browser: 0 points · 1 keepsake · Home: riverbend-1/);
   assert.doesNotMatch(review.textContent,/fewer points or keepsakes/);
+  assert(!changes.hidden&&!changes.open);assert.deepEqual(changeRows(),['The other backed-up categories are unchanged.']);
   assert(reads>readsBefore);assert.equal(canvasAttempts,0);
   const olderPayload=JSON.parse(backupBytes);olderPayload.data.krownPin=null;olderPayload.data['krownlandia-home-v1']='meadow-1';
-  await pick(JSON.stringify(olderPayload));
+  olderPayload.data['krownlandia-graphics-v1']='lightweight';
+  changes.open=true;await pick(JSON.stringify(olderPayload));
+  assert(!changes.hidden&&!changes.open);assert.deepEqual(changeRows(),['Founder’s Krown: cleared.','Home choice: replaced.','Graphics setting: added.']);
   assert.match(review.textContent,/Backup file: .*0 points · 0 keepsakes · Home: meadow-1/);
   assert.match(review.textContent,/This file has fewer points or keepsakes than this browser/);
   assert.match(review.textContent,/No progress was changed/);
@@ -162,16 +166,17 @@ try{
   globalThis.localStorage={getItem(){throw Error('unavailable')}};
   await pick(backupBytes);assert.match(review.textContent,/Backup file: .*riverbend-1/);
   assert.match(review.textContent,/Saved progress in this browser could not be read/);
+  assert.deepEqual(changeRows(),['The current saved categories could not be compared.']);
   globalThis.localStorage=availableStorage;
   const beforeInvalid=reads;
-  await pick('{broken');assert.match(review.textContent,/could not be read/);assert.equal(reads,beforeInvalid);
+  await pick('{broken');assert(changes.hidden);assert.deepEqual(changeRows(),[]);assert.match(review.textContent,/could not be read/);assert.equal(reads,beforeInvalid);
   await pick(backupBytes,100001);assert.match(review.textContent,/could not be read/);
   let resolveOlder,started;
   const reading=new Promise(resolve=>{started=resolve;});
   file.files=[{size:1,text:()=>new Promise(resolve=>{resolveOlder=resolve;started();})}];
   const older=file.onchange();await reading;
   await pick(backupBytes);const currentReadCount=reads;resolveOlder('{broken');await older;assert.match(review.textContent,/riverbend-1/);assert.equal(reads,currentReadCount);
-  inspector.open=false;inspector.ontoggle();assert.equal(file.value,'');assert.equal(review.textContent,'');
+  inspector.open=false;inspector.ontoggle();assert(changes.hidden&&!changes.open);assert.equal(file.value,'');assert.equal(review.textContent,'');
   backupPanel.open=false;backupPanel.ontoggle();assert(download.hidden);assert.equal(download.href,undefined);assert.deepEqual(revoked,['blob:test-backup']);
   backupPanel.open=true;globalThis.localStorage={getItem(){return null}};await prepare.onclick();assert(download.hidden);assert.match(status.textContent,/No saved/);
   globalThis.localStorage={getItem(){throw Error('unavailable')}};await prepare.onclick();assert(download.hidden);assert.match(status.textContent,/Could not prepare/);
@@ -186,7 +191,7 @@ try{
   assert(!backupPanel.open);assert(download.hidden);
   assert.deepEqual(revoked,['blob:test-backup','blob:test-backup']);
   backupPanel.open=true;await prepare.onclick();assert(!download.hidden,'moved backup controls still work');
-  inspector.open=true;await pick(backupBytes);assert.match(review.textContent,/This browser: 0 points · 1 keepsake · Home: riverbend-1/);
+  inspector.open=true;await pick(backupBytes);assert.match(review.textContent,/This browser: 0 points · 1 keepsake · Home: riverbend-1/);assert(!changes.hidden);
 
   backupPanel.open=false;backupPanel.ontoggle();
  }finally{URL.createObjectURL=create;URL.revokeObjectURL=revoke;delete globalThis.localStorage;}

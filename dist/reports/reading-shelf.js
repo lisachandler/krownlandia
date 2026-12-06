@@ -1,9 +1,9 @@
 const byId=id=>document.getElementById(id);
 const search=byId('shelfSearch'),query=byId('shelfQuery'),clear=byId('shelfClear'),status=byId('shelfSearchStatus');
-const words=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().match(/[\p{L}\p{N}]+/gu)??[];
+const words=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/['’]/g,'').match(/[\p{L}\p{N}]+/gu)??[];
 const groups=Array.from(document.querySelectorAll('nav a[href^="#"]'),link=>{
  const section=byId(link.hash.slice(1)).parentElement;
- const rows=Array.from(section.querySelectorAll('li'),item=>({item,link:item.querySelector('a'),words:words(item.textContent)}));
+ const rows=Array.from(section.querySelectorAll('li'),item=>({item,link:item.querySelector('a'),words:words(item.textContent+' '+(item.dataset.idea??''))}));
  return {link,section,rows};
 });
 let first=null;

@@ -18,3 +18,4 @@
 #bowlingPaper{display:block;width:fit-content;margin-top:.6rem;color:inherit;text-underline-offset:.2em}
 
 #mapResultsJump{grid-column:1 / -1;justify-self:start;min-height:44px}#mapResultsJump[hidden]{display:none}#mapResultsJump:focus-visible,#mapLocations button:focus-visible{outline:3px solid #ffe0a0;outline-offset:-3px}
+#parkMap .habitat-row a{display:inline-flex;align-items:center;min-height:44px;color:#ffe4a1;text-underline-offset:.18em}#parkMap .habitat-row a:focus-visible{outline:2px solid #e7c575;outline-offset:3px}

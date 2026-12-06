@@ -13,7 +13,8 @@ const ride=installSafari({
  recordSighting:slug=>rewards.mark('safari-sighting-'+slug),
  rewardClaimed:()=>rewards.status('safari').claimed,
 });
-const skip=$('safariSkip'),next=$('safariNext'),field=$('safariFieldGuide'),pause=$('safariPause');
+const skip=$('safariSkip'),next=$('safariNext'),field=$('safariFieldGuide'),pause=$('safariPause'),paper=$('safariFieldPaper');
+const slugs=['giraffe','elephant','zebra','lion','hippo','flamingo'];
 const habitats=[[64,-24],[87,-26],[105,-43],[95,-66],[70,-65],[55,-48]];
 const jeep=scene.getObjectByName('Safari vehicle');
 skip.onclick();assert.equal(ride.state().phase,'idle');assert.equal(exits,0);
@@ -28,6 +29,7 @@ for(const [i,[x,z]] of habitats.entries()){
  assert(jeep.position.distanceTo(new T.Vector3(x,.1,z))<1e-9);
  assert($('safariTitle').textContent.startsWith((i+1)+' / 6'));assert.match($('safariText').textContent,/^Arrived at /);
  assert(!field.hidden&&!field.open&&skip.hidden&&pause.hidden);
+ assert.equal(paper.href,'/reports/safari-field-guide.html#'+slugs[i]);assert.equal(paper.target,'_blank');
  assert.equal(document.activeElement,next);
  const landed=camera.position.clone();
  skip.onclick();
@@ -37,7 +39,7 @@ for(const [i,[x,z]] of habitats.entries()){
  assert(!rewards.status('safari').ready);assert(!ride.completed);
  field.open=true;$('safariRecordSighting').onclick();
  assert.equal(rewards.state().done.length,i+1);assert.equal(rewards.state().points,0);
- next.onclick();assert.equal(document.activeElement,skip);
+ next.onclick();assert.equal(document.activeElement,skip);assert.equal(paper.href,undefined);
 }
 assert.equal(ride.collection()[0].id,'safari-notebook');
 assert.equal(ride.state().phase,'return');assert.equal(skip.textContent,'Skip return drive');

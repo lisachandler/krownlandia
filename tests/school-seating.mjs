@@ -1,5 +1,5 @@
 import './video-runtime.mjs';
-import {exportBackup,parseBackup,restoreBackup} from '../dist/backup-core.js';
+import {exportBackup,parseBackup,restoreBackup,describeBackupChanges} from '../dist/backup-core.js';
 import {createNeighbors} from '../dist/neighbors-core.js';
 globalThis.createNeighbors=createNeighbors;
 // Deterministic scene/interaction checks, not a substitute for GPU visual QA.
@@ -53,7 +53,7 @@ globalThis.installTownSquare=new Function('T',source('town-square.js')+';return 
 globalThis.installOfficeGarden=new Function('T',source('office-garden.js')+';return installOfficeGarden;')(T);
 globalThis.installBuilders=new Function('T',source('builders.js')+';return installBuilders;')(T);
 globalThis.installHelp=new Function(source('help.js')+';return installHelp;')();
-globalThis.installBackup=new Function('exportBackup','parseBackup','restoreBackup',source('backup.js')+';return installBackup;')(exportBackup,parseBackup,restoreBackup);
+globalThis.installBackup=new Function('exportBackup','parseBackup','restoreBackup','describeBackupChanges',source('backup.js')+';return installBackup;')(exportBackup,parseBackup,restoreBackup,describeBackupChanges);
 globalThis.installJournal=new Function(source('journal.js')+';return installJournal;')();
 globalThis.installResidents=new Function('T',source('residents.js')+';return installResidents;')(T);
 globalThis.installTram=new Function('T',source('tram.js')+';return installTram;')(T);

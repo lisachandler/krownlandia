@@ -43,7 +43,7 @@ assert.equal(craftLink.href,'/reports/village-craft-guide.html#craft-trail');
 assert.equal(craftLink.target,'_blank');assert.equal(craftLink.rel,'noopener');
 const guide=readFileSync(new URL('../dist/reports/village-craft-guide.html',import.meta.url),'utf8');
 const card=guide.match(/<section id="craft-trail"[^>]*>([\s\S]*?)<\/section>/)[1];
-const paperStops=[...card.matchAll(/<a href="#([^"]+)">([^<]+)/g)].map(([,id,name])=>({id,name}));
+const paperStops=[...card.match(/<ol>([\s\S]*?)<\/ol>/)[1].matchAll(/<a href="#([^"]+)">([^<]+)/g)].map(([,id,name])=>({id,name}));
 assert.deepEqual(paperStops.map(stop=>stop.name),a.communityWalk.stops.map(stop=>stop.name));
 assert.equal(new Set(paperStops.map(s=>s.id)).size,5);
 for(const stop of paperStops)assert(guide.includes('<section id="'+stop.id+'">'));
@@ -54,6 +54,17 @@ assert.deepEqual(a.communityWalk.stops[0].point,a.villages.craftPlaces.find(p=>p
 assert.deepEqual(a.communityWalk.stops.at(-1).point,a.whisperingPines.seats[0].approach);
 for(const id of ['Progress','Next','Rewards','Ready','Filters'])assert($('#communityWalk'+id).hidden,id);
 assert.equal($('#communityWalkStops').children.length,5);
+const detour=a.communityWalk.stops[0].detour,market=a.villages.craftPlaces.find(p=>p.id==='meadow-market');
+const detourPanel=$('#communityWalkDetour-meadowbrook-market'),detourButton=$('#communityWalkGo-meadowbrook-market'),detourGuide=$('#communityWalkDetourGuide-meadowbrook-market');
+assert.equal(detour.point,market);
+assert.match(card,/<details id="market-to-loom">/);
+assert.equal(detourGuide.href,'/reports/village-craft-guide.html#market-to-loom');
+assert(planner.route(a.communityWalk.stops[0].point,market).length);
+assert(!detourPanel.open);detourButton.onclick();assert(a.communityWalk.isOpen);
+detourPanel.open=true;detourButton.onclick();assert(!a.communityWalk.isOpen);
+open();assert(!$('#communityWalkDetour-meadowbrook-market').open);
+detourButton.onclick();assert(a.communityWalk.isOpen,'a previously rendered detour cannot trigger after reopening');
+
 let start={x:2,z:28};
 for(const stop of a.communityWalk.stops){
  assert(!a.blocked(stop.point.x,stop.point.z));

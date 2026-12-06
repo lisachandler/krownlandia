@@ -50,6 +50,8 @@ try{
  $('pins').textContent='Temporary label';
  update(0,500,{collected:true});assert.match(label,/Collection · 3 \/ 4/);
 }finally{Math.hypot=hypot;}
+assert(rewards.hasTaskClaim('journey'),'restored task claim is visible without making a reward snapshot');
+assert(!rewards.hasTaskClaim('safari'));
 const cafe=STATIONS.find(s=>s.id==='cafe'),fountain=STATIONS.find(s=>s.id==='fountain'),safari=STATIONS.find(s=>s.id==='safari');
 for(let n=0;n<151;n++)update(cafe.x,cafe.z,{playing:true},100);
 assert(rewards.state().done.includes('rest'),'Stationary cafe dwell still advances');
@@ -62,6 +64,7 @@ rewards.open('safari');
 const claim=$('rewardBody').children.find(child=>child.textContent?.startsWith('Claim task'));
 assert(claim&&!claim.disabled);
 claim.onclick();
+assert(rewards.hasTaskClaim('safari'),'new claim is visible immediately');
 update(safari.x,safari.z,{safariCompleted:true,collected:true});
 assert.equal(label,'Collection · 4 / 4 · view in Rewards');
 assert.deepEqual(rewards.state().pins,['great-journey','lisas-coffee','safari-explorer']);

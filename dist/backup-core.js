@@ -34,3 +34,22 @@ export function restoreBackup(storage,backup){
   throw Error(rollbackOK?'Restore failed. Your previous progress was kept.':'Restore was interrupted and could not be fully undone. Keep your backup and retry when browser storage is available.');}
  return checked.summary;
 }
+
+const previewCategories=[
+  ['krownPin','Founder’s Krown'],
+  ['krownlandia-rewards-v1','Rewards, claims and activities'],
+  ['krownlandia-lounge-souvenirs-v1','Lounge keepsakes'],
+  ['krownlandia-neighbors-v1','Neighbor introductions'],
+  ['krownlandia-home-v1','Home choice'],
+  ['krownlandia-home-decor-v1','Home decor'],
+  ['krownlandia-graphics-v1','Graphics setting'],
+  ['krownlandia-school-pattern-v1','Magic School practice pattern']
+ ];
+export function describeBackupChanges(before,after){
+ if(!before)return ['The current saved categories could not be compared.'];
+ const rows=[];
+ for(const [key,label] of previewCategories){
+  if(before[key]!==after[key])rows.push(label+': '+(after[key]===null?'cleared':before[key]===null?'added':'replaced')+'.');
+ }
+ return rows.length?rows:['The other backed-up categories are unchanged.'];
+}
