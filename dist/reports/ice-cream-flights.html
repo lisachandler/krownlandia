@@ -11,7 +11,8 @@ h1,h2{line-height:1.2}a{color:#055576;text-underline-offset:.2em}a:focus-visible
 table{border-collapse:collapse;inline-size:100%;max-inline-size:30rem}caption{text-align:left;font-weight:bold;padding-block:.5rem}
 th,td{border:1px solid #8c9486;padding:.35rem .5rem;text-align:left;overflow-wrap:anywhere}thead{background:#e3eadf}
 section{margin-block-start:1.6rem}details{margin-block:.75rem}summary{min-block-size:2.75rem;line-height:2.75rem;cursor:pointer;font-weight:bold}
-@media print{:root{background:white;color:black}main{max-width:none;padding:0}footer{display:none}caption,h2{break-after:avoid}tr{break-inside:avoid}}
+fieldset{margin-block:1rem;max-inline-size:28rem}label{display:block}button,select{font:inherit;min-block-size:2.75rem;max-inline-size:100%}button:focus-visible,select:focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{.flight-practice{display:none}:root{background:white;color:black}main{max-width:none;padding:0}footer{display:none}caption,h2{break-after:avoid}tr{break-inside:avoid}}
 </style>
 </head>
 <body><main>
@@ -33,6 +34,14 @@ section{margin-block-start:1.6rem}details{margin-block:.75rem}summary{min-block-
 <section aria-labelledby="one">
 <h2 id="one">One scoop each</h2>
 <p>Give Rowan a bright, smooth scoop. Give Ellis a crunchy scoop with a different flavor category from Rowan’s. Which scoop goes on each plate?</p>
+<details id="practice-one" class="flight-practice" hidden><summary>Try this puzzle with controls</summary>
+<fieldset><legend>Choose scoops</legend>
+<p>Pick one scoop per person. Use two different scoops.</p>
+<p><label for="one-rowan">Rowan</label><select id="one-rowan"><option value="">Choose a scoop</option><option>Lemon</option><option>Berry</option><option>Cocoa</option><option>Oat</option></select></p>
+<p><label for="one-ellis">Ellis</label><select id="one-ellis"><option value="">Choose a scoop</option><option>Lemon</option><option>Berry</option><option>Cocoa</option><option>Oat</option></select></p>
+<button type="button">Check my choices</button>
+<p role="status" aria-atomic="true"></p>
+</fieldset></details>
 <details><summary>Check the first pair</summary>
 <p>Rowan gets Lemon, the only bright and smooth scoop. Ellis gets Oat: it’s crunchy and mellow, so it contrasts with Rowan’s bright scoop.</p>
 </details>
@@ -41,9 +50,20 @@ section{margin-block-start:1.6rem}details{margin-block:.75rem}summary{min-block-
 <section aria-labelledby="two">
 <h2 id="two">Two flights of two scoops</h2>
 <p>Start fresh. Use all four scoops, once each. Rowan and Ellis should each get one bright and one mellow scoop, and one smooth and one crunchy scoop. Ellis asks for Berry. What goes in each flight?</p>
+<details id="practice-two" class="flight-practice" hidden><summary>Try this puzzle with controls</summary>
+<fieldset><legend>Choose scoops</legend>
+<p>Pick two scoops per person. Use each scoop once; the order within a flight does not matter.</p>
+<p><label for="two-rowan-1">Rowan, first scoop</label><select id="two-rowan-1"><option value="">Choose a scoop</option><option>Lemon</option><option>Berry</option><option>Cocoa</option><option>Oat</option></select></p>
+<p><label for="two-rowan-2">Rowan, second scoop</label><select id="two-rowan-2"><option value="">Choose a scoop</option><option>Lemon</option><option>Berry</option><option>Cocoa</option><option>Oat</option></select></p>
+<p><label for="two-ellis-1">Ellis, first scoop</label><select id="two-ellis-1"><option value="">Choose a scoop</option><option>Lemon</option><option>Berry</option><option>Cocoa</option><option>Oat</option></select></p>
+<p><label for="two-ellis-2">Ellis, second scoop</label><select id="two-ellis-2"><option value="">Choose a scoop</option><option>Lemon</option><option>Berry</option><option>Cocoa</option><option>Oat</option></select></p>
+<button type="button">Check my choices</button>
+<p role="status" aria-atomic="true"></p>
+</fieldset></details>
 <details><summary>Check the two flights</summary>
 <p>Ellis gets Berry and Cocoa. Berry is bright and crunchy, so it needs a mellow, smooth partner. Rowan gets Lemon and Oat: bright and mellow, smooth and crunchy.</p>
 </details>
 </section>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main>
+<script type="module" src="ice-cream-flights.js"></script></body></html>

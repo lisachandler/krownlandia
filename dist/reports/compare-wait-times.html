@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare two wait times · Krownlandia</title>
+<style>
+:root{color-scheme:light;background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
+body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}
+h1,h2{line-height:1.2}a{color:#055576;text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
+table{border-collapse:collapse;max-inline-size:100%;inline-size:24rem}
+caption{text-align:left;font-weight:bold;padding-block:.5rem}
+th,td{border:1px solid #8c9486;padding:.35rem .5rem;text-align:left}thead{background:#e3eadf}
+summary{min-block-size:2.75rem;padding-block:.4rem;box-sizing:border-box;cursor:pointer;font-weight:bold}
+footer{margin-block-start:1.5rem}
+@media print{:root{background:white;color:black}main{max-width:none;padding:0}footer{display:none}table,details{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<h1>Compare two wait times</h1>
+<p>Two imaginary park queues have the same average wait. Would you send a friend to either one? Work through the examples on paper or aloud. There is no timer.</p>
+<p>The recorded Krownlandia Statistics Research Center idea is credited to @ghobson (historical inventory, page 10). The queues and numbers are fictional practice examples. They do not describe park operations or use visitor data.</p>
+<table>
+<caption>Five pretend waits at each gate, in minutes, shortest first</caption>
+<thead><tr><th scope="col">Wait</th><th scope="col">Alder Gate</th><th scope="col">Willow Gate</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>1</td><td>3</td></tr>
+<tr><th scope="row">2</th><td>2</td><td>3</td></tr>
+<tr><th scope="row">3</th><td>2</td><td>4</td></tr>
+<tr><th scope="row">4</th><td>3</td><td>4</td></tr>
+<tr><th scope="row">5</th><td>12</td><td>6</td></tr>
+</tbody></table>
+<h2>Pick a gate for each friend</h2>
+<ol>
+<li>Add the waits at each gate and divide by five. What is the average for each?</li>
+<li>Finley wants the shorter middle wait. With five waits already sorted, the third is the middle (the median). Which gate would you suggest?</li>
+<li>Robin wants to avoid the longest observed wait. Compare row five for each gate. Does Robin get the same recommendation?</li>
+</ol>
+<details><summary>Check the comparisons</summary>
+<p>Both gates total 20 minutes, so both averages are 4 minutes. Alder Gate has the shorter middle wait: 2 minutes, compared with 4 at Willow Gate. Willow Gate has the shorter longest wait in these examples: 6 minutes, compared with 12 at Alder Gate.</p>
+<p>Finley would choose Alder Gate, and Robin would choose Willow Gate. Neither recommendation predicts the next wait: five observations do not tell us how often a long wait happens.</p>
+</details>
+<h2>Try one more change</h2>
+<p>Replace Alder’s 12-minute wait with a 7-minute wait. Which numbers change: the average, the middle wait, or both? Would Robin’s recommendation change?</p>
+<details><summary>Check the changed wait</summary>
+<p>Alder’s average falls to 3 minutes (15 divided by 5), and its middle wait stays at 2 minutes. Robin would still choose Willow Gate: its longest observed wait is 6 minutes, compared with Alder’s revised 7.</p>
+</details>
+<footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
+</main></body></html>

@@ -30,3 +30,5 @@ body.compact-interface .park-menu-actions button{min-height:44px;text-align:left
 body.compact-interface.clear-view #journey.ride-finished,body.compact-interface.clear-view #safari.ride-finished{display:none}
 
 #welcome #resumeInfo{font-size:14px;line-height:1.45;margin:12px 0 8px}#startAtGate{margin-top:4px;background:transparent;color:#f1d18c;border-color:#d7bd7a88}#startAtGate[hidden],#resumeInfo[hidden]{display:none}
+
+#directionReadout{font-size:14px;line-height:1.4;margin:0}#directionReadout:not(:empty){margin-block-start:8px}

@@ -7,7 +7,16 @@ const reference = byId('market-reference'), status = byId('market-comparison');
 let first = null;
 
 const values = () => slots.map(slot => slot.value);
+function weavingRows(baskets) {
+  const colors = baskets.map(basket => {
+    if (basket === 'Apples') return 'rose';
+    if (basket === 'Carrots' || basket === 'Leafy greens') return 'gold';
+    return null;
+  });
+  return colors.every(Boolean) ? ' Loom rows 1–6, in order: ' + [...colors, ...colors].join(', ') + '.' : '';
+}
 function announcement(message) {
+  message += weavingRows(values());
   if (status.textContent !== message) status.textContent = message;
 }
 function update() {
