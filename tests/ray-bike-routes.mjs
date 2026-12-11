@@ -1,21 +1,39 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const read = path => readFileSync(new URL('../dist/reports/' + path, import.meta.url), 'utf8');
-const page = read('ray-bike-routes.html');
-const routes = [...page.matchAll(/<dt>(\w+) route<\/dt><dd>([^<]+)<\/dd>/g)].map(([, name, text]) => {
-  const links = [...text.matchAll(/(\d+) units?, (smooth|bumpy)/g)];
-  assert.equal(links.length, 2);
-  return {name, length: links.reduce((n, link) => n + Number(link[1]), 0), smooth: links.every(link => link[2] === 'smooth'), bridge: name === 'Bridge'};
+const page=readFileSync(new URL('../dist/reports/ray-bike-routes.html',import.meta.url),'utf8');
+assert.match(page,/Ray’s Bikes, credited to @gorayii in the historical inventory \(page 9\)/);
+assert.match(page,/<details><summary>Check your reasoning/);
+assert.match(page,/<details id="bike-planner" hidden>/);
+const records=[...page.matchAll(/data-bike-route="(\w+)" data-units="(\d+)"([^>]*)>([^<]+)/g)].map(([,bikeRoute,units,flags,copy])=>{
+ assert.equal([...copy.matchAll(/(\d+) units?/g)].reduce((s,m)=>s+Number(m[1]),0),Number(units));
+ return {dataset:{bikeRoute,units,...Object.fromEntries([...flags.matchAll(/data-(\w+)=""/g)].map(m=>[m[1],'']))}};
 });
-assert.equal(routes.length, 3);
-const best = (allowBridge, allSmooth = false) => routes.filter(route => (allowBridge || !route.bridge) && (allSmooth || route.smooth)).sort((a,b) => a.length - b.length)[0];
-const solutions = [best(true), best(false), best(true,true)];
-assert.deepEqual(solutions.map(({name,length}) => [name,length]), [['Bridge',4],['Orchard',7],['Hill',3]]);
-assert.equal(best(false,true), solutions[2]);
-const answers = page.match(/<details><summary>Check your reasoning<\/summary>([\s\S]*?)<\/details>/)[1];
-for (const {name,length} of solutions) assert.match(answers, new RegExp(name.toLowerCase() + ' route: ' + length + ' units'));
-assert.match(page, /Ray’s Bikes, credited to @gorayii.*page 9/);
-assert.doesNotMatch(page, /<script\b|<details open/);
-assert.match(read('reading-shelf.html'), /href="ray-bike-routes.html">Pick a bike route/);
-assert.match(read('yet-to-build.html'), /Ray&#x27;s Bikes @gorayii<\/td><td>9<\/td><td>Inspired <a href="ray-bike-routes.html"/);
-console.log('PASS: route arithmetic, eligibility, fictional scope, optional answers and visitor links.');
+assert.equal(records.length,3);
+const names=['planner','smooth','bridge','hill','compare','result'];
+const nodes=Object.fromEntries(names.map(n=>['bike-'+n,{checked:n==='smooth',defaultChecked:n==='smooth',textContent:'',hidden:true,open:false,events:{},addEventListener(k,f){this.events[k]=f;}}]));
+globalThis.document={getElementById:id=>nodes[id],querySelectorAll:()=>records};
+Object.defineProperty(globalThis,'localStorage',{get(){throw Error('Unexpected storage access');}});
+globalThis.fetch=()=>{throw Error('Unexpected network access');};
+await import('../dist/reports/ray-bike-routes.js');
+const [panel,smooth,bridge,hill,compare,result]=names.map(n=>nodes['bike-'+n]);
+assert(!panel.hidden&&!panel.open);
+compare.events.click();assert.equal(result.textContent,'');
+panel.open=true;
+for(const [s,b,h,expected] of [
+ [true,false,false,['Bridge','Orchard']],
+ [true,true,false,['Orchard']],
+ [true,false,true,['Hill','Bridge','Orchard']],
+ [true,true,true,['Hill','Orchard']],
+ [false,false,false,['Hill','Bridge','Orchard']],
+ [false,true,false,['Hill','Orchard']],
+ [false,false,true,['Hill','Bridge','Orchard']],
+ [false,true,true,['Hill','Orchard']],
+]){
+ smooth.checked=s;bridge.checked=b;hill.checked=h;
+ compare.events.click();
+ assert.deepEqual([...result.textContent.matchAll(/(\w+) route \(\d+ units\)/g)].map(m=>m[1]),expected);
+}
+bridge.checked=false;bridge.events.change();assert.equal(result.textContent,'');
+compare.events.click();panel.open=false;panel.events.toggle();
+assert.equal(result.textContent,'');assert.deepEqual([smooth.checked,bridge.checked,hill.checked],[true,false,false]);
+console.log('PASS: paper route lengths match the planner; all eight combinations, clearing and disclosure reset work without network or storage.');

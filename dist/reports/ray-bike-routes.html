@@ -8,7 +8,8 @@ body{margin:0}main{max-width:44rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 section{border-block-start:1px solid #a7a394;padding-block:.7rem}dt{font-weight:700}dd{margin:0 0 .8rem}
 summary{cursor:pointer;font-weight:700;padding:.4rem 0}a{color:#055576;text-underline-offset:.2em}
 a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:white;color:black}main{padding:0}footer{display:none}h2{break-after:avoid}}
+fieldset{max-inline-size:26rem;margin-block:.75rem}label{display:block;cursor:pointer;padding-block:.45rem}input:focus-visible,button:focus-visible{outline:3px solid #945312;outline-offset:3px}button{font:inherit;min-block-size:2.75rem}
+@media print{#bike-planner{display:none}:root{background:white;color:black}main{padding:0}footer{display:none}h2{break-after:avoid}}
 </style></head>
 <body><main>
 <h1>Pick a bike route</h1>
@@ -16,9 +17,9 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 <p>Inspired by Ray’s Bikes, credited to @gorayii in the historical inventory (page 9). These routes are an original prototype exercise. There is no bike shop, rental, ride, score, or saved result.</p>
 <section aria-labelledby="routes"><h2 id="routes">Compare three imaginary routes</h2>
 <dl>
-<dt>Orchard route</dt><dd>Gate → Orchard: 2 units, smooth. Orchard → Square: 5 units, smooth. Neither link crosses the bridge.</dd>
-<dt>Bridge route</dt><dd>Gate → Bridge: 2 units, smooth. Bridge → Square: 2 units, smooth.</dd>
-<dt>Hill route</dt><dd>Gate → Hill: 1 unit, bumpy. Hill → Square: 2 units, smooth. Neither link crosses the bridge.</dd>
+<dt>Orchard route</dt><dd data-bike-route="Orchard" data-units="7">Gate → Orchard: 2 units, smooth. Orchard → Square: 5 units, smooth. Neither link crosses the bridge.</dd>
+<dt>Bridge route</dt><dd data-bike-route="Bridge" data-units="4" data-bridge="">Gate → Bridge: 2 units, smooth. Bridge → Square: 2 units, smooth.</dd>
+<dt>Hill route</dt><dd data-bike-route="Hill" data-units="3" data-bumpy="">Gate → Hill: 1 unit, bumpy. Hill → Square: 2 units, smooth. Neither link crosses the bridge.</dd>
 </dl></section>
 <section aria-labelledby="choices"><h2 id="choices">Choose for each rider</h2>
 <ol><li><b>Rider A</b> wants the shortest route with only smooth links.</li>
@@ -31,5 +32,15 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 </ol></details>
 <p>Try a different change: make the orchard route shorter. How short would it have to be for Rider A to choose it over the original bridge route?</p>
 </section>
+<details id="bike-planner" hidden><summary>Try the route planner</summary>
+<p>Choose the rider’s preferences, then compare all routes that fit. Change the hill surface to see how that affects the answer. This planner uses only the imaginary routes above.</p>
+<fieldset><legend>Route preferences</legend>
+<label><input id="bike-smooth" type="checkbox" checked> Use smooth links only</label>
+<label><input id="bike-bridge" type="checkbox"> Avoid the bridge</label>
+<label><input id="bike-hill" type="checkbox"> Imagine the hill link is smooth</label>
+</fieldset>
+<button id="bike-compare" type="button">Compare routes</button>
+<p id="bike-result" role="status" aria-atomic="true"></p>
+</details>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="ray-bike-routes.js"></script></body></html>

@@ -60,6 +60,23 @@ assert.notEqual(host.arm.rotation.z,.08);assert.notEqual(host.root.rotation.y,ya
 assert(park.residents.progress().met.includes(host.id));
 console.log('PASS: village hosts stay still with reduced motion; greeting progress and normal animation still work.');
 
+// Use the host update directly so only host animation contributes to the transform changes.
+const residents=park.residents;
+camera.position.set(host.x+6,1.75,host.z);residents.update(500);
+assert.notEqual(host.root.position.y,0,'nearby hosts still bob outside waving range');
+assert.equal(host.arm.rotation.z,.08);
+assert(residents.people.slice(1).every(p=>p.root.position.y===0&&p.arm.rotation.z===.08));
+camera.position.set(host.x+12,1.75,host.z);residents.update(600);
+assert.equal(host.root.position.y,0,'the facing cutoff also resets idle motion');
+for(const ms of [700,800,900]){
+ residents.update(ms);
+ assert(residents.people.every(p=>p.root.position.y===0&&p.arm.rotation.z===.08));
+}
+camera.position.set(host.x+1,1.75,host.z);residents.update(1000);
+assert.notEqual(host.root.position.y,0);
+assert.notEqual(host.arm.rotation.z,.08);
+console.log('PASS: distant village hosts rest at their base pose and animate again on approach.');
+
 const river=park.riverbend,point=river.boardPoint,boat=scene.getObjectByName('Riverbend lantern boat 1');
 const riverRewards=JSON.stringify(park.getState().rewards);
 camera.position.set(point.x,1.75,point.z);frame();

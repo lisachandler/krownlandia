@@ -65,13 +65,13 @@ assert.match(shelf,/<details id="shelfSearch" hidden>/);
 const shelfNav=shelf.match(/<nav aria-label="Browse the Reading Shelf">([\s\S]*?)<\/nav>/)[1];
 const targets=[...shelfNav.matchAll(/href="#([a-z]+)">([^<]+)<\/a>/g)].map(([,id,label])=>[id,label]);
 assert.deepEqual(targets.map(([id])=>id),['make','imagine','puzzles','visit']);
-const groupSizes=[5,9,14,8];
+const groupSizes=[5,10,14,8];
 for(const [i,[id,label]] of targets.entries()){
  const group=shelf.split('<section aria-labelledby="'+id+'"><h2 id="'+id+'">'+label+'</h2>')[1].split('</section>')[0];
  assert.equal([...group.matchAll(/href="[\w-]+\.html"/g)].length,groupSizes[i]);
 }
 const shelfFiles=[...shelf.matchAll(/href="([\w-]+\.html)"/g)].map(m=>m[1]);
-assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','living-water-study.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','compare-wait-times.html','ice-cream-flights.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','eldergrove-discovery-walk.html','evening-lights-walk.html','terrakinn-office.html','community-bulletin.html']);
+assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','living-water-study.html','moon-tower-lookout.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','compare-wait-times.html','ice-cream-flights.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','eldergrove-discovery-walk.html','evening-lights-walk.html','terrakinn-office.html','community-bulletin.html']);
 for(const name of shelfFiles){
  const page=fs.readFileSync('dist/reports/'+name,'utf8');
  assert.match(page,/<a href="reading-shelf\.html">(?:Return to the )?Reading Shelf<\/a>/,name+' should link back to the shelf even when opened directly');
@@ -141,9 +141,10 @@ try{
   assert(!download.hidden);assert.match(download.download,/^krownlandia-progress-.*\.json$/);
   const payload=JSON.parse(await blob.text());assert.equal(payload.version,1);assert.equal(payload.data.krownPin,'1');assert.equal(payload.data['krownlandia-home-v1'],'riverbend-1');assert(!Object.hasOwn(payload.data,'unrelated'));
   const inspector=get('gatewayBackupInspect'),file=get('gatewayBackupFile'),review=get('gatewayBackupInspection');
-  const changes=get('gatewayBackupChanges'),changeRows=()=>get('gatewayBackupChangeList').children.map(n=>n.textContent);
+  const recheck=get('gatewayBackupRecheck'),changes=get('gatewayBackupChanges'),changeRows=()=>get('gatewayBackupChangeList').children.map(n=>n.textContent);
   assert(!inspector.hidden&&changes.hidden);
-  const backupBytes=JSON.stringify(payload),pick=async(value,size=value.length)=>{file.files=[{size,text:async()=>value}];await file.onchange();};
+  let fileReads=0;
+  const backupBytes=JSON.stringify(payload),pick=async(value,size=value.length)=>{file.files=[{size,text:async()=>{fileReads++;return value;}}];await file.onchange();};
   const readsBefore=reads;
   await pick(backupBytes);assert(!review.textContent,'closed inspector does not read files');assert.equal(reads,readsBefore);
   inspector.open=true;await pick(backupBytes);
@@ -153,6 +154,15 @@ try{
   assert.doesNotMatch(review.textContent,/fewer points or keepsakes/);
   assert(!changes.hidden&&!changes.open);assert.deepEqual(changeRows(),['The other backed-up categories are unchanged.']);
   assert(reads>readsBefore);assert.equal(canvasAttempts,0);
+  assert(!recheck.hidden);changes.open=true;
+  const selectedReads=fileReads;
+  storage.set('krownlandia-home-v1','meadow-1');
+  recheck.onclick();
+  assert.equal(fileReads,selectedReads,'recheck reuses the validated file');
+  assert.match(review.textContent,/Comparison refreshed.*This browser: .*Home: meadow-1/);
+  assert(changes.open);assert.deepEqual(changeRows(),['Home choice: replaced.']);
+  storage.set('krownlandia-home-v1','riverbend-1');
+  recheck.onclick();assert.deepEqual(changeRows(),['The other backed-up categories are unchanged.']);
   const olderPayload=JSON.parse(backupBytes);olderPayload.data.krownPin=null;olderPayload.data['krownlandia-home-v1']='meadow-1';
   olderPayload.data['krownlandia-graphics-v1']='lightweight';
   changes.open=true;await pick(JSON.stringify(olderPayload));
@@ -169,14 +179,14 @@ try{
   assert.deepEqual(changeRows(),['The current saved categories could not be compared.']);
   globalThis.localStorage=availableStorage;
   const beforeInvalid=reads;
-  await pick('{broken');assert(changes.hidden);assert.deepEqual(changeRows(),[]);assert.match(review.textContent,/could not be read/);assert.equal(reads,beforeInvalid);
+  await pick('{broken');assert(changes.hidden&&recheck.hidden);assert.deepEqual(changeRows(),[]);assert.match(review.textContent,/could not be read/);recheck.onclick();assert.equal(reads,beforeInvalid);
   await pick(backupBytes,100001);assert.match(review.textContent,/could not be read/);
   let resolveOlder,started;
   const reading=new Promise(resolve=>{started=resolve;});
   file.files=[{size:1,text:()=>new Promise(resolve=>{resolveOlder=resolve;started();})}];
   const older=file.onchange();await reading;
   await pick(backupBytes);const currentReadCount=reads;resolveOlder('{broken');await older;assert.match(review.textContent,/riverbend-1/);assert.equal(reads,currentReadCount);
-  inspector.open=false;inspector.ontoggle();assert(changes.hidden&&!changes.open);assert.equal(file.value,'');assert.equal(review.textContent,'');
+  inspector.open=false;inspector.ontoggle();assert(changes.hidden&&!changes.open&&recheck.hidden);assert.equal(file.value,'');assert.equal(review.textContent,'');
   backupPanel.open=false;backupPanel.ontoggle();assert(download.hidden);assert.equal(download.href,undefined);assert.deepEqual(revoked,['blob:test-backup']);
   backupPanel.open=true;globalThis.localStorage={getItem(){return null}};await prepare.onclick();assert(download.hidden);assert.match(status.textContent,/No saved/);
   globalThis.localStorage={getItem(){throw Error('unavailable')}};await prepare.onclick();assert(download.hidden);assert.match(status.textContent,/Could not prepare/);
@@ -191,7 +201,7 @@ try{
   assert(!backupPanel.open);assert(download.hidden);
   assert.deepEqual(revoked,['blob:test-backup','blob:test-backup']);
   backupPanel.open=true;await prepare.onclick();assert(!download.hidden,'moved backup controls still work');
-  inspector.open=true;await pick(backupBytes);assert.match(review.textContent,/This browser: 0 points · 1 keepsake · Home: riverbend-1/);assert(!changes.hidden);
+  inspector.open=true;await pick(backupBytes);assert.match(review.textContent,/This browser: 0 points · 1 keepsake · Home: riverbend-1/);assert(!changes.hidden&&!recheck.hidden);recheck.onclick();assert.match(review.textContent,/Comparison refreshed/);
 
   backupPanel.open=false;backupPanel.ontoggle();
  }finally{URL.createObjectURL=create;URL.revokeObjectURL=revoke;delete globalThis.localStorage;}
@@ -258,12 +268,13 @@ const readStops=[...riverGuide.matchAll(/<h2 id="([^"]+)-title">\d\. ([^<]+)/g)]
 assert.deepEqual(readStops,riverStops,'Text tour matches the existing walk, including order');
 assert.match(riverGuide,/credits Krown Bridge to @ed033 \(page 15\)/);
 assert.match(riverGuide,/credits Magic School to @elizabeths14 \(page 9\)/);
-assert.doesNotMatch(riverGuide,/<(?:script|audio|video|canvas|iframe|form)\b|https?:\/\//i);
+assert.deepEqual(riverGuide.match(/<script[^>]+src="([^"]+)"[^>]*><\/script>/g),['<script type="module" src="riverbend-lantern-practice.js"></script>']);
+assert.doesNotMatch(riverGuide,/<(?:audio|video|canvas|iframe|form)\b|https?:\/\//i);
 for(const [,file,anchor] of riverGuide.matchAll(/href="([\w-]+\.html)?(?:#([\w-]+))?"/g)){
  const content=file?fs.readFileSync('dist/reports/'+file,'utf8'):riverGuide;
  if(anchor)assert(content.includes('id="'+anchor+'"'),file+' #'+anchor);
 }
-console.log('PASS: script-free Riverbend walk matches the park route, credits and reading links.');
+console.log('PASS: Riverbend text walk matches the park route, credits and reading links.');
 const benchPlan=crafts.match(/<section id="eldergrove-bench-plan">([\s\S]+?)<\/section>/)?.[1];
 assert(benchPlan && crafts.includes('href="#eldergrove-bench-plan"'));
 const benchRows=[...benchPlan.matchAll(/<tr><th scope="row">[^<]+<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)];
@@ -280,13 +291,14 @@ assert.doesNotMatch(benchPlan,/<(?:script|iframe|canvas|form)\b/);
 console.log('PASS: Eldergrove bench exercise has a unique shown solution, a valid alternate and an optional answer.');
 const bulletin=fs.readFileSync('dist/reports/community-bulletin.html','utf8');
 assert.match(bulletin,/<h2 id="issue-dec-1">Park updates for <time datetime="2026-12-01">/);
+assert.match(bulletin,/<h2 id="issue-dec-10">Park updates for <time datetime="2026-12-10">/);
 const olderIssues=bulletin.match(/<details><summary>Earlier notices[^<]*<\/summary>([\s\S]+?)<\/details>/)?.[1];
-assert(olderIssues?.includes('2026-11-25')&&olderIssues.includes('From the November 22 bulletin'));
+assert(olderIssues?.includes('2026-12-01')&&olderIssues.includes('2026-11-25')&&olderIssues.includes('From the November 22 bulletin'));
 assert.match(bulletin,/“Post News #KrownlandiaNews,” credited to @lisachandler on page 16/);
 assert.doesNotMatch(bulletin,/<(?:script|form|iframe|video|audio)\b|https?:\/\//i);
-const currentIssue=bulletin.match(/<section aria-labelledby="issue-dec-1">([\s\S]+?)<\/section>/)[1];
+const currentIssue=bulletin.match(/<section aria-labelledby="issue-dec-10">([\s\S]+?)<\/section>/)[1];
 const issueLinks=[...currentIssue.matchAll(/href="([\w-]+\.(?:html|pdf))(?:#([\w-]+))?"/g)];
-assert.equal(issueLinks.length,5);
+assert.deepEqual(issueLinks.map(([,file,anchor])=>file+(anchor?'#'+anchor:'')),['first-visit.html#walk-by-text','village-craft-guide.html#meadowbrook-market','ice-cream-flights.html','compare-wait-times.html','great-journey-chapters.html','safari-field-guide.html']);
 for(const [,file,anchor] of issueLinks){
  const target=fs.readFileSync('dist/reports/'+file);
  if(anchor)assert(target.toString('utf8').includes('id="'+anchor+'"'));

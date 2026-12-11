@@ -37,7 +37,7 @@ try{
  assert.equal(label,'Collection · 2 / 4 · view in Rewards');assert.equal(writes,1);
  const bowl=rewards.roastedOrder;
  assert.deepEqual(bowl,{name:'Harvest Roast',status:'ready'});assert(Object.isFrozen(bowl));
- for(let n=0;n<240;n++){update(20,-9);assert.strictEqual(rewards.roastedOrder,bowl);}
+ for(let n=0;n<240;n++){update(20,-9,{},16);assert.strictEqual(rewards.roastedOrder,bowl);}
  assert.equal(calls,STATIONS.length);assert.equal(reads,baselineReads);assert.equal(writes,1);
  for(const [x,z] of [...STATIONS.map(s=>[s.x,s.z]),[20,-6.21],[20,-6.19],[0,500]]){
   const want=ref(x,z),before=calls;
@@ -52,6 +52,10 @@ try{
 }finally{Math.hypot=hypot;}
 assert(rewards.hasTaskClaim('journey'),'restored task claim is visible without making a reward snapshot');
 assert(!rewards.hasTaskClaim('safari'));
+const button=document.querySelector('nav').children.find(n=>n.id==='rewardButton');
+assert.equal(button.textContent,'Rewards · '+rewards.state().points+' pts');
+let buttonText=button.textContent,buttonWrites=0;
+Object.defineProperty(button,'textContent',{get:()=>buttonText,set:v=>{buttonText=v;buttonWrites++;}});
 const cafe=STATIONS.find(s=>s.id==='cafe'),fountain=STATIONS.find(s=>s.id==='fountain'),safari=STATIONS.find(s=>s.id==='safari');
 for(let n=0;n<151;n++)update(cafe.x,cafe.z,{playing:true},100);
 assert(rewards.state().done.includes('rest'),'Stationary cafe dwell still advances');
@@ -69,4 +73,13 @@ update(safari.x,safari.z,{safariCompleted:true,collected:true});
 assert.equal(label,'Collection · 4 / 4 · view in Rewards');
 assert.deepEqual(rewards.state().pins,['great-journey','lisas-coffee','safari-explorer']);
 assert.equal(JSON.parse(saved).claims.filter(id=>id==='safari:task').length,1);
+rewards.open('safari');$('rewardClose').onclick();
+const readsAfterClaim=reads;
+const beforeRefresh=buttonWrites;
+update(safari.x,safari.z,{},501);
+assert.equal(reads,readsAfterClaim,'closed button refresh need not copy the reward passport');
+assert.equal(buttonText,'Rewards · '+rewards.state().points+' pts');
+update(safari.x,safari.z,{},501);
+assert(buttonWrites<=beforeRefresh+1,'unchanged totals should not rewrite the button');
+
 console.log('PASS: 240 stationary frames skip distance scans, full reward snapshots (including Roasted), and label writes; movement, restored pins, cafe dwell, night eligibility and new claims remain correct.');

@@ -8,20 +8,23 @@
 :root{color-scheme:light;background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
 body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}
 h1,h2{line-height:1.2}a{color:#055576;text-underline-offset:.2em}
-a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
+a:focus-visible,summary:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #945312;outline-offset:3px}
 table{border-collapse:collapse;max-inline-size:100%;inline-size:24rem}
 caption{text-align:left;font-weight:bold;padding-block:.5rem}
 th,td{border:1px solid #8c9486;padding:.35rem .5rem;text-align:left}thead{background:#e3eadf}
 summary{min-block-size:2.75rem;padding-block:.4rem;box-sizing:border-box;cursor:pointer;font-weight:bold}
 footer{margin-block-start:1.5rem}
-@media print{:root{background:white;color:black}main{max-width:none;padding:0}footer{display:none}table,details{break-inside:avoid}}
+#wait-model label,#wait-model select,#wait-model button{display:block}
+#wait-model select,#wait-model button{font:inherit;color:inherit;min-block-size:2.75rem;margin-block:.35rem .7rem}
+#wait-result{margin-block:.6rem}
+@media print{:root{background:white;color:black}main{max-width:none;padding:0}footer,#wait-model{display:none}table,details{break-inside:avoid}}
 </style>
 </head>
 <body><main>
 <h1>Compare two wait times</h1>
 <p>Two imaginary park queues have the same average wait. Would you send a friend to either one? Work through the examples on paper or aloud. There is no timer.</p>
 <p>The recorded Krownlandia Statistics Research Center idea is credited to @ghobson (historical inventory, page 10). The queues and numbers are fictional practice examples. They do not describe park operations or use visitor data.</p>
-<table>
+<table id="wait-observations">
 <caption>Five pretend waits at each gate, in minutes, shortest first</caption>
 <thead><tr><th scope="col">Wait</th><th scope="col">Alder Gate</th><th scope="col">Willow Gate</th></tr></thead>
 <tbody>
@@ -46,5 +49,19 @@ footer{margin-block-start:1.5rem}
 <details><summary>Check the changed wait</summary>
 <p>Alder’s average falls to 3 minutes (15 divided by 5), and its middle wait stays at 2 minutes. Robin would still choose Willow Gate: its longest observed wait is 6 minutes, compared with Alder’s revised 7.</p>
 </details>
+<details id="wait-model" hidden>
+<summary>Try a different wait</summary>
+<p>Change the last Alder Gate observation, then compare the new numbers. Before checking, can you predict when Robin would have no preference?</p>
+<label for="wait-replacement">Replace Alder’s 12-minute wait with</label>
+<select id="wait-replacement">
+<option value="7">7 minutes</option>
+<option value="6">6 minutes</option>
+<option value="4">4 minutes</option>
+<option value="1">1 minute</option>
+<option value="12">12 minutes (original)</option>
+</select>
+<button type="button" id="wait-check">Compare the waits</button>
+<p id="wait-result" role="status" aria-atomic="true"></p>
+</details>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="compare-wait-times.js"></script></body></html>

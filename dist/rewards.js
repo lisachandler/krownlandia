@@ -159,7 +159,14 @@ export function installRewards({scene,colliders,pause,stillWater=()=>false,getHo
   const pinText=pinLabels[(state.collected?1:0)+model.pinCount()];
   if(pinLabel.textContent!==pinText)pinLabel.textContent=pinText;
   if(state.playing&&!document.hidden){if(near==='cafe'){dwell+=dt;if(dwell>=15)model.mark('rest');}else dwell=0;if(near==='fountain'&&state.night)model.mark('night-water');}
-  if(ms-renderAt>500){renderAt=ms;if(dialog.open&&renderSignature!==JSON.stringify([model.state(),current,near]))render();else button.textContent='Rewards · '+model.state().points+' pts';if(dialog.open)renderHistory();}
+  if(ms-renderAt>500){renderAt=ms;
+   if(dialog.open){
+    if(renderSignature!==JSON.stringify([model.state(),current,near]))render();
+    renderHistory();
+   }
+   const label='Rewards · '+model.points()+' pts';
+   if(button.textContent!==label)button.textContent=label;
+  }
  }
  render();
  function guideTo(id){const s=STATIONS.find(s=>s.id===id);if(s)target={x:s.x,z:s.z,name:s.name+' rewards'};}

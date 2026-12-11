@@ -64,7 +64,17 @@ export function installLounges({scene,camera,colliders,blocked,pause,seat,stand,
  const button=document.createElement('button');button.id='loungesButton';button.textContent='Lounges & souvenirs';$('nav').append(button);
  const dock=document.createElement('div');dock.id='loungeSeat';dock.hidden=true;document.body.append(dock);
  function btn(text,id,fn){const b=document.createElement('button');b.textContent=text;b.id=id;b.onclick=fn;return b;}
- function nearest(){return spots.find(s=>Math.hypot(camera.position.x-s.x,camera.position.z-(s.z+1.1))<1.8)||null;}
+ // Lounge approaches are fixed after placement. Both the frame prompt and
+ // action guards can reuse the answer while the camera has not moved.
+ let nearX,nearZ,nearSpot=null;
+ function nearest(){
+  const {x,z}=camera.position;
+  if(x!==nearX||z!==nearZ){
+   nearX=x;nearZ=z;
+   nearSpot=spots.find(s=>Math.hypot(x-s.x,z-(s.z+1.1))<1.8)||null;
+  }
+  return nearSpot;
+ }
  function leave(){if(!sitting)return;const s=sitting;sitting=null;dock.hidden=true;stand(s);}
  dock.append(btn('Lounge menu','seatedMenu',()=>open(sitting)),btn('Stand up','loungeStand',leave));
  let uncollectedOnly=false;const filter=btn('Uncollected souvenirs','loungeUncollected',()=>{uncollectedOnly=!uncollectedOnly;render();});filter.setAttribute('aria-pressed','false');dialog.replaceChildren(title,filter,body,close);

@@ -46,14 +46,18 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  const habitats=[['Acacia savanna','Giraffes',65,-15,'giraffe'],['The waterhole','Elephants',87,-15,'elephant'],['Open grassland','Zebras',116,-42,'zebra'],['Rocky savanna','Lions',102,-77,'lion'],['Riverbank','Hippos',70,-77,'hippo'],['Shallow wetlands','Flamingos',61,-44,'flamingo']];
  const tabs=document.createElement('div');tabs.id='mapViews';for(const [id,title] of [['courtyard','Park & villages'],['safari','Safari route']]){const tab=document.createElement('button');tab.id='mapView'+id;tab.textContent=title;tab.onclick=()=>{view=id;render();};tabs.append(tab);}dialog.append(tabs);
 
- const searchBox=document.createElement('div');searchBox.id='mapSearchBox';const searchLabel=document.createElement('label');searchLabel.htmlFor='mapSearch';searchLabel.textContent='Find a destination or activity';const search=document.createElement('input');search.id='mapSearch';search.type='search';search.placeholder='Try coffee, fishing or bowling';search.value='';const clear=document.createElement('button');clear.id='mapSearchClear';clear.textContent='Clear search';const count=document.createElement('p');count.id='mapSearchCount';count.setAttribute('role','status');search.setAttribute('aria-describedby','mapSearchCount');const scenic=document.createElement('button');scenic.id='mapScenicSeats';scenic.textContent='Scenic seats';scenic.onclick=()=>{rewardsOnly=false;search.value='scenic';render();};const crafts=document.createElement('button');crafts.id='mapCraftActivities';crafts.textContent='Craft activities';crafts.onclick=()=>{rewardsOnly=false;search.value='craft activity';render();};const collect=document.createElement('button');collect.id='mapCollectRewards';collect.textContent='Rewards to collect';collect.onclick=()=>{rewardsOnly=!rewardsOnly;search.value='';render();};const shortcuts=document.createElement('div');shortcuts.id='mapShortcuts';shortcuts.append(scenic,crafts,collect);searchBox.append(searchLabel,search,clear,shortcuts,count);dialog.append(searchBox);search.oninput=()=>render();clear.onclick=()=>{search.value='';rewardsOnly=false;render();search.focus();};
+ const searchBox=document.createElement('div');searchBox.id='mapSearchBox';const searchLabel=document.createElement('label');searchLabel.htmlFor='mapSearch';searchLabel.textContent='Find a destination or activity';const search=document.createElement('input');search.id='mapSearch';search.type='search';search.placeholder='Try coffee, fishing or bowling';search.value='';const clear=document.createElement('button');clear.id='mapSearchClear';clear.textContent='Clear search';const count=document.createElement('p');count.id='mapSearchCount';count.setAttribute('role','status');search.setAttribute('aria-describedby','mapSearchCount');const scenic=document.createElement('button');scenic.id='mapScenicSeats';scenic.textContent='Scenic seats';scenic.onclick=()=>{rewardsOnly=false;search.value='scenic';render();};const crafts=document.createElement('button');crafts.id='mapCraftActivities';crafts.textContent='Craft activities';crafts.onclick=()=>{rewardsOnly=false;search.value='craft activity';render();};const collect=document.createElement('button');collect.id='mapCollectRewards';collect.textContent='Rewards to collect';collect.onclick=()=>{rewardsOnly=!rewardsOnly;search.value='';render();};const shortcuts=document.createElement('div');shortcuts.id='mapShortcuts';shortcuts.append(scenic,crafts,collect);searchBox.append(searchLabel,search,clear,shortcuts,count);dialog.append(searchBox);let composing=false,renderedInput;
+ function refreshSearch(){if(search.value!==renderedInput)render();}
+ search.oncompositionstart=()=>{composing=true;};
+ search.oncompositionend=()=>{composing=false;refreshSearch();};
+ search.oninput=event=>{if(!composing&&!event?.isComposing)refreshSearch();};clear.onclick=()=>{search.value='';rewardsOnly=false;render();search.focus();};
  const resultsJump=document.createElement('button');
  resultsJump.id='mapResultsJump';resultsJump.type='button';resultsJump.textContent='Go to results';
  resultsJump.setAttribute('aria-controls','mapLocations');resultsJump.hidden=true;
  searchBox.append(resultsJump);
  const locations=$('#mapLocations');
  function focusResults(){
-  if(!dialog.open||view!=='courtyard'||resultsJump.hidden||!locations.firstElementChild)return false;
+  if(composing||!dialog.open||view!=='courtyard'||resultsJump.hidden||!locations.firstElementChild)return false;
   locations.firstElementChild.focus();return true;
  }
  resultsJump.onclick=focusResults;
@@ -106,6 +110,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  const normalize=value=>value.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\bcrown\b/g,'krown');
  const position=(node,x,z)=>{node.style.left=((view==='safari'?(x-38)/90:(x+63)/118)*100)+'%';node.style.top=((view==='safari'?(z+88)/85:(z+92)/272)*100)+'%';};
  function render(){
+  renderedInput=search.value;
   const query=normalize(search.value),words=query?query.split(' '):[],matches=text=>{const searchable=normalize(text);return words.every(word=>searchable.includes(word));};
   orientation.hidden=view==='safari';if(orientation.hidden)orientation.open=false;
   searchBox.hidden=view==='safari';clear.hidden=!search.value&&!rewardsOnly;clear.textContent=rewardsOnly?'Clear search and filter':'Clear search';collect.setAttribute('aria-pressed',String(rewardsOnly));scenic.setAttribute('aria-pressed',String(query==='scenic'&&!rewardsOnly));crafts.setAttribute('aria-pressed',String(query==='craft activity'&&!rewardsOnly));dialog.classList.toggle('map-searching',(!!query||rewardsOnly)&&view!=='safari');let resultCount=0;
@@ -165,7 +170,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
   }
   marker.hidden=false;return marker;
  }
- function open(){bowling.close();orientation.open=false;orientGo.hidden=true;pause();view=snapshot.safari?.active?'safari':'courtyard';render();dialog.showModal();}
+ function open(){composing=false;bowling.close();orientation.open=false;orientGo.hidden=true;pause();view=snapshot.safari?.active?'safari':'courtyard';render();dialog.showModal();}
  let lastArrow=null;
  function drawVisitor(){
   const {x,z,yaw}=snapshot,visitor=$('#mapVisitor');

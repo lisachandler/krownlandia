@@ -16,3 +16,27 @@ order.onclick();assert.deepEqual(rows(),l.spots.filter(s=>s!==spot).map(s=>s.nam
 a.camera.position.x=NaN;order.onclick();assert(order.disabled);assert($('#loungeOrderNote').hidden);assert(!$('#loungeResultCount').textContent.includes('nearest first'));
 assert(rawRows().every(text=>!text.includes(' m away')));
 console.log('PASS: lounge proximity ordering and distance labels, refreshed position, search and collection filters, local-menu hiding, original order and invalid-position fallback.');
+
+const position=a.camera.position, probes=Math.hypot;
+position.set(0,1.75,500);
+let checks=0;
+Math.hypot=(...args)=>{checks++;return probes(...args);};
+try{
+ assert.equal(l.near,null);
+ assert.equal(checks,l.spots.length);
+ for(let i=0;i<240;i++){
+  position.y=1.75+i/100; // looking/height changes do not change an approach
+  assert.equal(l.near,null);
+ }
+ assert.equal(checks,l.spots.length,'same ground position should not rescan all lounges');
+ position.set(spot.x,1.75,spot.z+1.1);
+ assert.equal(l.near,spot,'movement on the same camera vector invalidates the check');
+ const nearChecks=checks;
+ for(let i=0;i<240;i++)assert.equal(l.near,spot);
+ assert.equal(checks,nearChecks,'nearby hits are cached as well as misses');
+ position.z+=1.81;assert.notEqual(l.near,spot,'leaving the original radius invalidates immediately');
+ const other=l.spots.find(s=>s.id==='safari');
+ position.set(other.x,1.75,other.z+1.1);
+ assert.equal(l.near,other,'a new location has its own proximity result');
+}finally{Math.hypot=probes;}
+console.log('PASS: settled lounge lookups skip distance probes; moving away or to another lounge refreshes immediately.');

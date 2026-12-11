@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from "node:fs";
 import * as T from '../dist/vendor/three.module.js';
 import {installTram} from '../dist/tram.js';
 
@@ -130,3 +131,26 @@ for(let i=0;i<tram.stops.length;i++){
  inRideSkip.onclick();tram.update(.1,false);assert.equal(starts,before);assert.equal(messages.length,count+1);
 }
 console.log('PASS: skip during moving or paused trips, all five arrival platforms, modal and disabled-input guards, one announcement and focus return.');
+
+const textGuide=$('#tramTextGuide'), textOptions=$('#tramTextOptions');
+assert.equal(textGuide.href,'/reports/village-tram-guide.html');
+assert.equal(textGuide.target,'_blank');assert.equal(textGuide.rel,'noopener');
+assert(textOptions.children.includes(textGuide));
+const page=readFileSync(new URL('../dist'+textGuide.href,import.meta.url),'utf8');
+assert.deepEqual([...page.matchAll(/<li data-stop="([^"]+)">([^<]+)<\/li>/g)].map(([,id,name])=>({id,name})),tram.stops.map(({id,name})=>({id,name})));
+assert.doesNotMatch(page,/<(?:script|form|iframe)\b/);
+const onward=page.match(/<details id="tram-after-arrival"><summary>[^<]+<\/summary>[\s\S]+?<\/details>/)[0];
+assert.deepEqual([...onward.matchAll(/<dt><b>([^<]+)<\/b><\/dt>/g)].map(match=>match[1]),tram.stops.map(stop=>stop.name));
+for(const [,path,anchor] of onward.matchAll(/href="([^"#]+)(?:#([^"]+))?"/g)){
+ const linked=readFileSync(new URL('../dist/reports/'+path,import.meta.url),'utf8');
+ if(anchor)assert(linked.includes('id="'+anchor+'"'),path+'#'+anchor);
+}
+assert.match(onward,/Riverbend\? It has no tram platform/);
+assert.match(page,/<details><summary>Options for less motion<\/summary>/);
+for(const label of ['Skip the ride animation for this trip','Skip to destination','Return to departure'])assert(page.includes('<b>'+label+'</b>'));
+assert.match(readFileSync(new URL('../dist/reports/first-visit.html',import.meta.url),'utf8'),/href="village-tram-guide.html"/);
+$('#tramClose').onclick();const spot=camera.position.clone(),beforeGuide=starts;tram.open();
+assert(!textOptions.open);textOptions.open=true;tram.open();assert(textOptions.open,'repeat open preserves the disclosure');
+$('#tramClose').onclick();tram.open();assert(!textOptions.open,'fresh open collapses the guide');
+assert(camera.position.equals(spot));assert.equal(starts,beforeGuide);
+console.log('PASS: tram menu and First Visit link to a script-free guide with the exact five boardable stops and motion controls.');

@@ -2,12 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Safari Field Guide · Krownlandia</title>
 <style>
-:root{background:#f5f0e3;color:#243629;font:100%/1.6 system-ui,sans-serif}body{margin:0}main{max-width:44rem;margin:auto;padding:2rem 1.25rem}h1,h2{line-height:1.2}nav ul{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding-left:1.25rem}a{color:#20586e;text-underline-offset:.18em}a:focus-visible{outline:3px solid #98652a;outline-offset:3px}section{border-top:1px solid #b2b5a4;margin-top:1.1rem}section h2{margin-bottom:.3em}@media print{:root{background:white;color:black}main{padding:0}nav,footer{display:none}section{break-inside:avoid}a{color:inherit}}
+:root{background:#f5f0e3;color:#243629;font:100%/1.6 system-ui,sans-serif}body{margin:0}main{max-width:44rem;margin:auto;padding:2rem 1.25rem}h1,h2{line-height:1.2}nav ul{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding-left:1.25rem}a{color:#20586e;text-underline-offset:.18em}a:focus-visible{outline:3px solid #98652a;outline-offset:3px}section{border-top:1px solid #b2b5a4;margin-top:1.1rem}section h2{margin-bottom:.3em}#field-compare fieldset{margin-block:.75rem;max-inline-size:24rem}#field-compare label{display:block;margin-block:.4rem}#field-compare select,#field-compare button{font:inherit;min-block-size:2.75rem;max-inline-size:100%}#field-compare :focus-visible{outline:3px solid #98652a;outline-offset:3px}#field-results{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}#field-results[hidden]{display:none}#field-results article{padding:.75rem 1rem;border:1px solid #b2b5a4;border-radius:.4rem}#field-results h3{margin-top:0}@media print{#field-compare{display:none}:root{background:white;color:black}main{padding:0}nav,footer{display:none}section{break-inside:avoid}a{color:inherit}}
 </style>
 </head><body><main>
 <h1>Krownlandia Safari Field Guide</h1>
 <p>Read the six notes used at the Safari stops, in any order. The observation prompts describe the park’s stylized scenes. This guide does not record sightings, earn the Safari Field Notebook, or change ride progress.</p>
 <nav aria-label="Animals in this guide"><ul><li><a href="#giraffe">Giraffes</a></li><li><a href="#elephant">Elephants</a></li><li><a href="#zebra">Zebras</a></li><li><a href="#lion">Lions</a></li><li><a href="#hippo">Hippos</a></li><li><a href="#flamingo">Flamingos</a></li></ul></nav>
+<p><a href="#compare">Compare two habitats</a></p>
 <section id="giraffe"><h2>Giraffes</h2>
 <p class="field-fact">Giraffes browse leaves on tree-dotted African plains. Their height helps them reach foliage above many other plant-eaters.</p>
 <p class="field-look"><b>In the park scene:</b> Watch the gentle head movements and look for the acacia canopies.</p>
@@ -40,6 +41,15 @@
 </section>
 <section aria-labelledby="compare"><h2 id="compare">Compare two habitats</h2>
 <p>Choose two animals from the guide. For each one, describe a feature or behavior and how it helps the animal in its habitat. Use the wildlife note to support your answer, and name one thing the park scene alone could not tell you.</p>
+<details id="field-compare" hidden><summary>Put two field notes together</summary>
+<fieldset><legend>Choose two different animals</legend>
+<label for="field-first">First animal</label><select id="field-first"><option value="">Choose an animal</option></select>
+<label for="field-second">Second animal</label><select id="field-second"><option value="">Choose an animal</option></select>
+</fieldset>
+<button id="field-show" type="button">Show both notes</button>
+<p id="field-status" role="status" aria-atomic="true"></p>
+<div id="field-results" hidden></div>
+</details>
 </section>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="safari-compare.js"></script></body></html>

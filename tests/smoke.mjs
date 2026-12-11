@@ -67,7 +67,16 @@ const installGraphics=new Function(source('graphics.js')+';return installGraphic
 new Function('T','enrich','finishGardens','batchStatic','installRewards','installJourney','enrichCourtyard','installParkMap','installCoffeeScene','installInterface','installSafari','installPhotography','installRoasted','installNavigation','installGraphics',source('world.js'))(T,enrich,finishGardens,batchStatic,installRewards,installJourney,enrichCourtyard,installParkMap,installCoffeeScene,installInterface,installSafari,installPhotography,installRoasted,installNavigation,installGraphics);
 let ms=0;const frame=()=>next(ms+=16);frame();
 const a=window.krownlandia;
-assert.equal(document.querySelector('nav').children.length,4,'Menu has four groups');for(const id of ['explore','activities','home','settings'])assert(document.querySelector('#menuGroup-'+id).children.length===2);
+const menuGroups=document.querySelector('nav').children;
+assert.equal(menuGroups.length,4,'Menu has four groups');
+for(const [i,id] of ['explore','activities','home','settings'].entries()){
+ const section=document.querySelector('#menuGroup-'+id);
+ assert.equal(menuGroups[i],section);
+ assert.equal(section.children[0],document.querySelector('#menuHeading-'+id));
+ assert.equal(section.children[1].className,'park-menu-actions');
+ assert(section.children[1].children.length>0);
+}
+assert.equal(menuGroups[0].children[2],document.querySelector('#directionReadout'),'Explore keeps its route readout');
 let windows=0;a.scene.traverse(o=>{if(o.name.startsWith('Home window · ')){windows++;assert(o.material.transparent);}});assert.equal(windows,30);assert(a.villages.geometryStats.meshesBatched>100,'Repeated village details use instanced rendering');
 assert(document.body.classList.contains('compact-interface'));assert(!document.body.classList.contains('quest-expanded'));document.querySelector('#questToggle').onclick();assert(document.body.classList.contains('quest-expanded'));document.querySelector('#questToggle').onclick();document.querySelector('#clearView').onclick();assert(document.body.classList.contains('clear-view'));assert.equal(document.querySelector('#clearView').textContent,'Show panels');document.querySelector('#parkMenuToggle').onclick();assert(!document.body.classList.contains('clear-view'));assert(document.body.classList.contains('park-menu-open'));document.querySelector('#parkMenuToggle').onclick();
 document.querySelector('#enter').onclick();
