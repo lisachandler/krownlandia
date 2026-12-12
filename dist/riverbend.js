@@ -55,10 +55,10 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
   const design=craftShape+' with '+(craftPattern==='waves'?'river waves':'pebble dots');
   craftStatus.textContent=craftFinished?'Finished: your '+design+'. Enjoy it here, or start another piece.':!craftShape?'Step 1 of 3 · Choose a bowl or vase.':!craftPattern?'Step 2 of 3 · Your '+craftShape+' is shaped. Choose a decoration.':'Step 3 of 3 · Your '+design+' is ready to finish.';
  }
- const potteryGuide=document.createElement('a');potteryGuide.href='/reports/village-craft-guide.html#riverbend';potteryGuide.target='_blank';potteryGuide.rel='noopener';potteryGuide.textContent='Preview a pottery design without 3D (new tab)';
+ const potteryGuide=document.createElement('a');potteryGuide.href='/reports/village-craft-guide.html#riverbend-pottery';potteryGuide.target='_blank';potteryGuide.rel='noopener';potteryGuide.textContent='Preview a pottery design without 3D (new tab)';
  const potteryGuideRow=document.createElement('p');potteryGuideRow.append(potteryGuide);
  workshop.append(craftSummary,craftNote,shapes,patterns,vessel,craftStatus,finishCraft,resetCraft,potteryGuideRow);dialog.append(workshop);renderCraft();
- const basket=createBasketPractice({canUse:()=>dialog.open&&canRead()});const basketGuide=document.createElement('a');basketGuide.href='reports/village-craft-guide.html#riverbend';basketGuide.target='_blank';basketGuide.rel='noopener';basketGuide.textContent='Plan a basket pattern without 3D (new tab)';basket.panel.append(basketGuide);dialog.append(basket.panel);
+ const basket=createBasketPractice({canUse:()=>dialog.open&&canRead()});const basketGuide=document.createElement('a');basketGuide.href='/reports/village-craft-guide.html#riverbend-baskets';basketGuide.target='_blank';basketGuide.rel='noopener';basketGuide.textContent='Plan a basket pattern without 3D (new tab)';basket.panel.append(basketGuide);dialog.append(basket.panel);
  const casting=createCastingPractice(()=>dialog.open&&canRead());dialog.append(casting.panel);
  const waterStudy=document.createElement('details');waterStudy.id='riverbendWaterStudy';waterStudy.open=false;
  const waterTitle=document.createElement('summary');waterTitle.textContent='A still-water study';

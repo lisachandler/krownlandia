@@ -96,16 +96,26 @@ export function enrich({scene,camera,stone,trim,grass,leaf,lamps,renderer}) {
     }
     lastAudioEpoch=visibilityEpoch;
   }
-  let stillRipples=false,stillGarden=false;
+  let stillRipples=false,stillGarden=false,lastLightMix;
   const stillWoods=new Set();
   const animate=(ms,night,still=false)=>{
     if(still)ms=0;
     else{stillRipples=false;stillGarden=false;stillWoods.clear();}
-    const mix=Number(night);stars.visible=mix>0;stars.material.opacity=.9*mix*mix;stars.position.copy(camera.position);lightSources.forEach(l=>l.intensity=12*mix);scene.environmentIntensity=.55-.43*mix;gardenLights.visible=mix>0;gardenLights.material.opacity=mix;
+    const mix=Number(night);
+    if(mix!==lastLightMix){
+      lastLightMix=mix;
+      stars.visible=gardenLights.visible=mix>0;
+      stars.material.opacity=.9*mix*mix;
+      for(const lamp of lightSources)lamp.intensity=12*mix;
+      scene.environmentIntensity=.55-.43*mix;
+      gardenLights.material.opacity=mix;
+      for(const {mesh} of woodlandFireflies)mesh.material.opacity=.8*mix;
+    }
+    if(stars.visible&&!stars.position.equals(camera.position))stars.position.copy(camera.position);
     if(!stillRipples){for(const {ring,r,phase} of ripples){const t=(ms*.00013+phase)%1;ring.scale.setScalar(.1+t*r);ring.material.opacity=(1-t)*.22;}stillRipples=still;}
     if(night&&!stillGarden){stillGarden=still;fireflies.forEach((f,i)=>{d.position.set(f.x+Math.sin(ms*.0006+f.phase),f.y+Math.sin(ms*.001+f.phase)*.35,f.z+Math.cos(ms*.0007+f.phase));d.scale.setScalar(.6+.4*Math.sin(ms*.002+f.phase));d.rotation.set(0,0,0);d.updateMatrix();gardenLights.setMatrixAt(i,d.matrix);});gardenLights.instanceMatrix.needsUpdate=true;}
     for(const {mesh,flies} of woodlandFireflies){
-      mesh.material.opacity=.8*mix;mesh.visible=mix>0&&Math.hypot(camera.position.x-mesh.position.x,camera.position.z-mesh.position.z)<65;
+      mesh.visible=mix>0&&Math.hypot(camera.position.x-mesh.position.x,camera.position.z-mesh.position.z)<65;
       if(!mesh.visible||stillWoods.has(mesh))continue;
       if(still)stillWoods.add(mesh);
       flies.forEach((f,i)=>{const t=ms*f.speed+f.phase;d.position.set(f.x+Math.sin(t)*.7,f.y+Math.sin(t*.7)*.22,f.z+Math.cos(t*.8)*.65);d.rotation.set(0,0,0);d.scale.setScalar(.7+.18*Math.sin(t*1.4));d.updateMatrix();mesh.setMatrixAt(i,d.matrix);});mesh.instanceMatrix.needsUpdate=true;

@@ -22,6 +22,30 @@ camera.position.set(-25,1.75,130);frame();assert(forest.visible);assert.deepEqua
 preference.matches=false;frame(50);assert(sample().every((v,i)=>v!==still[i]));
 console.log('PASS: live motion preference freezes and resumes ambient effects, retaining nearby night visibility.');
 
+const stars=scene.getObjectByName('Krownlandia night sky');
+const writes=[];
+for(const [obj,key] of [[scene,'environmentIntensity'],[stars.material,'opacity'],[garden.material,'opacity'],[forest.material,'opacity']]){
+ let value=obj[key],count=0;
+ Object.defineProperty(obj,key,{get:()=>value,set(next){value=next;count++;}});
+ writes.push(()=>count);
+}
+const lightWrites=()=>writes.map(read=>read());
+for(let i=0;i<70;i++)frame(50);
+const nightWrites=lightWrites();
+for(let i=0;i<20;i++)frame(50);
+assert.deepEqual(lightWrites(),nightWrites,'steady night does not repaint ambient lighting');
+camera.position.x+=1;frame();
+assert(stars.position.equals(camera.position),'visible sky still follows the moving camera');
+assert.deepEqual(lightWrites(),nightWrites);
+document.querySelector('#night').onclick();frame(50);
+assert(lightWrites().every((n,i)=>n>nightWrites[i]),'day transition still updates every light value');
+for(let i=0;i<70;i++)frame(50);
+const dayWrites=lightWrites();
+for(let i=0;i<20;i++)frame(50);
+assert.deepEqual(lightWrites(),dayWrites,'steady day does not repaint ambient lighting');
+assert(!stars.visible&&!garden.visible&&!forest.visible);
+console.log('PASS: settled lighting skips repeated writes while fades, daylight visibility and sky tracking stay intact.');
+
 const park=window.krownlandia,$=id=>document.querySelector('#'+id);
 const cup=scene.getObjectByName('Served coffee'),steam=scene.getObjectByName('Coffee steam'),arm=scene.getObjectByName('Cafe barista waving arm');
 camera.position.set(24,1.75,-18);frame();

@@ -12,10 +12,12 @@ export function installEventCalendar({pause,rewards,events=CONFIRMED_EVENTS,cloc
  const intro=document.createElement('p');intro.textContent='Event times are shown in Pacific Time. Status follows the published schedule, not a live attendance feed. Other visitors are not yet visible in this prototype.';
  const list=document.createElement('div');list.id='eventCalendarList';const updated=document.createElement('p');updated.id='eventCalendarUpdated';
  const activities=document.createElement('details');activities.id='eventCalendarAnytime';const summary=document.createElement('summary');summary.textContent='Available anytime · rides and discovery';activities.append(summary);
- let revision=0,lastMinute=null,lastStatus='',directions=[];
+ const boundaries=[...new Set(valid.flatMap(e=>e.status==='confirmed'?[Date.parse(e.start),Date.parse(e.end)]:[Date.parse(e.end)]))].sort((a,b)=>a-b);
+ const boundaryAfter=now=>boundaries.find(time=>time>now)??Infinity;
+ let revision=0,lastMinute=null,lastStatus='',directions=[],lastCheck,nextBoundary;
  const statusKey=now=>JSON.stringify(valid.filter(e=>Date.parse(e.end)>now).map(e=>[e.id,e.status,e.status==='confirmed'&&Date.parse(e.start)<=now]));
  function direction(label,id,point,enabled=()=>true){const b=document.createElement('button');b.id=id;b.textContent=label;const version=revision;directions.push({id,button:b});b.onclick=()=>{if(!dialog.open||b.disabled||version!==revision||!enabled())return;pause();rewards.guideToPoint({...point});dialog.close();};return b;}
- function render(){const focused=directions.find(d=>d.button===document.activeElement)?.id;directions=[];revision++;const now=clock();lastMinute=Math.floor(now/60000);lastStatus=statusKey(now);list.replaceChildren();updated.textContent='As of: '+dates.format(now);const upcoming=valid.filter(e=>Date.parse(e.end)>now).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start)||a.id.localeCompare(b.id));
+ function render(now=clock()){const focused=directions.find(d=>d.button===document.activeElement)?.id;directions=[];revision++;lastCheck=now;nextBoundary=boundaryAfter(now);lastMinute=Math.floor(now/60000);lastStatus=statusKey(now);list.replaceChildren();updated.textContent='As of: '+dates.format(now);const upcoming=valid.filter(e=>Date.parse(e.end)>now).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start)||a.id.localeCompare(b.id));
   if(!upcoming.length){const empty=document.createElement('p');empty.id='eventCalendarEmpty';empty.textContent='No confirmed upcoming events are scheduled yet. Check back for announcements, or explore the anytime activities below.';list.append(empty);}
   for(const e of upcoming){const card=document.createElement('article'),heading=document.createElement('h3'),status=document.createElement('p'),time=document.createElement('p'),description=document.createElement('p');heading.textContent=e.title;status.id='eventStatus-'+e.id;status.textContent=e.status==='canceled'?'Canceled':e.status==='postponed'?'Postponed · new time not announced':Date.parse(e.start)<=now?'Scheduled now':'Upcoming';time.textContent=(e.status==='confirmed'?'':'Previously scheduled: ')+dates.format(Date.parse(e.start))+' – '+dates.format(Date.parse(e.end));description.textContent=e.description;const location=document.createElement('p');location.textContent='Location: '+venues[e.venue].name;card.append(heading,status,time,location,description);if(e.status==='confirmed')card.append(direction('Walk to '+venues[e.venue].name,'eventGo-'+e.id,venues[e.venue],()=>Date.parse(e.end)>clock()));list.append(card);}
   activities.replaceChildren(summary);for(const a of anytime){const p=document.createElement('p');p.textContent=a.description;activities.append(direction('Walk to '+a.name,'eventAnytime-'+a.id,a.point),p);}
@@ -26,7 +28,17 @@ export function installEventCalendar({pause,rewards,events=CONFIRMED_EVENTS,cloc
  dialog.append(title,intro,updated,list,activities,refresh,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='events.css';document.head.append(css);
  function open(){pause();if(!dialog.open)activities.open=false;render();if(!dialog.open)dialog.showModal();}
  const nav=document.createElement('button');nav.id='eventsButton';nav.textContent='What’s happening';nav.onclick=()=>{if(!nav.disabled)open();};document.querySelector('nav').append(nav);
- return {open,update(){if(!dialog.open)return;const now=clock();if(Math.floor(now/60000)===lastMinute)return;if(statusKey(now)!==lastStatus)render();else{lastMinute=Math.floor(now/60000);updated.textContent='As of: '+dates.format(now);}},get isOpen(){return !!dialog.open}};
+ return {open,update(){
+  if(!dialog.open)return;
+  const now=clock(),minute=Math.floor(now/60000),crossed=now>=nextBoundary||now<lastCheck;
+  lastCheck=now;
+  if(crossed){
+   if(statusKey(now)!==lastStatus){render(now);return;}
+   nextBoundary=boundaryAfter(now);
+  }
+  if(minute!==lastMinute){lastMinute=minute;updated.textContent='As of: '+dates.format(now);}
+ },get isOpen(){return !!dialog.open}};
+
 }
 export function installTownSquare({scene,camera,colliders,pause,rewards,getCurrentSeat=()=>null}){
  const calendar=installEventCalendar({pause,rewards});
@@ -108,9 +120,21 @@ export function installTownSquare({scene,camera,colliders,pause,rewards,getCurre
  rhythmLink.href='/reports/rhythm-sampler.html';rhythmLink.target='_blank';rhythmLink.rel='noopener';
  const rhythmSource=rhythmNode('p','squareRhythmCredit','Inspired by Krown Concert Hall, credited to @dracrow (historical inventory, page 11). These patterns were made for the prototype.');
  rhythm.append(rhythmSummary,rhythmIntro,patternChoices,rhythmList,rhythmStatus,nextBeat,rhythmSource,rhythmLink);
- const close=document.createElement('button');close.id='townSquareClose';close.textContent='Return to the square';close.onclick=()=>{pause();dialog.close();};dialog.append(title,intro,story,status,actions,directions,bulletin,rhythm,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='town-square.css';document.head.append(css);
+ const reading=rhythmNode('details','squareBenchReading','');
+ const readingTitle=rhythmNode('summary','squareBenchReadingTitle','A bench for the story');
+ const readingBody=rhythmNode('div','squareBenchReadingBody','');
+ const benchStory=["On the way to Town Square, Mina kept one hand over the paper boat in her pocket. It had a blue sail and a crease down the middle where she had changed her mind about which end was the front.", "The square was full of voices. At the stage, someone was telling a story about the river. Mina could hear the beginning whenever the wind turned toward her. She missed the middle every time.", "At the bench, a neighbor was drawing. Mina sat beside them and unfolded the boat. “What did I miss?” she asked.", "The neighbor turned the page around. There were three pictures: a bridge, a boat, and a shore. “I missed some words too,” they said. “I drew what I heard. I’m still waiting to find out which way the boat went.”", "Mina placed her paper boat between the bridge and the shore. “Perhaps it stopped to pick somebody up.”", "When the storyteller finished, she came over to see the drawings. She left space on the page beside the shore. “That’s a good place to start tomorrow’s story,” she said."];
+ benchStory.forEach((line,i)=>readingBody.append(rhythmNode('p','squareBenchParagraph-'+i,line)));
+ const retell=rhythmNode('details','squareBenchRetell','');
+ retell.append(rhythmNode('summary','squareBenchRetellTitle','Try telling the story another way'),
+  rhythmNode('p','squareBenchRetellText',"Retell it with three sounds, three short lines, or three pictures. Keep the same beginning and change what the neighbors find at the end. If you’re reading together, take turns choosing one detail to keep."));
+ const readingCredit=rhythmNode('p','squareBenchReadingCredit','The fictional scene is a prototype reading inspired by Krownlandia Book Store, credited to @ThomasMDelonge (historical inventory, page 15). It does not count toward the community welcome reward.');
+ const readingLink=rhythmNode('a','squareBenchReadingLink','Open the printable story (new tab)');
+ readingLink.href='/reports/bench-for-the-story.html';readingLink.target='_blank';readingLink.rel='noopener';
+ reading.append(readingTitle,readingBody,retell,readingCredit,readingLink);
+ const close=document.createElement('button');close.id='townSquareClose';close.textContent='Return to the square';close.onclick=()=>{pause();dialog.close();};dialog.append(title,intro,story,status,actions,directions,bulletin,rhythm,reading,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='town-square.css';document.head.append(css);
  function updateStatus(){const s=rewards.state();status.textContent=s.claims.includes('square:task')?'Welcome reward collected. Enjoy the square.':s.done.includes('square-welcome')?'Welcome explored · 20 task points are ready at the Town Square rewards station.':'Read the community welcome to unlock 20 task points.';if(!s.saved)status.textContent+=' Progress is available for this visit; browser storage is unavailable.';}
- function open(){if(podcast.near)return podcast.open();if(portals.near)return portals.open();if(!canRead()||dialog.open)return false;pause();directions.open=false;bulletin.open=false;rhythm.open=false;pattern=beat=0;showPattern();setStoryVisible(false);updateStatus();dialog.showModal();return true;}
+ function open(){if(podcast.near)return podcast.open();if(portals.near)return portals.open();if(!canRead()||dialog.open)return false;pause();directions.open=false;bulletin.open=false;rhythm.open=false;reading.open=false;retell.open=false;pattern=beat=0;showPattern();setStoryVisible(false);updateStatus();dialog.showModal();return true;}
  return {open,seats,boardPoint,stagePoint,podcast,portalPlaces:portals.places,update:calendar.update,get interactLabel(){return podcast.near?'Visit OG Walks studio':portals.near?.name||'Town Square community board'},get near(){return near()||!!portals.near||podcast.near},get isOpen(){return dialog.open||calendar.isOpen||portals.isOpen||podcast.isOpen},get lightsOn(){return lit}};
 }
 

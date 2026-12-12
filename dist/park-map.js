@@ -35,7 +35,7 @@ function installBowling(map) {
 }
 
 // Map includes the courtyard and residential paths: x -63..55, z -92..180.
-export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destinations=()=>[]}){
+export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destinations=()=>[],readSafari=()=>null}){
  const $=s=>document.querySelector(s),style=document.createElement('link');style.rel='stylesheet';style.href='park-map.css';document.head.append(style);
  const button=document.createElement('button');button.textContent='Park map';button.id='mapButton';$('nav').append(button);
  const dialog=document.createElement('dialog');dialog.id='parkMap';dialog.setAttribute('aria-labelledby','mapTitle');
@@ -109,7 +109,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  }
  const normalize=value=>value.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\bcrown\b/g,'krown');
  const position=(node,x,z)=>{node.style.left=((view==='safari'?(x-38)/90:(x+63)/118)*100)+'%';node.style.top=((view==='safari'?(z+88)/85:(z+92)/272)*100)+'%';};
- function render(){
+ function render(currentRide){
   renderedInput=search.value;
   const query=normalize(search.value),words=query?query.split(' '):[],matches=text=>{const searchable=normalize(text);return words.every(word=>searchable.includes(word));};
   orientation.hidden=view==='safari';if(orientation.hidden)orientation.open=false;
@@ -127,7 +127,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
   for(const id of ['courtyard','safari'])$('#mapView'+id).setAttribute('aria-pressed',String(view===id));
   $('#parkMap .map-note').textContent=view==='safari'?'The line shows the safari route. Numbers mark animal habitats. The white arrow is your position when you are in this area. Open the map during the ride to pause and check your progress.':'Numbers mark rewards stations. Select a destination for walking directions. Distances are direct estimates; follow the paths around obstacles.';
   if(view==='safari'){
-   const ride=snapshot.safari,seen=ride?.active?Math.min(6,Math.max(0,ride.stop+(ride.phase==='stop'?1:0))):st.done.includes('safari-complete')?6:0;
+   const ride=currentRide??readSafari(),seen=ride?.active?Math.min(6,Math.max(0,ride.stop+(ride.phase==='stop'?1:0))):st.done.includes('safari-complete')?6:0;
    $('#mapSummary').textContent=(ride?.active?'This safari: ':'Safari progress: ')+seen+' / 6 habitats reached';
    habitats.forEach(([name,animal,x,z,slug],i)=>{const marker=mapMarker(i,'span',x,z);marker.className='map-marker'+(i<seen?' visited':'');const row=document.createElement('div');row.className='map-location habitat-row';const title=document.createElement('strong');title.textContent=(i+1)+'. '+name;const info=document.createElement('span');info.textContent=animal+' · '+(i<seen?'Reached':'Ahead on the route');const note=document.createElement('a');note.href='/reports/safari-field-guide.html#'+slug;note.target='_blank';note.rel='noopener';note.textContent='Read about '+animal.toLowerCase()+' (new tab)';row.append(title,info,note);list.append(row);});
    if(!ride?.active){const go=document.createElement('button');go.id='mapSafariEntrance';go.textContent='Guide me to the safari entrance';go.onclick=()=>{guideTo('safari');dialog.close();};list.append(go);}drawVisitor();return;
@@ -170,7 +170,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
   }
   marker.hidden=false;return marker;
  }
- function open(){composing=false;bowling.close();orientation.open=false;orientGo.hidden=true;pause();view=snapshot.safari?.active?'safari':'courtyard';render();dialog.showModal();}
+ function open(){composing=false;bowling.close();orientation.open=false;orientGo.hidden=true;pause();const ride=readSafari();view=ride?.active?'safari':'courtyard';render(ride);dialog.showModal();}
  let lastArrow=null;
  function drawVisitor(){
   const {x,z,yaw}=snapshot,visitor=$('#mapVisitor');

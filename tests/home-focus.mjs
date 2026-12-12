@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {frame} from './school-seating.mjs';
+
+const park=window.krownlandia,$=id=>document.querySelector('#'+id);
+const home=park.villages.homes.find(h=>h.id==='eldergrove-2');
+park.camera.position.set(home.x,1.75,home.z);frame();
+park.villages.open();
+const activate=(id,target=id)=>{
+ const before=$(id);
+ before.focus();before.onclick();
+ assert.notEqual($(id),before,'action refreshed its control');
+ assert.equal(document.activeElement,$(target));
+ return before;
+};
+activate('chooseHome','guideHome');
+assert.equal(park.villages.home,home.id);
+const old=activate('homeColor-rose');
+activate('homeColor-ocean');
+old.onclick();
+assert.equal(document.activeElement,$('homeColor-ocean'));
+assert.equal(home.display.key.split(':')[0],'ocean');
+activate('homePorchLight');
+activate('homeDisplay-school-first-star');
+activate('homeDisplay-clear');
+$('villageClose').onclick();
+park.villages.openDisplay('school-first-star');
+activate('selectedHomeDisplayApply','selectedHomeDisplayVisit');
+assert.equal($('selectedHomeDisplayApply').disabled,true);
+assert.equal(home.display.key,'ocean:school-first-star');
+console.log('PASS: choosing a home, colors, lantern, display, clearing and journal handoff preserve keyboard focus; replaced controls are inert.');

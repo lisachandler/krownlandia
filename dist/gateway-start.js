@@ -52,7 +52,7 @@ function installGatewayBackup(){
   }
  };
  function clearDownload(){
-  download.hidden=true;download.removeAttribute('href');download.removeAttribute('download');
+  download.onclick=null;download.hidden=true;download.removeAttribute('href');download.removeAttribute('download');
   if(url){URL.revokeObjectURL(url);url=null;}
  }
  function reset(){
@@ -64,7 +64,7 @@ function installGatewayBackup(){
   const request=++revision;
   clearDownload();prepare.disabled=true;status.textContent='Preparing your backup…';
   try{
-   const {exportBackup,parseBackup}=await import('./backup-core.js');
+   const {BACKUP_KEYS,exportBackup,parseBackup}=await import('./backup-core.js');
    if(request!==revision||!panel.open)return;
    const text=exportBackup(localStorage),data=parseBackup(text);
    if(Object.values(data.data).every(value=>value===null)){
@@ -72,6 +72,20 @@ function installGatewayBackup(){
    }
    url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
    download.href=url;download.download='krownlandia-progress-'+data.createdAt.replace(/[:.]/g,'-')+'.json';
+   download.onclick=event=>{
+    if(request!==revision||!panel.open||download.hidden){event.preventDefault();return;}
+    try{
+     if(BACKUP_KEYS.every(key=>(localStorage.getItem(key)??null)===data.data[key]))return;
+    }catch{
+     status.textContent='Could not check for newer progress. Downloading your prepared copy.';
+     return;
+    }
+    event.preventDefault();
+    const hadFocus=document.activeElement===download;
+    clearDownload();
+    status.textContent='Saved progress changed. Prepare a new backup before downloading.';
+    if(hadFocus)prepare.focus();
+   };
    download.hidden=false;status.textContent='Backup ready. Choose Download backup file.';
   }catch{
    if(request===revision&&panel.open)status.textContent='Could not prepare a backup. Your browser storage may be unavailable or the saved data could not be read.';

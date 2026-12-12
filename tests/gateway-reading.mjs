@@ -51,6 +51,14 @@ assert.match(garden,/<figcaption>[^<]*@Cooprativeos \(historical inventory, page
 assert.doesNotMatch(gallery,/<script\b|<iframe\b|https?:\/\//i);
 const firstVisit=fs.readFileSync('dist/reports/first-visit.html','utf8');
 assert.match(firstVisit,/href="reading-shelf.html"/);
+assert.match(firstVisit, /<details><summary>Choose a home base or display a keepsake<\/summary>[\s\S]*?href="homes-and-keepsakes.html"/);
+const homeGuide = fs.readFileSync('dist/reports/homes-and-keepsakes.html','utf8');
+assert.doesNotMatch(homeGuide, /<(?:script|iframe|canvas|form)\b/);
+assert.match(homeGuide, /does not reserve the home/);
+for (const [,path,anchor] of homeGuide.matchAll(/href="([^"#]+)(?:#([^"]+))?"/g)){
+ const target=fs.readFileSync('dist/reports/'+path,'utf8');
+ if(anchor)assert(target.includes('id="'+anchor+'"'),path+'#'+anchor);
+}
 const returnVisit=firstVisit.match(/<details>\s*<summary>What to try next and what’s new<\/summary>([\s\S]*?)<\/details>/)?.[1];
 assert(returnVisit,'Return visit suggestions start collapsed');
 for(const file of ['village-craft-guide.html','krownlandia-built-so-far.pdf','yet-to-build.html']){
@@ -65,13 +73,13 @@ assert.match(shelf,/<details id="shelfSearch" hidden>/);
 const shelfNav=shelf.match(/<nav aria-label="Browse the Reading Shelf">([\s\S]*?)<\/nav>/)[1];
 const targets=[...shelfNav.matchAll(/href="#([a-z]+)">([^<]+)<\/a>/g)].map(([,id,label])=>[id,label]);
 assert.deepEqual(targets.map(([id])=>id),['make','imagine','puzzles','visit']);
-const groupSizes=[5,10,14,8];
+const groupSizes=[5,10,14,10];
 for(const [i,[id,label]] of targets.entries()){
  const group=shelf.split('<section aria-labelledby="'+id+'"><h2 id="'+id+'">'+label+'</h2>')[1].split('</section>')[0];
  assert.equal([...group.matchAll(/href="[\w-]+\.html"/g)].length,groupSizes[i]);
 }
 const shelfFiles=[...shelf.matchAll(/href="([\w-]+\.html)"/g)].map(m=>m[1]);
-assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','living-water-study.html','moon-tower-lookout.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','compare-wait-times.html','ice-cream-flights.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','eldergrove-discovery-walk.html','evening-lights-walk.html','terrakinn-office.html','community-bulletin.html']);
+assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','living-water-study.html','moon-tower-lookout.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','compare-wait-times.html','ice-cream-flights.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','wayfinding-signs.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','homes-and-keepsakes.html','eldergrove-discovery-walk.html','evening-lights-walk.html','terrakinn-office.html','community-bulletin.html']);
 for(const name of shelfFiles){
  const page=fs.readFileSync('dist/reports/'+name,'utf8');
  assert.match(page,/<a href="reading-shelf\.html">(?:Return to the )?Reading Shelf<\/a>/,name+' should link back to the shelf even when opened directly');
@@ -187,7 +195,22 @@ try{
   const older=file.onchange();await reading;
   await pick(backupBytes);const currentReadCount=reads;resolveOlder('{broken');await older;assert.match(review.textContent,/riverbend-1/);assert.equal(reads,currentReadCount);
   inspector.open=false;inspector.ontoggle();assert(changes.hidden&&!changes.open&&recheck.hidden);assert.equal(file.value,'');assert.equal(review.textContent,'');
-  backupPanel.open=false;backupPanel.ontoggle();assert(download.hidden);assert.equal(download.href,undefined);assert.deepEqual(revoked,['blob:test-backup']);
+  const downloadClick=()=>{let blocked=false;download.onclick({preventDefault(){blocked=true;}});return blocked;};
+  storage.set('unrelated','new unrelated value');assert.equal(downloadClick(),false);
+  globalThis.localStorage={getItem(){throw Error('temporarily unavailable')}};
+  assert.equal(downloadClick(),false,'an already prepared recovery file stays available');
+  assert.match(status.textContent,/Downloading your prepared copy/);
+  globalThis.localStorage=availableStorage;
+  storage.set('krownlandia-home-v1','meadow-1');
+  download.focus();
+  assert.equal(downloadClick(),true,'changed park progress blocks the stale download');
+  assert(download.hidden);assert.equal(focus,'#gatewayBackupPrepare');
+  assert.match(status.textContent,/Saved progress changed/);
+  assert.deepEqual(revoked,['blob:test-backup']);
+  await prepare.onclick();assert.equal(downloadClick(),false);
+  assert.equal(JSON.parse(await blob.text()).data['krownlandia-home-v1'],'meadow-1');
+  storage.set('krownlandia-home-v1','riverbend-1');
+  backupPanel.open=false;backupPanel.ontoggle();assert(download.hidden);assert.equal(download.href,undefined);assert.equal(revoked.length,2);
   backupPanel.open=true;globalThis.localStorage={getItem(){return null}};await prepare.onclick();assert(download.hidden);assert.match(status.textContent,/No saved/);
   globalThis.localStorage={getItem(){throw Error('unavailable')}};await prepare.onclick();assert(download.hidden);assert.match(status.textContent,/Could not prepare/);
   assert.equal(canvasAttempts,0,'backup preparation does not start 3D');
@@ -199,7 +222,7 @@ try{
  assert.equal(focus,'#gatewayReadingTitle');assert.equal(nodes.get('#gatewayReading').hidden,false);
   assert.equal(get('gatewayRecoveryTools').child,backupPanel,'failure moves the same backup controls');
   assert(!backupPanel.open);assert(download.hidden);
-  assert.deepEqual(revoked,['blob:test-backup','blob:test-backup']);
+  assert.equal(revoked.length,3);
   backupPanel.open=true;await prepare.onclick();assert(!download.hidden,'moved backup controls still work');
   inspector.open=true;await pick(backupBytes);assert.match(review.textContent,/This browser: 0 points · 1 keepsake · Home: riverbend-1/);assert(!changes.hidden&&!recheck.hidden);recheck.onclick();assert.match(review.textContent,/Comparison refreshed/);
 

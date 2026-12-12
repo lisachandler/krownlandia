@@ -4,7 +4,9 @@ const read = file => readFileSync(new URL('../dist/'+file,import.meta.url),'utf8
 const page=read('reports/village-craft-guide.html'),river=read('riverbend.js');
 const section=page.split('<section id="riverbend">')[1].split('</section>')[0];
 assert.match(section,/pottery and woven baskets \(page 3\)/);
-assert.match(section,/Try it on paper:[\s\S]+<details id="pottery-practice" hidden>/);
+assert.match(section, /<h3 id="riverbend-pottery">/);
+assert.match(section, /<h3 id="riverbend-baskets">/);
+assert.match(section,/Try it on paper or aloud:[\s\S]+<details id="pottery-practice" hidden>/);
 assert.match(section,/<svg[^>]+aria-hidden="true" focusable="false"/);
 assert.match(section,/id="pottery-description" role="status"/);
 for(const [type,id,label] of [['shape','bowl','Bowl'],['shape','vase','Vase'],['pattern','waves','River waves'],['pattern','dots','Pebble dots']]){
@@ -12,7 +14,7 @@ for(const [type,id,label] of [['shape','bowl','Bowl'],['shape','vase','Vase'],['
  assert(control.includes('<option value="'+id+'">'+label+'</option>'));
  assert(river.includes("['"+id+"','"+label+"']"));
 }
-assert.match(river,/potteryGuide.href='\/reports\/village-craft-guide.html#riverbend'/);
+assert.match(river,/potteryGuide.href='\/reports\/village-craft-guide.html#riverbend-pottery'/);
 assert.match(page,/src="riverbend-pottery.js"/);
 assert.match(page,/@media print[^\n]+#pottery-practice/);
 const element=()=>({hidden:true,value:'',textContent:'',attrs:{},events:{},addEventListener(k,f){this.events[k]=f},setAttribute(k,v){this.attrs[k]=v}});
@@ -41,3 +43,5 @@ pattern.value='waves';pattern.events.change();
 assert.equal(profile.attrs.d,vase);assert.equal(band.attrs.d,waves);
 assert.match(description.textContent,/Tall, narrow-necked vase with a band of river waves/);
 console.log('PASS: four combinations agree with park choices; text, no-JavaScript fallback and no storage or network verified.');
+
+assert.match(river, /basketGuide.href='\/reports\/village-craft-guide.html#riverbend-baskets'/);

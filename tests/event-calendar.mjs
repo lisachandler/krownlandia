@@ -26,3 +26,16 @@ console.log('PASS: disabled calendar navigation, refresh and close are inert; en
 
 for(const [id,expected] of [['library',{x:30,z:40,name:'Library of Alexandria reading desk'}],['produce',{x:-37,z:53,name:'Community Produce Garden watering bench'}]]){calendar.open();target=null;$('eventAnytime-'+id).onclick();assert.deepEqual(target,expected);assert(!calendar.isOpen);}
 console.log('PASS: library and produce-garden anytime directions use the existing interaction approaches.');
+
+const minute=Date.parse('2026-11-01T11:00:00Z');
+const brief=installEventCalendar({...options,events:[{...fixture,id:'same-minute',start:new Date(minute+10_000).toISOString(),end:new Date(minute+40_000).toISOString()}]});
+now=minute;brief.open();
+const initial=$('eventGo-same-minute');initial.focus();
+now=minute+9_999;brief.update();assert.equal($('eventGo-same-minute'),initial);
+now=minute+10_000;brief.update();assert.equal($('eventStatus-same-minute').textContent,'Scheduled now');
+assert.equal(document.activeElement,$('eventGo-same-minute'));
+now=minute+9_999;brief.update();assert.equal($('eventStatus-same-minute').textContent,'Upcoming','a backwards clock adjustment restores upcoming status');
+now=minute+40_000;brief.update();
+assert(!$('eventCalendarList').children.some(card=>card.children.some(child=>child.textContent===fixture.title)));
+assert.equal(document.activeElement,$('eventCalendarRefresh'));
+console.log('PASS: exact start/end in one minute, backward clock adjustment, skipped boundaries, and focus after the event ends.');
