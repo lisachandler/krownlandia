@@ -59,9 +59,10 @@ assert(workshop.children.some(row=>row.children.includes(link)));
 assert.equal(link.href,'/reports/pines-story-workshop.html');assert.equal(link.rel,'noopener');assert.equal(link.target,'_blank');
 const page=readFileSync(new URL('../dist'+link.href,import.meta.url),'utf8');
 assert.match(page,/@michaelnottoli in the historical inventory \(page 13\)/);
-assert.doesNotMatch(page,/<script\b|<form\b/);
+assert.doesNotMatch(page,/<form\b/);
+assert.deepEqual([...page.matchAll(/<script[^>]*src="([^"]+)"/g)].map(match=>match[1]),['pines-story-builder.js']);
 const paper=[...page.matchAll(/<h2 id="(?:beginning|discovery|ending)">[^<]+<\/h2><ul>([\s\S]*?)<\/ul>/g)]
- .map(([,section])=>[...section.matchAll(/<li><b>([^<]+):<\/b> ([^<]+)<\/li>/g)].map(m=>m.slice(1)));
+ .map(([,section])=>[...section.matchAll(/<li><b>([^<]+):<\/b> <span id="line-[^"]+">([^<]+)<\/span><\/li>/g)].map(m=>m.slice(1)));
 assert.deepEqual(paper.map(group=>group.length),[2,2,2]);
 assert(inlay.open(seatedTrigger));assert(!workshop.open);
 workshop.open=true;

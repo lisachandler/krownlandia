@@ -62,3 +62,51 @@ cinema.open=true;cinema.ontoggle();check(1,'Wide');assert.equal(picker.value,'0'
 $('libraryClose').onclick();picker.value='1';picker.onchange();assert.equal(title.textContent,'A Drop in the Plaza');
 assert.equal(state(),baseline);
 console.log('PASS: both programs match their no-3D readings, preserve focus, block closed or distant changes, and leave progress unchanged.');
+
+assert.match(section,/<details id="shot-order" hidden>/);
+assert.match(section,/<label for="shot-program">Storyboard<\/label>/);
+const widgets = new Map();
+function widget(id, state = {}) {
+ const events = {};
+ const node = {...state,children:[],attributes:{},setAttribute(k,v){this.attributes[k]=v;},
+  replaceChildren(...children){this.children=children;},addEventListener(type,fn){events[type]=fn;},fire(type){events[type]();}};
+ widgets.set(id,node);
+ return node;
+}
+const editor = widget('shot-order',{open:false,hidden:true});
+const program = widget('shot-program',{value:'0'}),status = widget('shot-order-status'),results = widget('shot-order-captions');
+const swap=widget('shot-swap'),rotate=widget('shot-rotate'),reset=widget('shot-reset');
+const figureGroup=shots=>({querySelectorAll:()=>shots.map(([, , name,note,line])=>({
+ querySelector:()=>({textContent:name}),querySelectorAll:()=>[note,line].map(textContent=>({textContent}))
+}))});
+globalThis.document={
+ getElementById:id=>widgets.get(id),
+ querySelectorAll:selector=>{
+  assert.equal(selector,'section[aria-labelledby="storyboard"] .storyboardFrames');
+  return [figureGroup(frames.slice(0,3)),figureGroup(frames.slice(3))];
+ },
+ createElement:tag=>{assert.equal(tag,'li');return {};}
+};
+await import('../dist/reports/shot-order.js');
+assert(!editor.hidden&&!editor.open);
+const original = status.textContent;
+swap.fire('click');assert.equal(status.textContent,original);
+editor.open=true;
+for(let i=0;i<2;i++){
+ program.value=String(i);program.fire('change');
+ const seen=new Set();
+ for(let j=0;j<6;j++){
+  const order=status.textContent.match(/Shot order: ([^.]+)\./)[1].split(', ');
+  seen.add(order.join(', '));
+  assert.deepEqual(results.children.map(node=>node.textContent),order.map(scale=>{
+   const shot=frames.slice(i*3,i*3+3).find(([, , name])=>name.endsWith(' · '+scale));
+   return scale+': '+shot.slice(3).join(' ');
+  }));
+  (j===2?swap:rotate).fire('click');
+ }
+ assert.equal(seen.size,6);
+ reset.fire('click');assert.equal(status.textContent,original);
+ assert.equal(reset.attributes['aria-disabled'],'true');
+}
+editor.open=false;editor.fire('toggle');assert.equal(program.value,'0');assert.equal(status.textContent,original);
+console.log('PASS: all six reading orders work for both films, preserve the original captions, and reset on close.');

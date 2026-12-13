@@ -1,5 +1,6 @@
 import {frame} from './school-seating.mjs';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createRewards} from '../dist/rewards-core.js';
 import {createNavigator} from '../dist/navigation-core.js';
 const a=window.krownlandia,$=s=>document.querySelector(s),bridge=a.bridge,seat=bridge.seats[0],button=$('#seatBridgeStory'),planner=createNavigator(a.blocked),points=a.getState().rewards.points;
@@ -8,11 +9,20 @@ $('#bridgeTopic-story').onclick();assert(!a.getState().rewards.done.includes('br
 a.camera.position.set(seat.approach.x,1.75,seat.approach.z);frame();assert(a.seating.sit());frame();const position=a.camera.position.clone();assert(!button.hidden);
 $('#mapButton').onclick();frame();assert.equal(button.onclick(),false);$('#mapClose').onclick();frame();$('#seatViewOptions').open=true;
 assert(button.onclick());frame();assert(bridge.isOpen);assert(!$('#seatViewOptions').open);assert.equal(button.onclick(),false);assert.equal(bridge.open(),false);
-$('#bridgeTopic-story').onclick();assert($('#bridgeStory').textContent.includes('@ed033'));assert(a.getState().rewards.done.includes('bridge-board'));assert(a.camera.position.equals(position));assert(a.seating.active);assert.equal(a.getState().rewards.points,points);
+const reading=$('#bridgeReading'),readingLink=$('#bridgeReadingLink');
+assert(!reading.open);assert.equal(readingLink.href,'/reports/riverbend-discovery-walk.html#bridge');
+assert.equal(readingLink.target,'_blank');assert.equal(readingLink.rel,'noopener');
+reading.open=true;assert.equal(bridge.open(),false);assert(reading.open);
+assert(!a.getState().rewards.done.includes('bridge-board'));
+const text=readFileSync(new URL('../dist/reports/riverbend-discovery-walk.html',import.meta.url),'utf8');
+const paper=text.match(/<p id="bridge-reading">([^<]+)<\/p>/)[1];
+assert.match(text,/href="art-gallery.html#bridge-at-dusk"/);
+assert.match(readFileSync(new URL('../dist/reports/art-gallery.html',import.meta.url),'utf8'),/id="bridge-at-dusk"/);
+$('#bridgeTopic-story').onclick();assert($('#bridgeStory').textContent.includes('@ed033'));assert.equal($('#bridgeStory').textContent,paper);assert(a.getState().rewards.done.includes('bridge-board'));assert(a.camera.position.equals(position));assert(a.seating.active);assert.equal(a.getState().rewards.points,points);
 $('#bridgeClose').onclick();frame();assert(a.seating.active);
 const lounge=a.lounges.spots.find(s=>s.id==='bridge');
 for(const [id,p] of [['school',a.school.deskPoint],['lounge',{x:lounge.x,z:lounge.z+1.3,name:lounge.name}],['riverbend',a.riverbend.boardPoint]]){
- assert(button.onclick());assert(!$('#bridgeNearby').open);assert(planner.route(seat.approach,p).length);$('#bridgeNearby').open=true;$('#bridgeWalk-'+id).onclick();frame();assert(!bridge.isOpen);assert(a.camera.position.equals(position));assert(a.seating.active);
+ assert(button.onclick());assert(!reading.open);assert(!$('#bridgeNearby').open);assert(planner.route(seat.approach,p).length);$('#bridgeNearby').open=true;$('#bridgeWalk-'+id).onclick();frame();assert(!bridge.isOpen);assert(a.camera.position.equals(position));assert(a.seating.active);
 }
 assert(createRewards(localStorage).state().done.includes('bridge-board'));assert.equal(a.getState().rewards.points,points);
 assert(button.onclick());$('#bridgeRewards').onclick();frame();assert(!bridge.isOpen);assert(a.seating.active);a.seating.stand();frame();assert(!a.blocked(a.camera.position.x,a.camera.position.z));assert(button.hidden);

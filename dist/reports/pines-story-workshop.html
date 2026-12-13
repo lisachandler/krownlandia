@@ -9,8 +9,9 @@
 body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}
 h1,h2{line-height:1.2}section{border-block-start:1px solid #a7a394;padding-block:.7rem}
 summary{cursor:pointer;font-weight:700}a{color:#055576;text-underline-offset:.2em}
-a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:#fff;color:#111}main{padding:0}footer{display:none}section{break-inside:avoid}}
+a:focus-visible,summary:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #945312;outline-offset:3px}
+#story-builder label{display:block;font-weight:600}#story-builder select,#story-builder button{font:inherit;min-height:2.75rem;max-width:100%}
+@media print{#story-builder{display:none}:root{background:#fff;color:#111}main{padding:0}footer{display:none}section{break-inside:avoid}}
 </style>
 </head>
 <body><main>
@@ -18,20 +19,31 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 <p>Pick one line from each section. Read the three lines in order, or write them down to make a short story. No timer, account, or saved progress.</p>
 <p>Inspired by Krownlandia Storytelling (Bookstore), credited to @michaelnottoli in the historical inventory (page 13). The fictional lines are from the prototype workshop at Whispering Pines. No bookstore venue is built.</p>
 <section aria-labelledby="beginning"><h2 id="beginning">1. Choose a beginning</h2><ul>
-<li><b>By the river:</b> A visitor began the morning beside the river.</li>
-<li><b>Under the pines:</b> A visitor began the morning under the pines.</li>
+<li><b>By the river:</b> <span id="line-river">A visitor began the morning beside the river.</span></li>
+<li><b>Under the pines:</b> <span id="line-pines">A visitor began the morning under the pines.</span></li>
 </ul></section>
 <section aria-labelledby="discovery"><h2 id="discovery">2. Choose a discovery</h2><ul>
-<li><b>A paper map:</b> Along the path, they found a paper map folded into a tiny boat.</li>
-<li><b>A distant bell:</b> Along the path, they heard a bell ringing softly beyond the trees.</li>
+<li><b>A paper map:</b> <span id="line-map">Along the path, they found a paper map folded into a tiny boat.</span></li>
+<li><b>A distant bell:</b> <span id="line-bell">Along the path, they heard a bell ringing softly beyond the trees.</span></li>
 </ul></section>
 <section aria-labelledby="ending"><h2 id="ending">3. Choose an ending</h2><ul>
-<li><b>A neighbor joins:</b> A neighbor joined them, and they walked together to see what was ahead.</li>
-<li><b>A story to tell:</b> Back at the glade, the visitor told the story to someone taking a rest.</li>
+<li><b>A neighbor joins:</b> <span id="line-neighbor">A neighbor joined them, and they walked together to see what was ahead.</span></li>
+<li><b>A story to tell:</b> <span id="line-return">Back at the glade, the visitor told the story to someone taking a rest.</span></li>
 </ul></section>
+<details id="story-builder" hidden><summary>Put the three lines together</summary>
+<p>Choose one line from each list, then select <b>Show my story</b>. Change just the ending and read it again to compare how the same discovery can lead somewhere else. Your choices stay on this page and clear when you close this section.</p>
+<p><label for="story-beginning">Beginning</label>
+<select id="story-beginning"><option value="">Choose a beginning</option><option value="river">By the river</option><option value="pines">Under the pines</option></select></p>
+<p><label for="story-discovery">Discovery</label>
+<select id="story-discovery"><option value="">Choose a discovery</option><option value="map">A paper map</option><option value="bell">A distant bell</option></select></p>
+<p><label for="story-ending">Ending</label>
+<select id="story-ending"><option value="">Choose an ending</option><option value="neighbor">A neighbor joins</option><option value="return">A story to tell</option></select></p>
+<button id="story-read" type="button">Show my story</button>
+<p id="story-result" role="status" aria-atomic="true"></p>
+</details>
 <details><summary>Try a different retelling</summary>
 <p>Keep the same beginning and discovery, then choose the other ending. Did your visitor go somewhere new or return to tell the story? Now add one sentence of your own after the discovery to help the listener picture what happens next.</p>
 </details>
 <p>To try the button version in the park, visit the Whispering Pines story board or bench and open <b>Krownlandia Storytelling · Make a short story</b>.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="pines-story-builder.js"></script></body></html>

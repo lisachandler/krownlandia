@@ -154,3 +154,35 @@ assert(!textOptions.open);textOptions.open=true;tram.open();assert(textOptions.o
 $('#tramClose').onclick();tram.open();assert(!textOptions.open,'fresh open collapses the guide');
 assert(camera.position.equals(spot));assert.equal(starts,beforeGuide);
 console.log('PASS: tram menu and First Visit link to a script-free guide with the exact five boardable stops and motion controls.');
+
+$('#tramClose').onclick();
+for(const from of tram.stops){
+ at(from.x+2.2,from.z);
+ const startCount=starts,position=camera.position.clone();
+ tram.open();
+ const timing=$('#tramTiming');
+ assert(body.children.includes(timing)&&!timing.open);
+ assert.equal(timing.children[0].textContent,'Compare ride times');
+ assert(timing.children[1].textContent.includes(from.name));
+ timing.open=true;
+ assert.equal(starts,startCount);
+ assert(camera.position.equals(position),'comparing trips does not move the visitor');
+ const destinations=tram.stops.filter(to=>to!==from);
+ const items=timing.children[2].children;
+ assert.equal(items.length,destinations.length);
+ for(const [i,to] of destinations.entries()){
+  const prefix=to.name+': about ';
+  assert(items[i].textContent.startsWith(prefix));
+  const seconds=Number(items[i].textContent.slice(prefix.length).replace(/ seconds$/,''));
+  assert(Number.isInteger(seconds)&&seconds>0);
+  $('#tramTo-'+to.id).onclick();
+  assert(tram.active);
+  tram.update(seconds-.51,false);assert(tram.active,'ride still going before the rounding interval');
+  tram.update(1.02,false);assert(!tram.active,'ride finishes within the rounding interval');
+  at(from.x+2.2,from.z);tram.open();
+ }
+ $('#tramClose').onclick();
+}
+at(60,25);tram.open();assert(!body.children.some(node=>node.id==='tramTiming'));
+assert.match(page,/<b>Compare ride times<\/b>/);
+console.log('PASS: all 20 estimates match animated travel within rounding, with times collapsed at platforms and absent away from them.');

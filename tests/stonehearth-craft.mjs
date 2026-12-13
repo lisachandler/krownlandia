@@ -48,3 +48,40 @@ for(const sides of [['left','right'],['right','left']]){
 }
 assert.equal(status(),before);assert.equal(a.root.children.length,meshes);assert.equal(colliders.length,3);
 console.log('PASS: both model arch orders, rejected steps, optional controls, stable scene, and paper sequence parity.');
+
+assert.match(guide,/<details id="guide-arch" hidden>/);
+assert.match(guide,/<p id="guide-arch-status" role="status" aria-atomic="true"><\/p>/);
+assert.match(guide,/<script type="module" src="stonehearth-arch.js"><\/script>/);
+const local = () => {
+ const node=el(),handlers={};node.addEventListener=(type,fn)=>{handlers[type]=fn;};
+ node.fire=type=>handlers[type]();return node;
+};
+const disclosure=local(),controls=local(),message=local(),restart=local();
+disclosure.hidden=true;disclosure.open=false;
+const pageNodes={'guide-arch':disclosure,'guide-arch-controls':controls,'guide-arch-status':message,'guide-arch-reset':restart,
+ stonehearthArchSequence:{children:ordered.map(textContent=>({textContent}))}};
+globalThis.document={getElementById:id=>pageNodes[id],createElement:local};
+await import('../dist/reports/stonehearth-arch.js');
+assert(!disclosure.hidden);assert(!disclosure.open);
+const steps=controls.children;
+assert.deepEqual(steps.map(step=>step.textContent),ordered);
+const choose=i=>steps[i].fire('click');
+const empty=message.textContent;
+choose(0);assert.equal(message.textContent,empty);
+disclosure.open=true;
+choose(3);assert.match(message.textContent,/Place both sides before/);
+choose(4);assert.match(message.textContent,/Add the keystone before/);
+choose(1);assert.match(message.textContent,/Set the model stand first/);
+for(const pair of [[1,2],[2,1]]){
+ choose(0);choose(pair[0]);choose(3);
+ assert.match(message.textContent,/Place both sides before/);
+ choose(pair[1]);choose(3);choose(4);
+ assert.match(message.textContent,/^Model arch complete/);
+ assert(steps.every(step=>step.attrs['aria-disabled']==='true'));
+ assert(message.textContent.includes(ordered[pair[0]]+'; '+ordered[pair[1]]));
+ restart.fire('click');assert.equal(message.textContent,empty);
+ assert.equal(document.activeElement,steps[0]);
+}
+choose(0);choose(1);disclosure.open=false;disclosure.fire('toggle');assert.equal(message.textContent,empty);
+disclosure.open=true;choose(2);assert.match(message.textContent,/Set the model stand first/);
+console.log('PASS: non-3D arch uses the same five moves, rejects premature moves, accepts both orders and clears on close.');

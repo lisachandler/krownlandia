@@ -19,6 +19,10 @@ export function installBridge({scene,camera,colliders,pause,rewards,getCurrentSe
  const nearby=document.createElement('details');nearby.id='bridgeNearby';const nearbyTitle=document.createElement('summary');nearbyTitle.textContent='Explore nearby';const nearbyList=document.createElement('div');nearby.append(nearbyTitle,nearbyList);
  function refreshNearby(){nearby.open=false;nearbyList.replaceChildren();for(const point of getNearbyPlaces()){const button=document.createElement('button');button.id='bridgeWalk-'+point.id;button.textContent='Walk to '+point.name;button.onclick=()=>{if(!canRead()||!dialog.open)return;pause();rewards.guideToPoint({x:point.x,z:point.z,name:point.name});dialog.close();};nearbyList.append(button);}nearby.hidden=nearbyList.children.length===0;}
  dialog.append(nearby);
+ const reading=document.createElement('details');reading.id='bridgeReading';
+ const readingTitle=document.createElement('summary');readingTitle.textContent='Read without 3D';
+ const readingLink=document.createElement('a');readingLink.id='bridgeReadingLink';readingLink.href='/reports/riverbend-discovery-walk.html#bridge';readingLink.target='_blank';readingLink.rel='noopener';readingLink.textContent='Read the bridge story and compare views (new tab)';
+ reading.append(readingTitle,readingLink);dialog.append(reading);
  function refresh(){const st=rewards.state();status.textContent=st.claims.includes('bridge:task')?'Your bridge discovery reward is collected.':st.done.includes('bridge-board')?'Story explored · 20 task points are ready at the bridge rewards station.':'Read the bridge story to unlock 20 task points.';if(!st.saved)status.textContent+=' Progress lasts for this visit only.';}
- return {seats,boardPoint,get near(){return near()},get isOpen(){return dialog.open},open(){if(!canRead()||dialog.open)return false;pause();story.textContent='Read about the community idea behind Krown Bridge.';refresh();refreshNearby();dialog.showModal();return true;}};
+ return {seats,boardPoint,get near(){return near()},get isOpen(){return dialog.open},open(){if(!canRead()||dialog.open)return false;pause();story.textContent='Read about the community idea behind Krown Bridge.';refresh();refreshNearby();reading.open=false;dialog.showModal();return true;}};
 }

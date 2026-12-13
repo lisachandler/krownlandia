@@ -38,7 +38,7 @@ assert.doesNotMatch(framing,/<script|<input|<canvas|<img/);
 
 assert.match(arts,/@michaelnottoli in the historical inventory \(page 13\)/);
 assert.match(arts,/<details id="artsSketchpad" hidden>/);
-assert.deepEqual([...arts.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m=>m[1]),['arts-sketchpad.js']);
+assert.deepEqual([...arts.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m=>m[1]),['arts-sketchpad.js','shot-order.js']);
 assert.doesNotMatch(arts,/<iframe\b|https?:\/\//i);
 assert.match(fs.readFileSync('dist/reports/first-visit.html','utf8'),/href="arts-sampler.html"/);
 assert.match(arts,/href="art-gallery.html"/);

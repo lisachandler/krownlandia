@@ -118,3 +118,33 @@ $('riverFestivalPause').onclick();frame(50);assert(!river.state().paused);assert
 $('riverFestivalStop').onclick();assert(!river.state().active);
 assert.equal(JSON.stringify(park.getState().rewards),riverRewards);
 console.log('PASS: Riverbend boats start still with reduced motion, freeze on a live switch, and resume only by visitor choice.');
+
+const pip=scene.getObjectByName('Pip the gardener'),crown=scene.getObjectByName('Founder’s Krown pickup');
+assert(pip&&crown&&crown.visible);
+preference.matches=false;
+camera.position.set(-8,1.75,-9);frame(50);
+assert.equal(pip.rotation.y,Math.PI/2);
+const spin=crown.rotation.y;frame(50);assert.notEqual(crown.rotation.y,spin);
+preference.matches=true;
+camera.position.set(-10,1.75,-9);frame(50);
+assert.equal(pip.rotation.y,Math.PI/2);assert.equal(crown.rotation.y,0);assert.equal(crown.position.y,1.3);
+for(let i=0;i<6;i++)frame(50);
+assert.equal(crown.rotation.y,0);assert.equal(crown.position.y,1.3);
+park.interact();assert($('talk').open,'Pip still opens the welcome');
+$('closeTalk').onclick();
+preference.matches=false;frame(50);
+assert.equal(pip.rotation.y,-Math.PI/2);
+assert.notEqual(crown.rotation.y,0);
+let angles=0;
+const atan2=Math.atan2;
+try{
+ Math.atan2=(x,z)=>{if(x===-1&&z===0)angles++;return atan2(x,z);};
+ for(let i=0;i<5;i++)frame(50);
+}finally{Math.atan2=atan2;}
+assert.equal(angles,0,'idle frames do not recompute Pip’s heading');
+camera.position.set(18,1.75,-47);preference.matches=true;frame(50);
+park.interact();assert(park.getState().collected);assert(!crown.visible);
+const finalSpin=crown.rotation.y,finalHeight=crown.position.y;
+preference.matches=false;for(let i=0;i<6;i++)frame(50);
+assert.equal(crown.rotation.y,finalSpin);assert.equal(crown.position.y,finalHeight);
+console.log('PASS: still first-visit characters, live motion switch, stationary facing reuse, welcome, crown collection and no hidden animation.');

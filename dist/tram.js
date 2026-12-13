@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.js';
 export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBoard,canSkip=()=>true}){
+ const rideSpeed=7;
  const stops=[{id:'park',name:'Park entrance',x:0,z:36},{id:'meadow',name:'Meadow Village',x:-29,z:76},{id:'harbor',name:'Bluewater Village',x:29,z:76},{id:'woodland',name:'Woodland Village',x:0,z:116},{id:'eldergrove',name:'Eldergrove homes',x:0,z:161}];
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.65}),green=mat('#244f46'),gold=mat('#deb45c'),cream=mat('#f5e5be'),dark=mat('#242a2b'),path=mat('#d8c9a4');
  function box(parent,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o;}
@@ -59,12 +60,25 @@ export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBo
    };
    body.append(b);
   }
+  if(here&&!ride){
+   const timing=document.createElement('details');timing.id='tramTiming';
+   const summary=document.createElement('summary');summary.textContent='Compare ride times';
+   const note=document.createElement('p');note.textContent='Approximate animation time from '+here.name+', without pauses. Skipping the animation still takes you to the same platform.';
+   const list=document.createElement('ul');
+   for(const stop of stops){
+    if(stop===here)continue;
+    const path=route(here,stop);
+    const distance=path.slice(1).reduce((sum,end,i)=>sum+Math.hypot(end.x-path[i].x,end.z-path[i].z),0);
+    const item=document.createElement('li');item.textContent=stop.name+': about '+Math.round(distance/rideSpeed)+' seconds';list.append(item);
+   }
+   timing.append(summary,note,list);body.append(timing);
+  }
  }
  function open(){if(dialog.open)return;pause();if(!ride)say('');render();guide.open=false;dialog.showModal();}nav.onclick=open;toggle.onclick=()=>{if(!ride)return;manualPause=!manualPause;toggle.textContent=manualPause?'Resume':'Pause';say(rideStatus(manualPause)+'.');};cancel.onclick=()=>{if(ride)finish(ride.from,'return');};
  skipRide.onclick=()=>{if(ride&&!dock.hidden&&!dialog.open&&!skipRide.disabled&&canSkip()){pause();finish(ride.to,'arrival',true);}};
  return {stops,route,open,board,get near(){return nearest()},get active(){return !!ride},get isOpen(){return dialog.open},cancel(){if(ride)finish(ride.from);},look(dx,dy){lookYaw-=dx*.004;lookPitch=Math.max(-1.1,Math.min(1.1,lookPitch-dy*.004));},update(dt,paused){
   if(!ride)return;
-  let remaining=paused||manualPause?0:dt*7;
+  let remaining=paused||manualPause?0:dt*rideSpeed;
   while(remaining>0){
    const {length}=ride.legs[ride.segment],step=Math.min(remaining,length-ride.t);
    ride.t+=step;remaining-=step;

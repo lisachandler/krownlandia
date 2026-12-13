@@ -46,5 +46,23 @@ export function installNavigation({scene,blocked,staticEdges=false}){
   return measured={next:next??target,distance:length};
  };
  navigate.canReach=(position,target)=>planner.route(position,target).length>0;
+ // Score real planned walks. The straight-line gap is a lower bound once
+ // the final grid-to-approach distance is included, even near a wall.
+ navigate.shortestApproach=(position,places)=>{
+  const candidates=places.map(place=>({place,lower:Math.hypot(position.x-place.approach.x,position.z-place.approach.z)}))
+   .sort((a,b)=>a.lower-b.lower);
+  let closest=null,best=Infinity;
+  for(const {place,lower} of candidates){
+   if(lower>=best)break;
+   const target=place.approach;
+   if(blocked(target.x,target.z))continue;
+   const walk=planner.route(position,target);
+   if(!walk.length)continue;
+   let length=Math.hypot(walk.at(-1).x-target.x,walk.at(-1).z-target.z);
+   for(let i=1;i<walk.length;i++)length+=Math.hypot(walk[i].x-walk[i-1].x,walk[i].z-walk[i-1].z);
+   if(length<best){closest=place;best=length;}
+  }
+  return closest;
+ };
  return navigate;
 }

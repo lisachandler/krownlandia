@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {installFoodGuide} from '../dist/food-guide.js';
 import {roastedMenu,roastedReturnPoint} from '../dist/rewards.js';
 const nodes=new Map();function el(){return {children:[],attributes:{},focus(){document.activeElement=this},set id(v){nodes.set('#'+v,this)},append(...v){this.children.push(...v)},replaceChildren(...v){this.children=v},setAttribute(k,v){this.attributes[k]=v},showModal(){this.open=true},close(){this.open=false}};}
@@ -50,3 +51,22 @@ returnWalk.disabled=true;returnWalk.onclick();assert(guide.isOpen);returnWalk.di
 returnWalk.onclick();assert(!guide.isOpen);assert.deepEqual(destination,{x:-7,z:-86,name:'Roasted container return'});
 assert(Math.hypot(destination.x+7,destination.z+84.5)<2);assert.deepEqual(position,{x:0,z:0});
 console.log('PASS: bowl return directions reach the existing interaction area; stale and disabled controls cannot redirect visitors.');
+
+const read = name => readFileSync(new URL('../dist/reports/'+name,import.meta.url),'utf8');
+const bowlGuide=read('roasted-bowl-guide.html');
+const expectedBowls=[...bowlGuide.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map(match=>match.slice(1));
+assert.deepEqual(expectedBowls,roastedMenu());
+assert.doesNotMatch(bowlGuide,/<(?:script|form|iframe|canvas)\b/);
+const orderedActions=['Walk to the food counter','Pick up my bowl','Walk to the container return','Return this bowl'];
+let last=-1;
+for(const action of orderedActions){const offset=bowlGuide.indexOf('<b>'+action+'</b>');assert(offset>last);last=offset;}
+assert.match(bowlGuide,/@lisachandler \(page 15\)/);
+assert.match(read('first-visit.html'),/<details id="first-roasted">[\s\S]*?href="roasted-bowl-guide.html"/);
+assert.match(read('garden-practice.html'),/href="roasted-bowl-guide.html"/);
+open();
+const reading=$('#foodGuideReading'), link=$('#foodGuideRoastedReading');
+assert(!reading.open);
+assert.equal(link.href,'/reports/roasted-bowl-guide.html');assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');
+const keepDestination=destination;reading.open=true;open();assert(reading.open);
+$('#foodGuideClose').onclick();open();assert(!reading.open);assert.equal(destination,keepDestination);
+console.log('PASS: script-free bowl guide matches live menu and order of steps, with optional links and no automatic directions.');

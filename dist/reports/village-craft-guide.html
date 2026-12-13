@@ -14,13 +14,14 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 #weave-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#weave-practice button{font:inherit;min-height:2.75rem}#weave-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #cast-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#cast-practice button{font:inherit;min-height:2.75rem}#cast-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #stitch-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#stitch-practice button{font:inherit;min-height:2.75rem}#stitch-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#stitch-practice button[aria-disabled="true"]{opacity:.65}
-@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}}
+#guide-arch summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#guide-arch-controls{display:flex;flex-wrap:wrap;gap:.5rem}#guide-arch button{font:inherit;min-height:2.75rem}#guide-arch button[aria-disabled="true"]{opacity:.68}#guide-arch :focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#guide-arch,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}}
 </style>
 </head>
 <body>
 <main>
 <h1>Village Craft Guide</h1>
-<p>Five Krownlandia village traditions and a Sewing Club exercise to explore without the 3D park. Try the paper exercises in any order, describe your designs aloud, or open the optional inlay controls. They award no points and do not change your park progress.</p>
+<p>Five Krownlandia village traditions and a Sewing Club exercise to explore without the 3D park. Try the paper exercises in any order, describe your designs aloud, or open an optional practice panel. They award no points and do not change your park progress.</p>
 <nav aria-label="Crafts in this guide"><ul>
 <li><a href="#riverbend">Riverbend: pottery and baskets</a></li>
 <li><a href="#riverbend-casting">Riverbend: watch an imagined float</a></li>
@@ -128,6 +129,13 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p>Use four paper tokens, or say the names aloud: stand, left side, right side, keystone. This imaginary model is inspired by Stonehearth’s recorded masonry tradition (village inventory, pages 2–4). It is a sequence puzzle, with no real construction or scheduled fair.</p>
 <ol id="stonehearthArchSequence"><li>Set the model stand</li><li>Place the left side</li><li>Place the right side</li><li>Add the keystone</li><li>Remove the stand</li></ol>
 <p>Try it again with the right side before the left. Both sides must come after the stand and before the keystone. Explain why removing the stand sooner would break the rules of this model.</p>
+<details id="guide-arch" hidden>
+<summary>Try the model pieces</summary>
+<p>Choose the pieces in order. Both sides can go in either order. If a piece is too early, the model explains what has to go first.</p>
+<div id="guide-arch-controls"></div>
+<p id="guide-arch-status" role="status" aria-atomic="true"></p>
+<button type="button" id="guide-arch-reset">Start again</button>
+</details>
 <p>In the park, the Stonehearth masonry workbench offers the same sequence under <b>Assemble a model arch</b>. The model gives no points and saves no progress.</p></section>
 <section id="meadowbrook"><h2>Meadowbrook: weaving</h2>
 <p>The recorded Meadowbrook description includes textiles, natural dyes, and weaving (page 2). Search the park map for <b>Meadowbrook weaving table</b> if you want to try the in-park sampler.</p>
@@ -191,5 +199,6 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <script type="module" src="meadowbrook-weaving.js"></script>
 <script type="module" src="riverbend-float.js"></script>
 <script type="module" src="sewing-practice.js"></script>
+<script type="module" src="stonehearth-arch.js"></script>
 </body>
 </html>

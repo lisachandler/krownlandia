@@ -123,3 +123,14 @@ try{
  assert(calls<450,`expected at most five live distances per frame on average, got ${calls}`);
 }finally{Math.hypot=hypot;}
 console.log('PASS: 90 moving frames retain exact distance, next waypoint and visible markers while reusing fixed segment lengths.');
+
+const detour = installNavigation({scene:new T.Scene(),staticEdges:true,
+ blocked:(x,z)=>x>1.1&&x<2.9&&Math.abs(z)<10});
+const restOrigin={x:0,z:0}, behindWall={approach:{x:4,z:0}}, sameSide={approach:{x:-7,z:0}},
+ blockedRest={approach:{x:2,z:0}}, far={approach:{x:20,z:20}};
+assert(detour.canReach(restOrigin,behindWall.approach),'the closer seat is reachable by a detour');
+assert.equal(detour.shortestApproach(restOrigin,[far,behindWall,sameSide,blockedRest]),sameSide);
+assert.equal(detour.shortestApproach(restOrigin,[blockedRest,behindWall]),behindWall);
+assert.equal(detour.shortestApproach(restOrigin,[blockedRest]),null);
+assert.equal(detour.shortestApproach(restOrigin,[]),null);
+console.log('PASS: rest directions prefer a shorter planned walk over a closer seat across a wall.');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {installJournal} from '../dist/journal.js';
 const nodes=new Map();
-function element(){return {children:[],open:false,set id(v){nodes.set('#'+v,this)},append(...items){this.children.push(...items)},replaceChildren(...items){this.children=items},setAttribute(){},focus(){document.activeElement=this},showModal(){this.open=true},close(){this.open=false}};}
+function element(){return {children:[],open:false,set id(v){nodes.set('#'+v,this)},append(...items){this.children.push(...items)},replaceChildren(...items){this.children=items},setAttribute(key,value){this[key]=value},focus(){document.activeElement=this},showModal(){this.open=true},close(){this.open=false}};}
 globalThis.document={head:element(),body:element(),createElement:element,querySelector(selector){if(!nodes.has(selector))nodes.set(selector,element());return nodes.get(selector);}};
 let done=['safari-complete'],saved=true,paused=0,destination=null,displayed=null,libraryCount=0,libraryOwned=false,buildersOwned=false;
 const state=()=>({done:[...done],saved,pins:['safari-explorer']});
@@ -33,3 +33,21 @@ $('#journalFilter-all').onclick();query('bookmark');const homeButton=$('#journal
 $('#journalClose').onclick();const destinationBefore=destination,displayBefore=displayed;for(const id of ['journalSafariGo','journalGuide-coffee','journalDisplay-alexandria-bookmark','journalFilter-missing','journalSearchClear'])$('#'+id).onclick();assert.equal(destination,destinationBefore);assert.equal(displayed,displayBefore);assert.equal(search.value,'bookmark');assert.equal(paused,pausesBefore);assert(!journal.isOpen);
 journal.open();assert.equal(cards().length,1);$('#journalDisplay-alexandria-bookmark').onclick();assert.equal(displayed,'alexandria-bookmark');assert(!journal.isOpen);journal.open();$('#journalSearchClear').onclick();$('#journalGuide-coffee').onclick();assert.deepEqual(destination,{x:24,z:-18,name:'Lisa’s coffee counter'});
 console.log('PASS: closed journal directions, home-display and filter controls are inert; duplicate opening preserves disclosures and valid actions work after reopening.');
+
+journal.open();
+$('#journalFilter-all').onclick();
+const jump=$('#journalSearchResults'),previousDestination=destination,previousDisplay=displayed;
+query('unmatched set of words');assert(jump.hidden);
+query('coffee');assert(!jump.hidden);
+const first=cards()[0].children[0];
+assert.equal(first.tabIndex,-1);jump.onclick();assert.equal(document.activeElement,first);
+const guide=$('#journalGuide-coffee');
+assert.equal(guide['aria-label'],guide.textContent+' · Lisa’s Coffee Shop pin');
+query('bookmark');
+const display=$('#journalDisplay-alexandria-bookmark');
+assert.equal(display['aria-label'],'Open home display · Alexandria Bookmark');
+assert.equal(destination,previousDestination);assert.equal(displayed,previousDisplay);
+$('#journalSearchClear').onclick();assert(jump.hidden);
+$('#journalFilter-collected').onclick();assert(!jump.hidden);
+$('#journalClose').onclick();const current=document.activeElement;jump.onclick();assert.equal(document.activeElement,current);
+console.log('PASS: filtered result focus, specific action names, and no movement or display action on focus.');

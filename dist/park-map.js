@@ -40,7 +40,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  const button=document.createElement('button');button.textContent='Park map';button.id='mapButton';$('nav').append(button);
  const dialog=document.createElement('dialog');dialog.id='parkMap';dialog.setAttribute('aria-labelledby','mapTitle');
  dialog.innerHTML='<div class="map-heading"><div><span class="label">EXPLORE KROWNLANDIA</span><h2 id="mapTitle">Your park map</h2></div><button id="mapClose">Close</button></div><p id="mapSummary"></p><div class="map-layout"><div id="mapDrawing" aria-label="Map of the courtyard and rewards stations"><svg viewBox="-63 -92 118 272" aria-hidden="true"><rect x="-63" y="-92" width="118" height="272" fill="#294d43"/><path d="M0 37V-79 M-38 -25H0 M0 -50H40 M-30 -25V-35" fill="none" stroke="#c6b990" stroke-width="7"/><circle cx="0" cy="-35" r="17" fill="#c6b990"/><circle cx="0" cy="-35" r="6.6" fill="#58aebc" stroke="#ead9ad" stroke-width="1"/><ellipse cx="24" cy="-51" rx="5" ry="5" fill="#58aebc"/><rect x="-14" y="-90" width="28" height="9" rx="2" fill="#d9cba4"/><path d="M-8 14H8" stroke="#f1c962" stroke-width="3"/><rect x="-30" y="-22" width="12" height="8" fill="#94b9be"/><rect x="18" y="-22" width="12" height="8" fill="#ed80b1"/><path d="M-32 -36L-43 -42 -45 -54 -40 -65 -29 -67 -22 -57 -24 -44Z" fill="#183c43" stroke="#e8bd67" stroke-width="1"/></svg><span id="mapVisitor" aria-label="Your position">▲</span></div><div id="mapLocations"></div></div><p class="map-note">Numbers mark rewards stations. Select a destination for a direction and distance while you walk. Guidance points toward the station; follow the paths around obstacles.</p>';
- document.body.append(dialog);let snapshot={x:0,z:30,yaw:0},selected=null,view='courtyard',rewardsOnly=false;
+ document.body.append(dialog);let snapshot={x:0,z:30,yaw:0},selected=null,view='courtyard',rewardsOnly=false,resultRevision=0;
  const courtyardDrawing="<svg viewBox=\"-63 -92 118 272\" aria-hidden=\"true\"><rect x=\"-63\" y=\"-92\" width=\"118\" height=\"272\" fill=\"#294d43\"/><path d=\"M0 37V-79 M-38 -25H0 M0 -50H40 M-30 -25V-35\" fill=\"none\" stroke=\"#c6b990\" stroke-width=\"7\"/><circle cx=\"0\" cy=\"-35\" r=\"17\" fill=\"#c6b990\"/><circle cx=\"0\" cy=\"-35\" r=\"6.6\" fill=\"#58aebc\" stroke=\"#ead9ad\" stroke-width=\"1\"/><ellipse cx=\"24\" cy=\"-51\" rx=\"5\" ry=\"5\" fill=\"#58aebc\"/><rect x=\"-14\" y=\"-90\" width=\"28\" height=\"9\" rx=\"2\" fill=\"#d9cba4\"/><path d=\"M-8 14H8\" stroke=\"#f1c962\" stroke-width=\"3\"/><rect x=\"-30\" y=\"-22\" width=\"12\" height=\"8\" fill=\"#94b9be\"/><rect x=\"18\" y=\"-22\" width=\"12\" height=\"8\" fill=\"#ed80b1\"/><path d=\"M-32 -36L-43 -42 -45 -54 -40 -65 -29 -67 -22 -57 -24 -44Z\" fill=\"#183c43\" stroke=\"#e8bd67\" stroke-width=\"1\"/></svg>";
  const safariDrawing='<svg viewBox="38 -88 90 85" aria-hidden="true"><rect x="38" y="-88" width="90" height="85" fill="#69774a"/><path d="M48 -28L64 -24 87 -26 105 -43 95 -66 70 -65 55 -48Z" fill="none" stroke="#dec28d" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="87" cy="-15" rx="6" ry="5" fill="#699aab"/><ellipse cx="70" cy="-77" rx="6" ry="3" fill="#699aab"/><ellipse cx="61" cy="-44" rx="6" ry="5" fill="#699aab"/><path d="M97 -79L100 -83 105 -78 101 -75Z" fill="#ac9b80"/><circle cx="65" cy="-15" r="7" fill="#829552"/><circle cx="116" cy="-42" r="8" fill="#a8ac68"/><circle cx="48" cy="-28" r="2" fill="#f8df96"/></svg>';
  const habitats=[['Acacia savanna','Giraffes',65,-15,'giraffe'],['The waterhole','Elephants',87,-15,'elephant'],['Open grassland','Zebras',116,-42,'zebra'],['Rocky savanna','Lions',102,-77,'lion'],['Riverbank','Hippos',70,-77,'hippo'],['Shallow wetlands','Flamingos',61,-44,'flamingo']];
@@ -70,7 +70,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  const orientationCredit=document.createElement('small');orientationCredit.textContent='The historical inventory credits Map to @josecarrerag (page 15). This map and its directions are prototype interpretations.';
  const orientGo=document.createElement('button');orientGo.id='mapOrientationGo';orientGo.hidden=true;
  orientGo.onclick=()=>{
-  if(!dialog.open||!orientation.open||view!=='courtyard')return;
+  if(!dialog.open||!orientation.open||orientGo.disabled||orientGo.hidden||view!=='courtyard')return;
   const location=nearestLandmark();
   if(!location)return;
   selected=location.station.id;guideTo(selected);dialog.close();
@@ -110,6 +110,10 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  const normalize=value=>value.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\bcrown\b/g,'krown');
  const position=(node,x,z)=>{node.style.left=((view==='safari'?(x-38)/90:(x+63)/118)*100)+'%';node.style.top=((view==='safari'?(z+88)/85:(z+92)/272)*100)+'%';};
  function render(currentRide){
+  const revision=++resultRevision,renderedResultView=view;
+  const whenCurrent=(button,action)=>()=>{
+   if(dialog.open&&view===renderedResultView&&revision===resultRevision&&!button.disabled&&!button.hidden)action();
+  };
   renderedInput=search.value;
   const query=normalize(search.value),words=query?query.split(' '):[],matches=text=>{const searchable=normalize(text);return words.every(word=>searchable.includes(word));};
   orientation.hidden=view==='safari';if(orientation.hidden)orientation.open=false;
@@ -130,7 +134,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    const ride=currentRide??readSafari(),seen=ride?.active?Math.min(6,Math.max(0,ride.stop+(ride.phase==='stop'?1:0))):st.done.includes('safari-complete')?6:0;
    $('#mapSummary').textContent=(ride?.active?'This safari: ':'Safari progress: ')+seen+' / 6 habitats reached';
    habitats.forEach(([name,animal,x,z,slug],i)=>{const marker=mapMarker(i,'span',x,z);marker.className='map-marker'+(i<seen?' visited':'');const row=document.createElement('div');row.className='map-location habitat-row';const title=document.createElement('strong');title.textContent=(i+1)+'. '+name;const info=document.createElement('span');info.textContent=animal+' · '+(i<seen?'Reached':'Ahead on the route');const note=document.createElement('a');note.href='/reports/safari-field-guide.html#'+slug;note.target='_blank';note.rel='noopener';note.textContent='Read about '+animal.toLowerCase()+' (new tab)';row.append(title,info,note);list.append(row);});
-   if(!ride?.active){const go=document.createElement('button');go.id='mapSafariEntrance';go.textContent='Guide me to the safari entrance';go.onclick=()=>{guideTo('safari');dialog.close();};list.append(go);}drawVisitor();return;
+   if(!ride?.active){const go=document.createElement('button');go.id='mapSafariEntrance';go.textContent='Guide me to the safari entrance';go.onclick=whenCurrent(go,()=>{guideTo('safari');dialog.close();});list.append(go);}drawVisitor();return;
   }
   const walkingRows=[],distance=p=>Math.hypot(p.x-snapshot.x,p.z-snapshot.z),distanceLabel=d=>'About '+Math.round(d)+' m away';
   STATIONS.forEach((s,i)=>{
@@ -138,13 +142,13 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    const visited=st.claims.includes(s.id+':arrival'),taskDone=st.claims.includes(s.id+':task'),ready=st.done.includes(s.task.id)&&!taskDone;
    if(rewardsOnly&&visited&&!ready)return;resultCount++;
    const choose=()=>{selected=s.id;guideTo(s.id);dialog.close();};
-   const marker=mapMarker(i,'button',s.x,s.z);marker.className='map-marker'+(visited?' visited':'');marker.setAttribute('aria-label',s.name+(visited?', visited':'')+'. Guide me');marker.onclick=()=>{if(dialog.open&&!marker.hidden&&view==='courtyard')choose();};
-   const row=document.createElement('button');row.id='mapGo-'+s.id;row.className='map-location';row.onclick=choose;
+   const marker=mapMarker(i,'button',s.x,s.z);marker.className='map-marker'+(visited?' visited':'');marker.setAttribute('aria-label',s.name+(visited?', visited':'')+'. Guide me');marker.onclick=whenCurrent(marker,choose);
+   const row=document.createElement('button');row.id='mapGo-'+s.id;row.className='map-location';row.onclick=whenCurrent(row,choose);
    const name=document.createElement('strong');name.textContent=(i+1)+'. '+s.name;
    const meters=distance(s),detail=document.createElement('span');detail.textContent=distanceLabel(meters)+' · '+(visited?'Arrival collected':'Arrival +'+s.arrival)+' · '+(taskDone?'Task collected':ready?'Task ready: +'+s.task.points:'Task +'+s.task.points);
    row.append(name,detail);walkingRows.push({row,meters});
   });
-  if(query&&!rewardsOnly)for(const place of destinations().filter(p=>matches(p.name+' '+p.kind+' '+(p.keywords||'')))){resultCount++;const choose=()=>{selected=place.id;guideToPoint({x:place.x,z:place.z,name:place.name});dialog.close();};const row=document.createElement('button');row.id='mapGo-'+place.id;row.className='map-location';row.onclick=choose;const name=document.createElement('strong');name.textContent=place.name;const meters=distance(place),detail=document.createElement('span');detail.textContent=place.kind+' · '+distanceLabel(meters)+' · Walking directions'+(place.detail?' · '+place.detail:'');row.append(name,detail);walkingRows.push({row,meters});const marker=document.createElement('button');marker.className='map-marker';marker.textContent=place.kind[0];marker.setAttribute('aria-label',place.name+'. Walking directions');marker.onclick=choose;position(marker,place.x,place.z);$('#mapDrawing').append(marker);placeMarkers.push(marker);}
+  if(query&&!rewardsOnly)for(const place of destinations().filter(p=>matches(p.name+' '+p.kind+' '+(p.keywords||'')))){resultCount++;const choose=()=>{selected=place.id;guideToPoint({x:place.x,z:place.z,name:place.name});dialog.close();};const row=document.createElement('button');row.id='mapGo-'+place.id;row.className='map-location';row.onclick=whenCurrent(row,choose);const name=document.createElement('strong');name.textContent=place.name;const meters=distance(place),detail=document.createElement('span');detail.textContent=place.kind+' · '+distanceLabel(meters)+' · Walking directions'+(place.detail?' · '+place.detail:'');row.append(name,detail);walkingRows.push({row,meters});const marker=document.createElement('button');marker.className='map-marker';marker.textContent=place.kind[0];marker.setAttribute('aria-label',place.name+'. Walking directions');marker.onclick=whenCurrent(marker,choose);position(marker,place.x,place.z);$('#mapDrawing').append(marker);placeMarkers.push(marker);}
   if(query||rewardsOnly)walkingRows.sort((a,b)=>a.meters-b.meters);
   for(const {row} of walkingRows)list.append(row);
   const tabletop=query&&!rewardsOnly&&matches('Krown Bowling tabletop practice recreation pins two rolls');
@@ -152,7 +156,7 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    const play=document.createElement('button');play.type='button';play.id='mapPlayBowling';play.className='map-location';
    const title=document.createElement('strong');title.textContent='Krown Bowling';
    const hint=document.createElement('span');hint.textContent='Tabletop practice · Play here in the map';
-   play.append(title,hint);play.onclick=()=>bowling.open();list.append(play);
+   play.append(title,hint);play.onclick=whenCurrent(play,()=>bowling.open());list.append(play);
   }
   const searchSummary=rewardsOnly?(resultCount?resultCount+' station'+(resultCount===1?'':'s')+' with arrival points or completed-task points to collect. Nearest first; distances are direct estimates, and walking routes may be longer.':query?'No rewards match this search. Clear search to see all stations.':'No rewards ready to collect. Complete more activities to unlock task points.'):query?(tabletop?(resultCount?resultCount+' walking destination'+(resultCount===1?'':'s')+' and ':'')+'1 activity to play in the map.':resultCount?resultCount+' matching destination'+(resultCount===1?'':'s'):'No destinations found. Try a place name, home, lounge or picnic, or clear the search.'):'Search destinations, find Craft activities or Scenic seats, or choose Rewards to collect.';
   resultsJump.hidden=!(query||rewardsOnly)||!(resultCount||tabletop);

@@ -167,8 +167,8 @@ for(let s of [-1,1])for(let z=5;z>-75;z-=11){if(z<-24&&z>-47)continue;box(s*10,.
 // Eastern discovery pond and pin, western gardener.
 cyl(24,.12,-51,5,.16,trim);cyl(24,.23,-51,4.7,.08,blue);colliders.push({x:24,z:-51,r:4.9});
 sign('DISCOVERY GARDEN',24,2.8,-58,7,1);sign('WELCOME GARDENS',-13,2.4,1,5,.8);
-const pin=new T.Group();pin.position.set(18,1.3,-47);scene.add(pin);cyl(0,0,0,.55,.18,gold,.55,pin);for(let i=0;i<5;i++){let a=i/5*Math.PI*2;cyl(Math.cos(a)*.43,.38,Math.sin(a)*.43,.13,.7,gold,0,pin);}mesh(new T.OctahedronGeometry(.17),blue,0,.3,.5,pin);
-scene.add(pipGroup);pipGroup.position.set(-9,0,-9);cyl(0,.9,0,.38,.9,leaf,.5,pipGroup);sphere(0,1.7,0,.42,trim,pipGroup);cyl(0,2.03,0,.65,.09,wood,.65,pipGroup);cyl(0,2.16,0,.37,.25,gold,.3,pipGroup);for(let s of [-1,1]){sphere(s*.15,1.76,.36,.09,navy,pipGroup);cyl(s*.23,.29,0,.13,.6,trim,.13,pipGroup);sphere(s*.56,.85,0,.16,gold,pipGroup);}mesh(new T.OctahedronGeometry(.15),blue,0,.98,.42,pipGroup);sign('PIP · GARDEN KEEPER',-9,2.85,-8.9,4,.5);colliders.push({x:-9,z:-9,r:.7});
+const pin=new T.Group();pin.name="Founder’s Krown pickup";pin.position.set(18,1.3,-47);scene.add(pin);cyl(0,0,0,.55,.18,gold,.55,pin);for(let i=0;i<5;i++){let a=i/5*Math.PI*2;cyl(Math.cos(a)*.43,.38,Math.sin(a)*.43,.13,.7,gold,0,pin);}mesh(new T.OctahedronGeometry(.17),blue,0,.3,.5,pin);
+pipGroup.name="Pip the gardener";scene.add(pipGroup);pipGroup.position.set(-9,0,-9);cyl(0,.9,0,.38,.9,leaf,.5,pipGroup);sphere(0,1.7,0,.42,trim,pipGroup);cyl(0,2.03,0,.65,.09,wood,.65,pipGroup);cyl(0,2.16,0,.37,.25,gold,.3,pipGroup);for(let s of [-1,1]){sphere(s*.15,1.76,.36,.09,navy,pipGroup);cyl(s*.23,.29,0,.13,.6,trim,.13,pipGroup);sphere(s*.56,.85,0,.16,gold,pipGroup);}mesh(new T.OctahedronGeometry(.15),blue,0,.98,.42,pipGroup);sign('PIP · GARDEN KEEPER',-9,2.85,-8.9,4,.5);colliders.push({x:-9,z:-9,r:.7});
 // Lanterns and benches.
 for(let s of [-1,1])for(let z=22;z>-78;z-=15){cyl(s*7.8,1.65,z,.08,3.3,navy);let bulb=sphere(s*7.8,3.5,z,.25,new T.MeshStandardMaterial({color:'#ffe8b3',emissive:'#ffc26a',emissiveIntensity:.2}));lamps.push(bulb);cyl(s*7.8,3.82,z,.38,.28,navy,0);if(z%2===0){box(s*12,.65,z,3,.2,1,wood,true);box(s*12,1.1,z-.4,3,.8,.12,wood);}}
 const systemMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -304,12 +304,12 @@ let directionsStopped=false,textOnlyDirections=false;
 const textDirections=document.createElement('button');textDirections.id='textDirections';textDirections.textContent='Text-only directions';textDirections.setAttribute('aria-pressed','false');
 textDirections.onclick=()=>{textOnlyDirections=!textOnlyDirections;textDirections.setAttribute('aria-pressed',String(textOnlyDirections));keysReset();};$('nav').append(textDirections);
 const stopDirections=document.createElement('button');stopDirections.id='stopDirections';stopDirections.textContent='Stop directions';stopDirections.onclick=()=>{keysReset();rewards.clearGuide();directionsStopped=true;announcePath('Walking directions stopped.');saveVisit();};$('nav').append(stopDirections);
-const findRest=document.createElement('button');findRest.id='findRest';findRest.textContent='Find a place to rest';findRest.title='Walking directions to nearby seating';
+const findRest=document.createElement('button');findRest.id='findRest';findRest.textContent='Find a place to rest';findRest.title='Find a nearby seat by walking distance';
 const canFindRest=()=>playing&&!journey.active&&!safari.active&&!tram.active&&!seating.active&&!lounges.seated;
-findRest.onclick=()=>{if(!canFindRest())return;keysReset();const p=camera.position,candidates=[...seating.seats].sort((a,b)=>Math.hypot(p.x-a.approach.x,p.z-a.approach.z)-Math.hypot(p.x-b.approach.x,p.z-b.approach.z)),seat=candidates.find(s=>!blocked(s.approach.x,s.approach.z)&&navigation.canReach(p,s.approach));if(seat){rewards.guideToPoint({...seat.approach,name:seat.name});findRest.textContent='Find a place to rest';}else findRest.textContent='No seat route found · try after moving';};$('nav').append(findRest);
+findRest.onclick=()=>{if(!canFindRest())return;keysReset();const seat=navigation.shortestApproach(camera.position,seating.seats);if(seat){rewards.guideToPoint({...seat.approach,name:seat.name});findRest.textContent='Find a place to rest';}else findRest.textContent='No seat route found · try after moving';};$('nav').append(findRest);
 parkInterface.organize();
 let metPip=false,collected=false,persisted=true;try{collected=localStorage.getItem('krownPin')==='1';}catch{persisted=false;}function refreshPin(){pin.visible=!collected;$('#pins').textContent=collected?('Collection · 1 / 1 · '+(persisted?'saved on this device':'this visit only')):'Collection · 0 / 1';if(collected)$('#questTitle').textContent="Founder's Krown discovered";}refreshPin();
-let promptX,promptZ;
+let promptX,promptZ,pipFacingX,pipFacingZ;
 let playing=false,night=false,near=null,yaw=0,pitch=0,drag=null,padPointer=null,last=0;const keys={},joy={x:0,y:0},velocity={x:0,z:0};
 $('#welcome small').textContent='WASD / arrows: walk · drag: look · Q / R: turn · I / K: look up / down · Shift: faster · E: interact. Touch: left pad to walk, drag the scene to look. Fountain sound is optional.';
 function blocked(x,z){if(x<-61||x>53||(x<-53&&z<128)||z<-92||z>178||(z<-79&&Math.abs(x)>12))return true;return colliders.some(c=>c.r?Math.hypot(x-c.x,z-c.z)<c.r+.3:Math.abs(x-c.x)<c.w&&Math.abs(z-c.z)<c.d);}
@@ -340,8 +340,8 @@ function keysReset(){for(let k in keys)keys[k]=false;joy.x=joy.y=0;velocity.x=ve
 function worldInputAvailable(){return playing&&!document.hidden&&!contextLost;}
 const movementKeys=new Set(['w','a','s','d','q','r','i','k','arrowup','arrowdown','arrowleft','arrowright','shift']);
 addEventListener('keydown',e=>{if(!worldInputAvailable()||e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select,dialog,[contenteditable="true"],#error,#gatewayReading'))return;const key=e.key.toLowerCase();if(key==='e'){if(!e.repeat)interact();return;}if(!movementKeys.has(key))return;if(key.startsWith('arrow')){if(e.target?.closest?.('button,a,summary,#journey,#safari'))return;e.preventDefault();}keys[key]=true;});addEventListener('keyup',e=>{const key=e.key.toLowerCase();if(movementKeys.has(key))keys[key]=false;});
-const canvas=renderer.domElement;canvas.onpointerdown=e=>{if(!playing||document.hidden||contextLost||journey.active||drag)return;try{canvas.setPointerCapture(e.pointerId);}catch{return;}drag={id:e.pointerId,x:e.clientX,y:e.clientY};};canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(tram.active){tram.look(e.clientX-drag.x,e.clientY-drag.y);drag={id:e.pointerId,x:e.clientX,y:e.clientY};return;}if(safari.active){safari.look(e.clientX-drag.x,e.clientY-drag.y);drag={id:e.pointerId,x:e.clientX,y:e.clientY};return;}yaw-=(e.clientX-drag.x)*.004;pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-drag.y)*.004));drag={id:e.pointerId,x:e.clientX,y:e.clientY};};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null;};
-const pad=$('#joystick');function padMove(e){const r=pad.getBoundingClientRect();if(r.width<=0||r.height<=0){joy.x=joy.y=0;pad.firstElementChild.style.transform='';return;}const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,diameter=Math.min(r.width,r.height),n=Math.max(diameter*.35,Math.hypot(dx,dy));joy.x=dx/n;joy.y=dy/n;pad.firstElementChild.style.transform='translate('+joy.x*diameter*.28+'px,'+joy.y*diameter*.28+'px)';}pad.onpointerdown=e=>{if(!playing||document.hidden||contextLost||journey.active||tram.active||safari.active||padPointer!==null)return;try{pad.setPointerCapture(e.pointerId);}catch{return;}padPointer=e.pointerId;padMove(e);};pad.onpointermove=e=>{if(padPointer===e.pointerId&&pad.hasPointerCapture(e.pointerId))padMove(e);};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(padPointer!==e.pointerId)return;padPointer=null;joy.x=joy.y=0;pad.firstElementChild.style.transform='';};
+const canvas=renderer.domElement;canvas.onpointerdown=e=>{if(e.button!==0||!playing||document.hidden||contextLost||journey.active||drag)return;try{canvas.setPointerCapture(e.pointerId);}catch{return;}drag={id:e.pointerId,x:e.clientX,y:e.clientY};};canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(e.pointerType==='mouse'&&(e.buttons&1)===0){drag=null;return;}if(tram.active){tram.look(e.clientX-drag.x,e.clientY-drag.y);drag={id:e.pointerId,x:e.clientX,y:e.clientY};return;}if(safari.active){safari.look(e.clientX-drag.x,e.clientY-drag.y);drag={id:e.pointerId,x:e.clientX,y:e.clientY};return;}yaw-=(e.clientX-drag.x)*.004;pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-drag.y)*.004));drag={id:e.pointerId,x:e.clientX,y:e.clientY};};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null;};
+const pad=$('#joystick');function padMove(e){const r=pad.getBoundingClientRect();if(r.width<=0||r.height<=0){joy.x=joy.y=0;pad.firstElementChild.style.transform='';return;}const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,diameter=Math.min(r.width,r.height),n=Math.max(diameter*.35,Math.hypot(dx,dy));joy.x=dx/n;joy.y=dy/n;pad.firstElementChild.style.transform='translate('+joy.x*diameter*.28+'px,'+joy.y*diameter*.28+'px)';}pad.onpointerdown=e=>{if(e.button!==0||!playing||document.hidden||contextLost||journey.active||tram.active||safari.active||padPointer!==null)return;try{pad.setPointerCapture(e.pointerId);}catch{return;}padPointer=e.pointerId;padMove(e);};pad.onpointermove=e=>{if(padPointer!==e.pointerId||!pad.hasPointerCapture(e.pointerId))return;if(e.pointerType==='mouse'&&(e.buttons&1)===0){pad.onpointercancel(e);return;}padMove(e);};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(padPointer!==e.pointerId)return;padPointer=null;joy.x=joy.y=0;pad.firstElementChild.style.transform='';};
 function resizeViewport(){
  const width=innerWidth,height=innerHeight;
  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return;
@@ -410,7 +410,17 @@ coffeeScene(ms,rewards.drink,nightBlend,stillDecor);
 roastedScene(rewards.roastedOrder);
 courtyard(ms,nightBlend);
 parkMap.update({x:p.x,z:p.z,yaw:camera.rotation.y});
-pipGroup.rotation.y=Math.atan2(p.x+9,p.z+9);pin.rotation.y=ms*.001;pin.position.y=1.3+Math.sin(ms*.002)*.12;
+if(!stillDecor&&(p.x!==pipFacingX||p.z!==pipFacingZ)){
+ pipFacingX=p.x;pipFacingZ=p.z;pipGroup.rotation.y=Math.atan2(p.x+9,p.z+9);
+}
+if(pin.visible){
+ if(stillDecor){
+  if(pin.rotation.y!==0)pin.rotation.y=0;
+  if(pin.position.y!==1.3)pin.position.y=1.3;
+ }else{
+  pin.rotation.y=ms*.001;pin.position.y=1.3+Math.sin(ms*.002)*.12;
+ }
+}
 const showTime=rewards.fountainTime(ms);
 drops.visible=!graphics.stillWater;
 if(drops.visible)updateFountainSpray(ms,showTime);

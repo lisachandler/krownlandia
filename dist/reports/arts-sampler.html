@@ -13,7 +13,8 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 #artsSketchpad :focus-visible{outline:3px solid #945312;outline-offset:3px}
 .storyboardFrames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}.storyboardFrames figure{margin:0;break-inside:avoid}.storyboardFrames svg{display:block;width:100%;height:auto;background:#192b3b;color:#f3d597;border-radius:.4rem}.storyboardFrames .spray{stroke:#b6eff1}.storyboardFrames figcaption span{display:block;margin-block:.3rem}
 #photo-walk-stops dt{font-weight:bold}#photo-walk-stops dd{margin:0 0 .65rem;break-inside:avoid}#photo-walk-stops small{display:block}
-@media print{:root{background:white;color:black}main{padding:0}.storyboardFrames svg{background:white;color:#142535}.storyboardFrames .spray,.storyboardFrames svg [fill="#b6eff1"]{stroke:#142535}h2{break-after:avoid}li{break-inside:avoid}nav,footer,#artsSketchpad{display:none}}
+#shot-order summary{cursor:pointer;font-weight:bold;padding:.5rem 0}#shot-order label{display:block}#shot-order button,#shot-order select{font:inherit;min-height:2.75rem}#shot-order button{margin:.25rem}#shot-order :focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{:root{background:white;color:black}main{padding:0}.storyboardFrames svg{background:white;color:#142535}.storyboardFrames .spray,.storyboardFrames svg [fill="#b6eff1"]{stroke:#142535}h2{break-after:avoid}li{break-inside:avoid}nav,footer,#artsSketchpad,#shot-order{display:none}}
 </style>
 </head>
 <body>
@@ -72,6 +73,15 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <figcaption><b>Shot 3 of 3 · Detail</b><span>The lantern’s reflection breaks into three bright marks in the ripples.</span><span>The boat slips onward. The river keeps the light for a moment longer.</span></figcaption></figure>
 </div>
 <p>Compare the two examples: in this story the boat leaves the frame. In the plaza story it’s the drop that disappears. Which final detail helps you picture what happened just before it?</p>
+<details id="shot-order" hidden>
+<summary>Try a different shot order</summary>
+<p>Choose a storyboard. Start with its original order, then swap the opening two shots or move the opening shot to the end. Which detail tells you where the story takes place? Which opening makes you wait for that clue?</p>
+<label for="shot-program">Storyboard</label>
+<select id="shot-program"><option value="0">A Drop in the Plaza</option><option value="1">A Light Across Riverbend</option></select>
+<div><button id="shot-swap" type="button">Swap the first two shots</button><button id="shot-rotate" type="button">Move the first shot to the end</button><button id="shot-reset" type="button">Restore original order</button></div>
+<p id="shot-order-status" role="status" aria-atomic="true"></p>
+<ol id="shot-order-captions" aria-label="Shots in your order"></ol>
+</details>
 </section>
 <section aria-labelledby="sketchpad"><h2 id="sketchpad">Make a miniature sketch</h2>
 <p>Inspired by Krownlandia Sketchpad (Art School), credited to @michaelnottoli in the historical inventory (page 13). This nine-square exercise is a prototype interpretation; the art school has not been built.</p>
@@ -127,6 +137,6 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p><a href="rhythm-sampler.html">Visit the Rhythm Sampler</a> to read, tap, or listen to two four-beat patterns.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a> · <a href="../">Return to Krownlandia Gateway</a> · <a href="first-visit.html#without-3d">More ways to explore without 3D</a></p></footer>
 </main>
-<script type="module" src="arts-sketchpad.js"></script>
+<script type="module" src="arts-sketchpad.js"></script><script type="module" src="shot-order.js"></script>
 </body>
 </html>

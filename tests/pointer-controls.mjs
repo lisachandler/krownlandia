@@ -5,7 +5,7 @@ let padRect={left:0,top:0,width:100,height:100};const handlers={},canvas={setPoi
 const document={hidden:false,addEventListener:(k,f)=>handlers[k]=f};let saves=0;
 const code=[source.find(l=>l.startsWith('function keysReset()')),source.find(l=>l.startsWith('const canvas=')),source.find(l=>l.startsWith('const pad=')),source.find(l=>l.startsWith("addEventListener('pagehide'"))].join('\n');
 const api=new Function('renderer','$','document','addEventListener','saveVisit',`const rewards={stopFountain(){}};const queueFrame=()=>{};let playing=true,visibilityResumed=false,contextLost=false,journey={active:false},tram={active:false},safari={active:false},drag=null,padPointer=null,yaw=0,pitch=0;const keys={w:true},joy={x:0,y:0},velocity={x:2,z:3};${code};return {reset:keysReset,loseContext:()=>{contextLost=true;keysReset();},restoreContext:()=>{contextLost=false;},keys,joy,velocity,state:()=>({drag,padPointer,yaw,pitch})};`)({domElement:canvas},()=>pad,document,(k,f)=>handlers[k]=f,()=>saves++);
-const event=(pointerId,clientX=75,clientY=50)=>({pointerId,clientX,clientY});
+const event=(pointerId,clientX=75,clientY=50)=>({pointerId,clientX,clientY,button:0,pointerType:'touch'});
 pad.onpointerdown(event(1));assert.equal(api.joy.x,25/35);assert(pad.firstElementChild.style.transform);
 pad.onpointerdown(event(2,10));pad.onpointermove(event(2,10));pad.onpointerup(event(2));assert.equal(api.joy.x,25/35,'unrelated touches cannot move or stop the joystick');
 pad.onlostpointercapture(event(1));assert.equal(api.joy.x,0);assert.equal(pad.firstElementChild.style.transform,'');
@@ -30,3 +30,20 @@ api.loseContext();pad.onpointerdown(event(12));canvas.onpointerdown(event(13));a
 api.restoreContext();padRect={left:0,top:0,width:100,height:100};
 pad.onpointerdown(event(14));canvas.onpointerdown(event(15));assert.equal(api.state().padPointer,14);assert.equal(api.state().drag.id,15);
 console.log('PASS: measured touch center and range, hidden pad neutralization, rejected capture, graphics-loss guard and fresh recovery.');
+
+
+api.reset();
+const mouse=(id,x,button=0,buttons=1)=>({...event(id,x),pointerType:'mouse',button,buttons});
+canvas.onpointerdown(mouse(16,75,2,2));pad.onpointerdown(mouse(16,75,2,2));
+assert.equal(api.state().drag,null);assert.equal(api.state().padPointer,null);
+canvas.onpointerdown(mouse(17,75));pad.onpointerdown(mouse(18,75));
+const yaw=api.state().yaw;
+canvas.onpointermove(mouse(17,95,-1,2));pad.onpointermove(mouse(18,95,-1,2));
+assert.equal(api.state().yaw,yaw,'releasing the primary button stops look even with a secondary button held');
+assert.equal(api.state().drag,null);assert.equal(api.state().padPointer,null);
+assert.deepEqual(api.joy,{x:0,y:0});assert.equal(pad.firstElementChild.style.transform,'');
+canvas.onpointermove(mouse(17,100));pad.onpointermove(mouse(18,100));
+assert.equal(api.state().yaw,yaw);assert.equal(api.joy.x,0);
+canvas.onpointerdown(mouse(19,75));canvas.onpointermove(mouse(19,100,-1));
+assert.notEqual(api.state().yaw,yaw);
+console.log('PASS: secondary buttons do not start walking or looking; releasing primary during a chord stops both controls.');
