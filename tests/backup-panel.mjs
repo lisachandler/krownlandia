@@ -18,7 +18,24 @@ assert.equal(values.size,0,'date previews do not restore progress');
 let downloaded=null,blob=null;const createElement=document.createElement;
 document.createElement=tag=>{const node=createElement(tag);node.click=()=>{downloaded=node.download;};node.remove=()=>{};return node;};
 URL.createObjectURL=value=>{blob=value;return 'blob:backup';};URL.revokeObjectURL=()=>{};globalThis.setTimeout=()=>0;
-$('#backupDownload').onclick();const exported=JSON.parse(await blob.text());assert.equal(downloaded,'krownlandia-progress-'+exported.createdAt.replace(/[:.]/g,'-')+'.json');assert($('#backupStatus').textContent.includes('download started'));
+// Downloading a safety copy must leave the selected file and warning in view.
+values.set('krownPin','1');await pick(empty);
+const restoreWarning=$('#backupStatus').textContent, original=JSON.stringify([...values]);
+assert.match(restoreWarning,/fewer points or keepsakes/);
+$('#backupDownload').onclick();const exported=JSON.parse(await blob.text());
+assert.equal(downloaded,'krownlandia-progress-'+exported.createdAt.replace(/[:.]/g,'-')+'.json');
+assert.match($('#backupDownloadStatus').textContent,/download started/);
+assert.equal($('#backupStatus').textContent,restoreWarning);
+assert(!$('#backupRestore').hidden);
+const makeUrl=URL.createObjectURL;
+URL.createObjectURL=()=>{throw Error('Download unavailable');};
+$('#backupDownload').onclick();URL.createObjectURL=makeUrl;
+assert.match($('#backupDownloadStatus').textContent,/Could not create a backup/);
+assert.equal($('#backupStatus').textContent,restoreWarning);
+assert(!$('#backupRestore').hidden);
+assert.equal(JSON.stringify([...values]),original);
+$('#backupClose').onclick();open();assert.equal($('#backupDownloadStatus').textContent,'');
+values.delete('krownPin');
 console.log('PASS: backup comparison, date previews and legacy dates, read-only preview, stale read isolation and explicit restore.');
 // A repeated open request must preserve a selected file and an active read.
 open();await pick(current);const selectedMessage=$('#backupStatus').textContent;open();assert.equal($('#backupStatus').textContent,selectedMessage);assert(!$('#backupRestore').hidden);

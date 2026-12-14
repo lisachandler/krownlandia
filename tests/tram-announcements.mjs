@@ -186,3 +186,16 @@ for(const from of tram.stops){
 at(60,25);tram.open();assert(!body.children.some(node=>node.id==='tramTiming'));
 assert.match(page,/<b>Compare ride times<\/b>/);
 console.log('PASS: all 20 estimates match animated travel within rounding, with times collapsed at platforms and absent away from them.');
+
+const guideTrips=page.match(/<details id="tram-times">([\s\S]+?)<\/details>/)?.[1];
+assert(guideTrips);
+assert.match(guideTrips,/<caption>Animated trips by departure and destination<\/caption>/);
+const paired=[...guideTrips.matchAll(/<tr data-from="([^"]+)" data-to="([^"]+)"><th scope="row">([^<]+)<\/th><td>([^<]+)<\/td><td>(\d+) seconds<\/td><\/tr>/g)].map(m=>m.slice(1));
+assert.equal(paired.length,20);
+for(const [index,[fromId,toId,fromName,toName,t]] of paired.entries()){
+ const from=tram.stops[Math.floor(index/4)],to=tram.stops.filter(s=>s!==from)[index%4];
+ assert.deepEqual([fromId,toId,fromName,toName],[from.id,to.id,from.name,to.name]);
+ $('#tramClose').onclick();at(from.x+2.2,from.z);tram.open();
+ assert($('#tramTiming').children[2].children.some(item=>item.textContent===to.name+': about '+t+' seconds'));
+}
+console.log('PASS: the optional script-free time table matches all 20 in-park comparisons.');

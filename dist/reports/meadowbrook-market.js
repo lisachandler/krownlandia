@@ -1,3 +1,5 @@
+import {marketLoomRows} from './meadowbrook-pattern.js';
+
 const byId = id => document.getElementById(id);
 const panel = byId('market-practice');
 const names = ['first','second','third'];
@@ -7,16 +9,9 @@ const reference = byId('market-reference'), status = byId('market-comparison');
 let first = null;
 
 const values = () => slots.map(slot => slot.value);
-function weavingRows(baskets) {
-  const colors = baskets.map(basket => {
-    if (basket === 'Apples') return 'rose';
-    if (basket === 'Carrots' || basket === 'Leafy greens') return 'gold';
-    return null;
-  });
-  return colors.every(Boolean) ? ' Loom rows 1–6, in order: ' + [...colors, ...colors].join(', ') + '.' : '';
-}
 function announcement(message) {
-  message += weavingRows(values());
+  const pattern = marketLoomRows(values());
+  if (pattern.length) message += ' Loom rows 1–6, in order: ' + pattern.join(', ') + '.';
   if (status.textContent !== message) status.textContent = message;
 }
 function update() {

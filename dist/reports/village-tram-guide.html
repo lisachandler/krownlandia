@@ -5,7 +5,7 @@
 :root{color-scheme:light;background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
 body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
 a{color:#055576;text-underline-offset:.2em}a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
-dt{margin-block-start:.55rem}dd{margin-inline-start:1rem}summary{padding-block:.5rem;cursor:pointer;font-weight:bold}footer{margin-block-start:1.5rem}
+table{width:100%;border-collapse:collapse;margin-block:1rem}caption{text-align:left;font-weight:bold}th,td{padding:.4rem;text-align:left;border-bottom:1px solid #a7a394}dt{margin-block-start:.55rem}dd{margin-inline-start:1rem}summary{padding-block:.5rem;cursor:pointer;font-weight:bold}footer{margin-block-start:1.5rem}
 @media print{:root{background:white;color:black}main{padding:0}footer{display:none}h2{break-after:avoid}}
 </style></head>
 <body><main>
@@ -21,6 +21,33 @@ dt{margin-block-start:.55rem}dd{margin-inline-start:1rem}summary{padding-block:.
 <li data-stop="woodland">Woodland Village</li>
 <li data-stop="eldergrove">Eldergrove homes</li>
 </ul></section>
+<details id="tram-times"><summary>Compare estimated ride times</summary>
+<p>These are approximate times for the animated trip without pauses. Walking to a platform is separate. If you skip the animation, you still arrive at the selected platform.</p>
+<table><caption>Animated trips by departure and destination</caption>
+<thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Time</th></tr></thead>
+<tbody>
+<tr data-from="park" data-to="meadow"><th scope="row">Park entrance</th><td>Meadow Village</td><td>10 seconds</td></tr>
+<tr data-from="park" data-to="harbor"><th scope="row">Park entrance</th><td>Bluewater Village</td><td>10 seconds</td></tr>
+<tr data-from="park" data-to="woodland"><th scope="row">Park entrance</th><td>Woodland Village</td><td>13 seconds</td></tr>
+<tr data-from="park" data-to="eldergrove"><th scope="row">Park entrance</th><td>Eldergrove homes</td><td>20 seconds</td></tr>
+<tr data-from="meadow" data-to="park"><th scope="row">Meadow Village</th><td>Park entrance</td><td>10 seconds</td></tr>
+<tr data-from="meadow" data-to="harbor"><th scope="row">Meadow Village</th><td>Bluewater Village</td><td>8 seconds</td></tr>
+<tr data-from="meadow" data-to="woodland"><th scope="row">Meadow Village</th><td>Woodland Village</td><td>12 seconds</td></tr>
+<tr data-from="meadow" data-to="eldergrove"><th scope="row">Meadow Village</th><td>Eldergrove homes</td><td>18 seconds</td></tr>
+<tr data-from="harbor" data-to="park"><th scope="row">Bluewater Village</th><td>Park entrance</td><td>10 seconds</td></tr>
+<tr data-from="harbor" data-to="meadow"><th scope="row">Bluewater Village</th><td>Meadow Village</td><td>8 seconds</td></tr>
+<tr data-from="harbor" data-to="woodland"><th scope="row">Bluewater Village</th><td>Woodland Village</td><td>12 seconds</td></tr>
+<tr data-from="harbor" data-to="eldergrove"><th scope="row">Bluewater Village</th><td>Eldergrove homes</td><td>18 seconds</td></tr>
+<tr data-from="woodland" data-to="park"><th scope="row">Woodland Village</th><td>Park entrance</td><td>13 seconds</td></tr>
+<tr data-from="woodland" data-to="meadow"><th scope="row">Woodland Village</th><td>Meadow Village</td><td>12 seconds</td></tr>
+<tr data-from="woodland" data-to="harbor"><th scope="row">Woodland Village</th><td>Bluewater Village</td><td>12 seconds</td></tr>
+<tr data-from="woodland" data-to="eldergrove"><th scope="row">Woodland Village</th><td>Eldergrove homes</td><td>8 seconds</td></tr>
+<tr data-from="eldergrove" data-to="park"><th scope="row">Eldergrove homes</th><td>Park entrance</td><td>20 seconds</td></tr>
+<tr data-from="eldergrove" data-to="meadow"><th scope="row">Eldergrove homes</th><td>Meadow Village</td><td>18 seconds</td></tr>
+<tr data-from="eldergrove" data-to="harbor"><th scope="row">Eldergrove homes</th><td>Bluewater Village</td><td>18 seconds</td></tr>
+<tr data-from="eldergrove" data-to="woodland"><th scope="row">Eldergrove homes</th><td>Woodland Village</td><td>8 seconds</td></tr>
+</tbody></table>
+</details>
 <details id="tram-after-arrival"><summary>What can I do after I arrive?</summary>
 <p>Use the platform names above to choose where to board or leave. The places below are onward visits on foot.</p>
 <dl>
@@ -30,6 +57,7 @@ dt{margin-block-start:.55rem}dd{margin-inline-start:1rem}summary{padding-block:.
 <dt><b>Woodland Village</b></dt><dd>Explore the timber cabins or rest at Woodland Lantern Circle.</dd>
 <dt><b>Eldergrove homes</b></dt><dd>Choose this platform for the timber homes. The Great Elder Tree clearing is a separate walk; the <a href="eldergrove-discovery-walk.html">Eldergrove Discovery Walk</a> introduces the tree and craft shelter.</dd>
 </dl>
+<p>Choosing where to visit? <a href="homes-and-keepsakes.html#home-neighborhoods">Compare the five home neighborhoods</a>.</p>
 <p>Going to Riverbend? It has no tram platform. Use the <a href="riverbend-discovery-walk.html">Riverbend Discovery Walk</a> for its riverside stops.</p>
 </details>
 <section aria-labelledby="tram-boarding">

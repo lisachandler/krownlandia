@@ -8,3 +8,19 @@ after.open=true;button.onclick();frame();assert(!$('#circusProgram').open);asser
 assert(createNavigator(a.blocked).route({x:position.x,z:position.z},{x:lounge.x,z:lounge.z+1.3}).length>0);
 assert.equal(button.onclick(),false,'closed action is inert');$('#circusProgramButton').onclick();assert(!after.open,'optional details collapse on reopening');$('#circusProgramClose').onclick();
 console.log('PASS: circus lounge details use current snack/keepsake definitions, navigable directions, collapsed reopening, no automatic collection, movement or rewards.');
+
+const {readFileSync}=await import('node:fs');
+const read=name=>readFileSync(new URL('../dist/reports/'+name,import.meta.url),'utf8');
+const textProgram=read('circus-program.html');
+const list=textProgram.match(/<ol id="circus-text-acts">([\s\S]*?)<\/ol>/)[1];
+assert.deepEqual([...list.matchAll(/<li>([^<]+)<\/li>/g)].map(match=>match[1]),$('#circusProgramActs').children.map(item=>item.textContent));
+assert.match(textProgram,/36-second/);assert(textProgram.includes(lounge.name)&&textProgram.includes(lounge.snack)&&textProgram.includes(lounge.souvenir));
+assert.doesNotMatch(textProgram,/<(?:script|form|video|iframe|canvas)\b/);
+assert.match(read('first-visit.html'),/<details id="circus-reading">[\s\S]+?href="circus-program.html"/);
+const reading=$('#circusTextReading'),link=$('#circusTextGuide');
+$('#circusProgramButton').onclick();assert(!reading.open);assert(reading.children.includes(link));
+assert.equal(link.href,'/reports/circus-program.html');assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');
+reading.open=true;$('#circusProgramButton').onclick();assert(reading.open);
+$('#circusProgramClose').onclick();$('#circusProgramButton').onclick();assert(!reading.open);
+assert(!a.getState().rewards.done.includes('circus-complete'));assert.equal(a.getState().rewards.points,points);
+console.log('PASS: script-free circus program matches the three acts and lounge, and opens through optional reading links.');

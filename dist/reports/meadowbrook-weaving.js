@@ -1,10 +1,17 @@
+import {marketLoomRows} from './meadowbrook-pattern.js';
+
 const panel = document.querySelector('#weave-practice');
 if (panel) {
   const get = name => panel.querySelector('#weave-' + name);
-  const [rose, gold, repeat, undo, clear, status] = ['rose','gold','repeat','undo','clear','status'].map(get);
+  const [rose, gold, repeat, undo, clear, status, check, comparison] = ['rose','gold','repeat','undo','clear','status','check','comparison'].map(get);
+  const baskets = ['first','second','third'].map(name => document.getElementById('market-'+name));
+  const clearComparison = () => { if (comparison.textContent) comparison.textContent = ''; };
+  for (const basket of baskets) basket.addEventListener('change', clearComparison);
+  document.getElementById('market-clear').addEventListener('click', clearComparison);
   const rows = [];
   let seedLength = 0;
   function render() {
+    clearComparison();
     const full = rows.length === 6;
     rose.disabled = gold.disabled = full;
     repeat.disabled = full || rows.length === 0;
@@ -37,6 +44,15 @@ if (panel) {
     }
   });
   action(clear, () => { rows.length = seedLength = 0; render(); rose.focus(); });
+  action(check, () => {
+    const expected = marketLoomRows(baskets.map(basket => basket.value));
+    if (!expected.length) { comparison.textContent = 'Fill all three market baskets before checking the loom.'; return; }
+    if (rows.length !== expected.length) { comparison.textContent = 'Fill all six loom rows before checking. '+rows.length+' of 6 are filled.'; return; }
+    const different = rows.flatMap((color, i) => color === expected[i] ? [] : [i+1]);
+    comparison.textContent = different.length
+      ? different.length === 6 ? 'None of the six loom rows match the basket pattern.' : 'Rows to check again: '+different.join(', ')+'. The other rows match the basket pattern.'
+      : 'All six loom rows match the current basket pattern.';
+  });
   render();
   panel.hidden = false;
 }

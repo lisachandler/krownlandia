@@ -37,7 +37,13 @@ export function installRewards({scene,colliders,pause,stillWater=()=>false,getHo
   if(stage.textContent!==name)stage.textContent=name;return elapsed;
  }
  const history=document.createElement('details');history.id='rewardHistory';const historyTitle=document.createElement('summary');historyTitle.textContent='My points over time';const historyNote=document.createElement('p');historyNote.textContent='Private, browser-local history · Pacific Time. Uses this device’s clock; these are not verified leaderboard scores.';const historyList=document.createElement('dl');const historyValues={};for(const[key,label]of [['hour','This hour'],['day','Today'],['month','This month'],['year','This year'],['all','All time']]){const term=document.createElement('dt'),value=document.createElement('dd');term.textContent=label;value.id='rewardHistory-'+key;historyValues[key]=value;historyList.append(term,value);}const historyLegacy=document.createElement('p');historyLegacy.id='rewardHistoryLegacy';const historyDate=document.createElement('p');historyDate.id='rewardHistoryDate';history.append(historyTitle,historyNote,historyDate,historyList,historyLegacy);dialog.append(history);
- function renderHistory(){if(!history.open||history.hidden)return;const h=model.history();for(const key of Object.keys(historyValues))historyValues[key].textContent=h.totals[key]+' points';historyDate.textContent='Current hour: '+h.period.hour+' · periods restart at the hour, midnight, month and year boundaries.';historyLegacy.textContent=h.legacy+' legacy points with no recorded date. Included in All time, excluded from dated periods.'+(h.future?' '+h.future+' points have future device timestamps and are excluded from dated periods until that time.':'')+(h.saved?' Included when you export a progress backup.':' Storage is unavailable; this history lasts for this visit only.');}
+ function renderHistory(){
+  if(!history.open||history.hidden)return;
+  const h=model.history(),paint=(node,text)=>{if(node.textContent!==text)node.textContent=text;};
+  for(const [key,value] of Object.entries(historyValues))paint(value,h.totals[key]+' points');
+  paint(historyDate,'Current hour: '+h.period.hour+' · periods restart at the hour, midnight, month and year boundaries.');
+  paint(historyLegacy,h.legacy+' legacy points with no recorded date. Included in All time, excluded from dated periods.'+(h.future?' '+h.future+' points have future device timestamps and are excluded from dated periods until that time.':'')+(h.saved?' Included when you export a progress backup.':' Storage is unavailable; this history lasts for this visit only.'));
+ }
  history.ontoggle=()=>{if(dialog.open)renderHistory();};
  const nextButton=document.createElement('button');nextButton.id='nextReward';nextButton.textContent='Find my next reward';const nextHint=document.createElement('p');nextHint.id='nextRewardHint';nextButton.setAttribute('aria-describedby','nextRewardHint');dialog.append(nextButton,nextHint);nextButton.onclick=()=>{const choice=model.nextReward(snapshot);if(!choice)return;pause();if(choice.kind==='progress'){const points=choice.id==='library'?[{x:30,z:40,name:'Library of Alexandria reading desk'}]:choice.id==='builders'?[{x:-26,z:30,name:'Making of Krownlandia exhibit'}]:[{id:'tree',x:35,z:121,name:'Great Elder Tree'},{id:'craft',x:46,z:119,name:'Eldergrove woodcraft shelter'},{id:'herbs',x:26.5,z:122.8,name:'Eldergrove herb garden'}].filter(p=>!model.state().done.includes('eldergrove-stop-'+p.id));const point=points[0];if(point)target={x:point.x,z:point.z,name:point.name};}else guideTo(choice.id);dialog.close();};
  function part(g,m,x,y,z,parent){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
@@ -162,7 +168,7 @@ export function installRewards({scene,colliders,pause,stillWater=()=>false,getHo
   if(ms-renderAt>500){renderAt=ms;
    if(dialog.open){
     if(renderSignature!==JSON.stringify([model.state(),current,near]))render();
-    renderHistory();
+    else renderHistory();
    }
    const label='Rewards · '+model.points()+' pts';
    if(button.textContent!==label)button.textContent=label;

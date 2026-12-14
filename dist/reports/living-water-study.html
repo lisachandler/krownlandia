@@ -10,6 +10,14 @@ a{color:#055576;text-underline-offset:.2em}summary{font-weight:bold;cursor:point
 nav a{display:inline-flex;align-items:center;min-block-size:2.75rem}
 :focus-visible{outline:3px solid #945312;outline-offset:3px}
 li+li{margin-block-start:.4rem}
+.water-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem}
+.water-pair figure{margin:0;break-inside:avoid}
+.water-pair svg{display:block;width:100%;height:auto;background:#fffaf0;border:1px solid #8f998b;border-radius:.35rem;color:#25362c}
+.water-pair figcaption{margin-block-start:.45rem}
+.water-pair .waterline{stroke:#236075;stroke-width:2}
+.water-pair .branch{stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.water-pair .reflection{stroke-dasharray:5 4}
+
 @media print{:root{background:white;color:black}main{padding:0}nav,footer{display:none}h2{break-after:avoid}}
 </style></head><body><main>
 <h1>Three ways to notice water</h1>
@@ -23,6 +31,28 @@ li+li{margin-block-start:.4rem}
 <section aria-labelledby="surface"><h2 id="surface">3. Compare two surfaces</h2>
 <p>Imagine a quiet patch near the bank and a band of broken reflections farther out. The river is one scene, but you notice different details in each patch.</p>
 <p><b>Try it:</b> Describe one detail in the quiet patch, then one farther out. If you had to keep only one sentence, which detail would you keep?</p></section>
+<details id="water-compare"><summary>Compare two drawings of the same branch</summary>
+<p>Both drawings use a horizontal line for the water’s edge and dashed lines for the reflection. Compare the reflection before looking at the branch above it.</p>
+<div class="water-pair">
+<figure>
+<svg viewBox="0 0 200 128" aria-hidden="true" focusable="false">
+<path class="waterline" d="M12 64H188"/>
+<path class="branch" d="M32 53 89 35 166 28 M89 35 123 17 M124 32 150 44"/>
+<path class="branch reflection" d="M32 75 89 93 166 100 M89 93 123 111 M124 96 150 84"/>
+</svg>
+<figcaption><b>Still patch.</b> Above the dividing line, the branch forks. Below it, a dashed version repeats the fork upside down, with each end in line with its partner above.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 200 128" aria-hidden="true" focusable="false">
+<path class="waterline" d="M12 64H188"/>
+<path class="branch" d="M32 53 89 35 166 28 M89 35 123 17 M124 32 150 44"/>
+<path class="branch reflection" d="M27 75 56 84 M66 88 94 91 M99 96 131 95 M142 103 169 99 M95 103 117 111 M131 86 154 83"/>
+</svg>
+<figcaption><b>Rippling patch.</b> The branch above the line is unchanged. Below, the dashed reflection breaks into short, offset pieces. There’s no continuous fork to trace.</figcaption>
+</figure>
+</div>
+<p><b>Try it:</b> Keep the branch above the line and change only the marks below it. Describe what stayed the same and what changed. These sketches are ways to record an observation in the imagined scene.</p>
+</details>
 <p>Visit <b>Discover Riverbend → A still-water study</b> to find this reading in the park. This study doesn’t add a water feature, schedule a festival, or record progress.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
 </main></body></html>

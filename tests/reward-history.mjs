@@ -26,3 +26,26 @@ const future=at('2026-10-27T02:00:00Z','2026-10-27T01:00:00Z');assert.equal(futu
 const memory=createRewards({getItem(){return null},setItem(){throw Error('unavailable')}},()=>now);memory.claim('gate','arrival','gate');assert.equal(memory.history().saved,false);assert.equal(memory.history().totals.hour,10);
 const malformed=createRewards({getItem:()=>JSON.stringify({claims:['gate:arrival'],done:[],claimTimes:{'gate:arrival':'invalid','fake:task':now}}),setItem(){}});assert.equal(malformed.history().legacy,10);assert.equal(malformed.state().points,10);
 console.log('PASS: timestamped claims, duplicate/eligibility guards, legacy totals, Pacific hour/day/month/year and DST boundaries, future-clock handling, persistence, old/new backup compatibility, malformed timestamps and unavailable storage.');
+
+const projection=Intl.DateTimeFormat.prototype.formatToParts;
+let formats=0;
+const eventTime=Date.parse('2026-11-01T08:30:00Z'),futureTime=Date.parse('2026-11-01T09:30:00Z');
+let current=eventTime+1;
+const fixture={claims:['gate:arrival','arrival:arrival','gardens:arrival'],done:[],
+ claimTimes:{'gate:arrival':eventTime,'arrival:arrival':eventTime,'gardens:arrival':futureTime}};
+const cached=createRewards({getItem:()=>JSON.stringify(fixture),setItem(){}},()=>current);
+try{
+ Intl.DateTimeFormat.prototype.formatToParts=function(t){formats++;return projection.call(this,t);};
+ const initial=cached.history();
+ assert.equal(formats,2,'two claims at the same time share one calendar breakdown');
+ for(let i=0;i<15;i++)assert.deepEqual(cached.history(),initial);
+ assert.equal(formats,17,'each refresh rechecks the current period only');
+ current=futureTime;
+ const recovered=cached.history();
+ assert.equal(formats,19);assert.equal(recovered.future,0);assert.equal(recovered.totals.hour,10);
+ assert.equal(recovered.totals.day,recovered.totals.all);
+ current=eventTime+1;assert.deepEqual(cached.history(),initial);assert.equal(formats,20);
+ cached.claim('fountain','arrival','fountain');assert.equal(cached.history().totals.hour,initial.totals.hour+10);
+ assert.equal(formats,22);
+}finally{Intl.DateTimeFormat.prototype.formatToParts=projection;}
+console.log('PASS: repeated history refreshes reuse claim times and still respond to clock changes and new claims.');

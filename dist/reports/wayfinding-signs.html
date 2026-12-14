@@ -7,8 +7,9 @@
 body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
 a{color:#055576;text-underline-offset:.2em}summary{cursor:pointer;font-weight:bold;padding-block:.5rem}
 :focus-visible{outline:3px solid #945312;outline-offset:3px}
+[hidden]{display:none}label{display:block;font-weight:bold;margin-top:.7rem}select{font:inherit;max-width:100%}
 dt{font-weight:bold;margin-top:.6rem}dd{margin-inline-start:1rem}
-@media print{:root{background:#fff;color:#111}main{padding:0}footer{display:none}}
+@media print{:root{background:#fff;color:#111}main{padding:0}footer,#fork-practice{display:none}}
 </style></head><body><main>
 <h1>Choose a sign at the fork</h1>
 <p>Two imaginary routes reach the same reading room. Write or say a sign that lets someone choose before they start walking.</p>
@@ -29,6 +30,19 @@ dt{font-weight:bold;margin-top:.6rem}dd{margin-inline-start:1rem}
 <b>Right:</b> Reading room, 100 steps. Bench after 40 steps; 60 more to the room.</p>
 <p>With the bench open, the right path divides the longer walk into two sections of 40 and 60 steps. The left path is the shortest overall, but 65 steps without a rest exceeds the example visitor’s limit. If the bench closes, neither route suits that visitor as described. The sign should explain the closure without promising another bench.</p>
 </details>
+<details id="fork-practice" hidden>
+<summary>Try a different walking limit</summary>
+<label for="fork-limit">Maximum steps between rests</label>
+<select id="fork-limit">
+<option value="50">50 steps</option>
+<option value="60" selected>60 steps</option>
+<option value="65">65 steps</option>
+<option value="100">100 steps</option>
+</select>
+<label for="fork-bench">Garden path bench</label>
+<select id="fork-bench"><option value="open">Open</option><option value="closed">Closed</option></select>
+<p id="fork-result" role="status"></p>
+</details>
 <p>The exercise gives no real route or accessibility guarantee. In the prototype, the <a href="first-visit.html#walk-by-text">First Visit guide</a> explains how to use current text-only walking directions.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="wayfinding-signs.js"></script></body></html>

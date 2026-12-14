@@ -77,3 +77,17 @@ console.log('PASS: both casts, board and bench, guarded actions, focus, reset, a
 installRiverbend({scene:new T.Scene(),camera,colliders:[],pause(){},rewards:{state:()=>({claims:[],done:[],saved:true})},getCurrentSeat:()=>null});
 assert.equal(basket('').open,false);assert.match(basket('Status').textContent,/Bands 0/,'new page starts empty');
 console.log('PASS: all 32 basket patterns/handles, undo invalidation, stage focus, collapsed/closed/distant guards, reopen/reload, seated access, independent pottery and zero storage/reward writes. DOM simulation only.');
+
+const waterStudy=readFileSync(new URL('../dist/reports/living-water-study.html',import.meta.url),'utf8');
+assert.match(waterStudy,/@Cooprativeos in the historical inventory \(page 15\)/);
+const compare=waterStudy.match(/<details id="water-compare"><summary>Compare two drawings of the same branch<\/summary>([\s\S]*?)<\/details>/)?.[1];
+assert(compare);
+const drawings=[...compare.matchAll(/<figure>\s*<svg[^>]*aria-hidden="true" focusable="false">([\s\S]+?)<\/svg>\s*<figcaption>([\s\S]+?)<\/figcaption>/g)];
+assert.equal(drawings.length,2);
+const path=(drawing,part)=>drawing[1].match(new RegExp('<path class="'+part+'" d="([^"]+)"'))[1];
+assert.equal(path(drawings[0],'waterline'),path(drawings[1],'waterline'));
+assert.equal(path(drawings[0],'branch'),path(drawings[1],'branch'));
+assert.notEqual(path(drawings[0],'branch reflection'),path(drawings[1],'branch reflection'));
+assert.match(drawings[0][2],/Still patch.*upside down/);assert.match(drawings[1][2],/Rippling patch.*short, offset pieces/);
+assert.doesNotMatch(waterStudy,/<(?:script|form|canvas|iframe)\b/);
+console.log('PASS: optional reflection comparison has matching branches, distinct reflections and text alternatives.');
