@@ -70,3 +70,26 @@ assert.equal(link.href,'/reports/roasted-bowl-guide.html');assert.equal(link.tar
 const keepDestination=destination;reading.open=true;open();assert(reading.open);
 $('#foodGuideClose').onclick();open();assert(!reading.open);assert.equal(destination,keepDestination);
 console.log('PASS: script-free bowl guide matches live menu and order of steps, with optional links and no automatic directions.');
+
+const jump=$('#foodGuideResultsJump');
+$('#foodGuideClear').onclick();assert(jump.hidden);
+search.value='roast';search.oninput();
+assert(!jump.hidden);
+let prevented=0;
+const press=(flags={})=>search.onkeydown({key:'Enter',preventDefault:()=>prevented++,...flags});
+const beforeJump=destination;
+press({isComposing:true});press({ctrlKey:true});assert.equal(prevented,0);
+press();assert.equal(prevented,1);
+assert.equal(document.activeElement,$('#foodGuidePlaces').children[0].children[0]);
+assert.equal(document.activeElement.textContent,'Roasted · Krown Palace');
+assert.equal(document.activeElement.tabIndex,-1);
+assert.equal(destination,beforeJump);assert(guide.isOpen);
+search.oncompositionstart();search.value='popcorn';search.oninput({isComposing:true});
+assert.deepEqual(names(),['Roasted · Krown Palace']);press();assert.equal(prevented,1);
+search.oncompositionend();assert.deepEqual(names(),['Circus popcorn stand']);
+const rendered=$('#foodGuidePlaces').children;search.oninput();assert.equal($('#foodGuidePlaces').children,rendered);
+jump.onclick();assert.equal(document.activeElement,rendered[0].children[0]);
+search.value='not a snack';search.oninput();assert(jump.hidden);
+press();assert.equal(prevented,1);
+$('#foodGuideClose').onclick();jump.onclick();assert.equal(destination,beforeJump);
+console.log('PASS: search jumps focus to the matching place without choosing directions, waits for composed input and handles no results.');

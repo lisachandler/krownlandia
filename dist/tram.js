@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBoard,canSkip=()=>true}){
+export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBoard,canSkip=()=>true,getOnwardPlace=()=>null}){
  const rideSpeed=7;
  const stops=[{id:'park',name:'Park entrance',x:0,z:36},{id:'meadow',name:'Meadow Village',x:-29,z:76},{id:'harbor',name:'Bluewater Village',x:29,z:76},{id:'woodland',name:'Woodland Village',x:0,z:116},{id:'eldergrove',name:'Eldergrove homes',x:0,z:161}];
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.65}),green=mat('#244f46'),gold=mat('#deb45c'),cream=mat('#f5e5be'),dark=mat('#242a2b'),path=mat('#d8c9a4');
@@ -59,6 +59,17 @@ export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBo
     else{guideTo({x:stop.x+2.2,z:stop.z,name:stop.name+' tram stop'});dialog.close();}
    };
    body.append(b);
+  }
+  const onward=here&&!ride?getOnwardPlace(here.id):null;
+  if(onward){
+   const details=document.createElement('details');details.id='tramOnward';
+   const summary=document.createElement('summary');summary.textContent='Walk from this platform';
+   const walk=document.createElement('button');walk.type='button';walk.id='tramOnwardWalk';walk.textContent='Walk to '+onward.name;
+   walk.onclick=()=>{
+    if(!dialog.open||!details.open||walk.disabled||revision!==menuRevision||ride||nearest()?.id!==here.id)return;
+    pause();guideTo({x:onward.x,z:onward.z,name:onward.name});dialog.close();
+   };
+   details.append(summary,walk);body.append(details);
   }
   if(here&&!ride){
    const timing=document.createElement('details');timing.id='tramTiming';

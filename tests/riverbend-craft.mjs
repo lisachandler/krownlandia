@@ -48,6 +48,15 @@ for(let n=0;n<16;n++)for(const handle of ['arched','low']){
  assert.equal(document.activeElement,basket('Reset'));assert.match(basket('Status').textContent,new RegExp('Finished basket with a '+handle));
  assert(basket('Status').textContent.includes(bands.join(', ')));const result=basket('Status').textContent;
  for(const id of ['light','Undo','arched','Finish'])bclick(id);assert.equal(basket('Status').textContent,result);
+ assert(!basket('Revise').hidden);
+ bclick('Edit1');assert.equal(basket('Status').textContent,result);
+ bclick('Revise');assert.equal(document.activeElement,basket('Edit0'));
+ assert(basket('Edits').open);assert(!basket('Finish').disabled);
+ assert.equal(basket(handle).attrs['aria-pressed'],'true');
+ const revised=[...bands];revised[1]=revised[1]==='light'?'dark':'light';
+ bclick('Edit1');assert(basket('Status').textContent.includes(revised.join(', ')));
+ assert(basket('Status').textContent.includes(handle+' handle'));
+ bclick('Finish');assert.match(basket('Status').textContent,/Finished basket/);
  bclick('Reset');assert.equal(document.activeElement,basket('light'));assert(basket('Preview').hidden);
 }
 for(let i=0;i<4;i++)bclick('light');bclick('low');bclick('Undo');assert.equal(basket('Finish').disabled,true);assert.equal(basket('low').attrs['aria-pressed'],'false');assert.equal(document.activeElement,basket('light'));

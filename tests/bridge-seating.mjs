@@ -10,7 +10,7 @@ a.camera.position.set(seat.approach.x,1.75,seat.approach.z);frame();assert(a.sea
 $('#mapButton').onclick();frame();assert.equal(button.onclick(),false);$('#mapClose').onclick();frame();$('#seatViewOptions').open=true;
 assert(button.onclick());frame();assert(bridge.isOpen);assert(!$('#seatViewOptions').open);assert.equal(button.onclick(),false);assert.equal(bridge.open(),false);
 const reading=$('#bridgeReading'),readingLink=$('#bridgeReadingLink');
-assert(!reading.open);assert.equal(readingLink.href,'/reports/riverbend-discovery-walk.html#bridge');
+assert($('#bridgeWalk-lookout').hidden);assert(!reading.open);assert.equal(readingLink.href,'/reports/riverbend-discovery-walk.html#bridge');
 assert.equal(readingLink.target,'_blank');assert.equal(readingLink.rel,'noopener');
 reading.open=true;assert.equal(bridge.open(),false);assert(reading.open);
 assert(!a.getState().rewards.done.includes('bridge-board'));
@@ -27,5 +27,14 @@ for(const [id,p] of [['school',a.school.deskPoint],['lounge',{x:lounge.x,z:loung
 assert(createRewards(localStorage).state().done.includes('bridge-board'));assert.equal(a.getState().rewards.points,points);
 assert(button.onclick());$('#bridgeRewards').onclick();frame();assert(!bridge.isOpen);assert(a.seating.active);a.seating.stand();frame();assert(!a.blocked(a.camera.position.x,a.camera.position.z));assert(button.hidden);
 const other=a.school.seats[0];a.camera.position.set(other.approach.x,1.75,other.approach.z);frame();assert(a.seating.sit());frame();assert(button.hidden);assert.equal(bridge.open(),false);a.seating.stand();
-a.camera.position.set(bridge.boardPoint.x,1.75,bridge.boardPoint.z);frame();assert(bridge.open());$('#bridgeClose').onclick();
+a.camera.position.set(bridge.boardPoint.x,1.75,bridge.boardPoint.z);frame();assert(bridge.open());
+const lookout=$('#bridgeWalk-lookout'), boardPosition=a.camera.position.clone(), boardRewards=JSON.stringify(a.getState().rewards);
+assert(!lookout.hidden);
+lookout.onclick();assert(bridge.isOpen,'collapsed nearby options do not redirect');
+assert(planner.route(boardPosition,seat.approach).length);
+$('#bridgeNearby').open=true;lookout.onclick();frame();assert(!bridge.isOpen);
+assert.match($('#guide').textContent,/Krown Bridge river lookout bench/);
+assert(a.camera.position.equals(boardPosition));assert.equal(JSON.stringify(a.getState().rewards),boardRewards);
+assert.match(text,/arts-sampler.html#photo-walk-views/);
+assert.match(readFileSync(new URL('../dist/reports/arts-sampler.html',import.meta.url),'utf8'),/id="photo-walk-views"/);
 console.log('PASS: seated bridge story and credit, anchored view, saved task without automatic points, nearby walking routes, modal guards, unrelated seats and standing-board access.');

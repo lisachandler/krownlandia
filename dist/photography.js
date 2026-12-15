@@ -10,30 +10,30 @@ export function installPhotography({renderer,scene,camera,getContext=()=>({})}){
  const style=document.createElement('link');style.rel='stylesheet';style.href='photography.css';document.head.append(style);
  let busy=false,timer,graphicsGeneration=0,pageGeneration=0,cancelEncoding=null;
  globalThis.addEventListener?.('pagehide',()=>{pageGeneration++;cancelEncoding?.();clearTimeout(timer);status.hidden=true;});
- renderer.domElement.addEventListener('webglcontextlost',()=>{graphicsGeneration++;});
+ renderer.domElement.addEventListener('webglcontextlost',()=>{graphicsGeneration++;cancelEncoding?.();});
  const graphicsUnavailable=()=>renderer.getContext?.()?.isContextLost?.()===true;
  function message(text){clearTimeout(timer);status.textContent=text;status.hidden=false;timer=setTimeout(()=>status.hidden=true,6000);}
  async function capture(){
-  if(busy)return false;busy=true;button.disabled=true;const page=pageGeneration;
+  if(busy)return false;busy=true;button.disabled=true;const page=pageGeneration,generation=graphicsGeneration;
+  const interrupted=()=>message('Graphics were interrupted while taking the photo. Try again when the 3D view returns.');
   try{
-   const generation=graphicsGeneration;
    if(graphicsUnavailable()){message('Photo paused while graphics recover. Try again when the 3D view returns.');return false;}
    const context=getContext(),filename=photoFilename(context),location=context.location||'Krownlandia';
    // Capture immediately after drawing, since the normal renderer clears its buffer.
    renderer.render(scene,camera);
    const blob=await new Promise((resolve,reject)=>{
     const encodingTimer=setTimeout(()=>reject(Error('Image encoding timed out')),10000);
-    cancelEncoding=()=>{clearTimeout(encodingTimer);reject(Error('Page left during capture'));};
+    cancelEncoding=()=>{clearTimeout(encodingTimer);reject(Error('Image encoding canceled'));};
     try{renderer.domElement.toBlob(b=>{clearTimeout(encodingTimer);b?resolve(b):reject(Error('Image unavailable'));},'image/png');}
     catch(error){clearTimeout(encodingTimer);reject(error);}
    });
    if(page!==pageGeneration)return false;
-   if(generation!==graphicsGeneration||graphicsUnavailable()){message('Graphics were interrupted while taking the photo. Try again when the 3D view returns.');return false;}
+   if(generation!==graphicsGeneration||graphicsUnavailable()){interrupted();return false;}
    const url=URL.createObjectURL(blob),link=document.createElement('a');
    link.href=url;link.download=filename;link.hidden=true;document.body.append(link);
    try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
    message(location+' photo sent to your browser’s downloads.');return true;
-  }catch{if(page===pageGeneration)message('Photo could not be saved. Try again or use a screenshot.');return false;}
+  }catch{if(page===pageGeneration){if(generation!==graphicsGeneration||graphicsUnavailable())interrupted();else message('Photo could not be saved. Try again or use a screenshot.');}return false;}
   finally{cancelEncoding=null;busy=false;button.disabled=false;}
  }
  button.onclick=capture;return capture;

@@ -52,7 +52,7 @@ export function installWhisperingPines({scene,camera,colliders,pause,canUse=()=>
  craft.append(craftSummary,craftNote,craftMaterials,craftSlots,reset,craftStatus,craftLinkRow);renderCraft();
  const workshop=document.createElement('details');workshop.id='pinesWorkshop';
  const workshopTitle=document.createElement('summary');workshopTitle.textContent='Krownlandia Storytelling · Make a short story';
- const workshopNote=document.createElement('p');workshopNote.textContent='Inspired by Krownlandia Storytelling (Bookstore), @michaelnottoli, page 13. These fictional choices and the glade workshop are new prototype ideas. Nothing is saved or shared.';
+ const workshopNote=document.createElement('p');workshopNote.textContent='Inspired by Krownlandia Storytelling (Bookstore), @michaelnottoli, page 13. These fictional choices and the glade workshop are new prototype ideas. Your draft clears when you leave. Download the finished story if you want to keep a copy.';
  const stage=document.createElement('p');stage.id='pinesWorkshopStage';stage.setAttribute('role','status');
  const draft=document.createElement('ol');draft.id='pinesWorkshopDraft';draft.setAttribute('aria-label','Your story so far');draft.setAttribute('aria-live','polite');
  const pieces=[
@@ -74,17 +74,34 @@ export function installWhisperingPines({scene,camera,colliders,pause,canUse=()=>
  }));
  const rewind=workshopButton('pinesWorkshopUndo','Undo last choice',()=>{picked.pop();drawWorkshop();picks[0].focus();});
  const restart=workshopButton('pinesWorkshopReset','Start a new story',()=>{picked.length=0;drawWorkshop();picks[0].focus();});
+ const download=workshopButton('pinesWorkshopDownload','Download story (.txt)',()=>{
+  if(picked.length!==pieces.length)return;
+  let url,link;
+  try{
+   const text=picked.map((choice,i)=>pieces[i].options[choice][1]).join(' ')+'\n';
+   url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+   link=document.createElement('a');link.href=url;link.download='whispering-pines-story.txt';
+   document.body.append(link);link.click();
+   stage.textContent='Your short story is complete. Download requested.';
+  }catch{
+   stage.textContent='The download could not start. You can still read or copy the three lines below.';
+  }finally{
+   link?.remove();
+   if(url)setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+ });
  function drawWorkshop(){
   const current=pieces[picked.length];stage.textContent=current?current.prompt+' · '+(picked.length+1)+' of 3':'Your short story is complete.';
   picks.forEach((b,i)=>{b.hidden=!current;b.textContent=current?.options[i][0]||'';});
   rewind.disabled=restart.disabled=picked.length===0;
+  download.hidden=download.disabled=Boolean(current);
   draft.hidden=picked.length===0;
   lines.forEach((line,i)=>{line.hidden=i>=picked.length;line.textContent=pieces[i].options[picked[i]]?.[1]||'';});
  }
  const paper=document.createElement('a');paper.id='pinesWorkshopPaper';
  paper.href='/reports/pines-story-workshop.html';paper.target='_blank';paper.rel='noopener';paper.textContent='Make a story without 3D (new tab)';
  const paperRow=document.createElement('p');paperRow.append(paper);
- workshop.append(workshopTitle,workshopNote,stage,...picks,draft,rewind,restart,paperRow);drawWorkshop();
+ workshop.append(workshopTitle,workshopNote,stage,...picks,draft,rewind,restart,download,paperRow);drawWorkshop();
  details.append(summary,note,controls,story);dialog.append(title,intro,details,craft,workshop,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='whispering-pines.css';document.head.append(css);render();
  return {root,bounds,point,seats:[seat],get near(){return near()},get isOpen(){return dialog.open},open(launcher){if(!canUse()||!accessible()||dialog.open||document.querySelector('dialog[open]')?.open)return false;returnFocus=launcher||document.querySelector('#interact');pause();details.open=false;craft.open=false;workshop.open=false;picked.length=0;drawWorkshop();material=0;slots.fill(null);renderCraft();dialog.showModal();close.focus();return true;}};
 }

@@ -118,6 +118,17 @@ function createBasketPractice({canUse}) {
     if (finished || bands.length !== 4) return;
     handle = value; render(); finish.focus();
   })); handleGroup.append(...handleButtons);
+  const edits = make('details', 'Edits');
+  edits.append(make('summary', 'EditTitle', 'Change one band'));
+  const editButtons = Array.from({length:4}, (_,i)=>button('Edit'+i, '', ()=>{
+    if(!edits.open||finished||bands.length!==4)return;
+    bands[i]=bands[i]===colors[0]?colors[1]:colors[0];render();
+  }));
+  edits.append(...editButtons);
+  const revise = button('Revise', 'Revise finished basket', ()=>{
+    if(!finished)return;
+    finished=false;render();edits.open=true;editButtons[0].focus();
+  });
   const finish = button('Finish', '3. Finish basket', () => {
     if (finished || bands.length !== 4 || !handle) return;
     finished = true; render(); reset.focus();
@@ -129,6 +140,14 @@ function createBasketPractice({canUse}) {
     bandButtons.forEach(b => { b.disabled = finished || bands.length === 4; });
     handleButtons.forEach((b, i) => { b.disabled = finished || bands.length !== 4; b.setAttribute('aria-pressed', String(handle === handles[i])); });
     undo.disabled = finished || !bands.length;
+    revise.hidden = revise.disabled = !finished;
+    edits.hidden = finished || bands.length !== 4;
+    if(edits.hidden)edits.open=false;
+    editButtons.forEach((b,i)=>{
+      b.disabled=edits.hidden;
+      b.textContent='Band '+(i+1)+(i===0?' (bottom)':i===3?' (top)':'')+
+        ': '+(bands[i]||'empty')+' · switch to '+(bands[i]===colors[0]?colors[1]:colors[0]);
+    });
     finish.disabled = finished || bands.length !== 4 || !handle;
     reset.disabled = !bands.length;
     preview.className = 'basket-preview ' + handle; preview.hidden = !bands.length;
@@ -140,7 +159,7 @@ function createBasketPractice({canUse}) {
       : bands.length < 4 ? 'Bands ' + bands.length + ' of 4. Add a light or dark band.'
       : !handle ? 'Four bands woven. Choose a handle.' : 'Your basket is ready to finish with a ' + handle + ' handle.') + pattern;
   }
-  panel.append(summary, note, bandGroup, handleGroup, preview, status, finish, reset);
+  panel.append(summary, note, bandGroup, handleGroup, edits, preview, status, finish, revise, reset);
   render(); return {panel};
 }
 

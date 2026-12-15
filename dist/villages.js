@@ -171,7 +171,7 @@ export function installVillages({scene,camera,colliders,pause,guideTo,getSouveni
  const nearest=atPosition((x,z)=>homes.find(h=>Math.abs(x-h.x)<4&&Math.abs(z-h.z)<3.6));
  function button(text,id,action){const b=document.createElement('button');b.textContent=text;b.id=id;b.onclick=action;return b;}
  const weaving=createMeadowWeaving(()=>dialog.open&&Array.from(body.children).includes(weaving)&&craftAllowed(),showThreads);
- const market=createMeadowMarket(()=>dialog.open&&Array.from(body.children).includes(market)&&craftAllowed(),()=>{pause();const c=commons.find(c=>c.id==='meadow');guideTo({x:c.x,z:c.z+5,name:c.name});dialog.close();},showProduce);
+ const market=createMeadowMarket(()=>dialog.open&&Array.from(body.children).includes(market)&&craftAllowed(),()=>{pause();const c=commons.find(c=>c.id==='meadow');guideTo({x:c.x,z:c.z+5,name:c.name});dialog.close();},showProduce,()=>{const {x,z,name}=craftPlaces.find(p=>p.id==='meadow-loom');pause();guideTo({x,z,name});dialog.close();});
  function openCraft(){const place=craftNear();if(!place||!canCraft()||dialog.open)return;craftContext=place.id;pause();title.textContent=place.name;const activity=place.id==='meadow-loom'?weaving:market;body.replaceChildren(activity);activity.open=true;dialog.showModal();activity.focusActivity();}
  dialog.addEventListener('close',()=>{if(craftContext){craftContext=null;const target=craftNear()&&canCraft()?$('#interact'):nav;if(target){target.hidden=false;target.focus();}}});
  function homeAction(text,id,change,focusId=id){
@@ -201,7 +201,7 @@ export function installVillages({scene,camera,colliders,pause,guideTo,getSouveni
    const caption=document.createElement('p');caption.textContent='Furniture colors · sofa, chair and bedcover';body.append(caption);for(const [id,label] of [['original','Village colors'],['rose','Rose'],['ocean','Ocean'],['forest','Forest'],['sunshine','Sunshine']]){const b=homeAction(label,'homeColor-'+id,()=>{decor[home]={...d,palette:id};persist();update();});b.setAttribute('aria-pressed',String(d.palette===id));body.append(b);}
    const displayLabel=document.createElement('p');displayLabel.textContent='Framed souvenir display';body.append(displayLabel);const items=getSouvenirs();if(!items.length){const empty=document.createElement('p');empty.textContent='Collect a lounge souvenir or meet all three village hosts to earn a pennant for this display.';body.append(empty);}for(const item of items){const b=homeAction(item.name,'homeDisplay-'+item.id,()=>{decor[home]={...d,souvenir:item.id};persist();update();});b.setAttribute('aria-pressed',String(d.souvenir===item.id));body.append(b);}body.append(homeAction('Clear display','homeDisplay-clear',()=>{decor[home]={...d,souvenir:null};persist();update();}));
   }
-  for(const v of villages){const heading=document.createElement('h3');heading.textContent=v.name;const p=document.createElement('p');p.textContent=v.description;body.append(heading,p);if(v.id==='meadow'){weaving.open=false;market.open=false;body.append(weaving,market);}const c=commons.find(c=>c.id===v.id);body.append(button('Visit '+c.name,'commonsGo-'+v.id,()=>{guideTo({x:c.x,z:c.z+5,name:c.name});dialog.close();}));for(const h of homes.filter(h=>h.village===v.id))body.append(button(h.name+(h.id===home?' · Your home':''),'homeGo-'+h.id,()=>{guideTo({...h.door,name:h.name});dialog.close();}));}
+  for(const v of villages){const heading=document.createElement('h3');heading.textContent=v.name;const p=document.createElement('p');p.textContent=v.description;body.append(heading,p);if(v.id==='meadow'){weaving.open=false;market.open=false;market.closeLoomGuide();body.append(weaving,market);}const c=commons.find(c=>c.id===v.id);body.append(button('Visit '+c.name,'commonsGo-'+v.id,()=>{guideTo({x:c.x,z:c.z+5,name:c.name});dialog.close();}));for(const h of homes.filter(h=>h.village===v.id))body.append(button(h.name+(h.id===home?' · Your home':''),'homeGo-'+h.id,()=>{guideTo({...h.door,name:h.name});dialog.close();}));}
   const hostHeading=document.createElement('h3');hostHeading.textContent='Meet your village hosts · '+getHosts().filter(p=>p.met).length+' / 3';body.append(hostHeading);for(const p of getHosts())body.append(button((p.met?'Met ':'Meet ')+p.name,'hostGo-'+p.id,()=>{guideTo({x:p.x,z:p.z+1.5,name:p.name+' · Village host'});dialog.close();}));
   if(!storageOK){const p=document.createElement('p');p.textContent='Browser storage unavailable: your home choice lasts for this visit.';body.append(p);}
  }
@@ -257,7 +257,7 @@ export function createMeadowWeaving(canUse,onChange=()=>{}){
 }
 
 // The market concept is historical; these produce choices and activity are prototype additions.
-export function createMeadowMarket(canUse,visitGarden,onChange=()=>{}){
+export function createMeadowMarket(canUse,visitGarden,onChange=()=>{},visitLoom=null){
  const panel=document.createElement('details');panel.id='meadowMarket';
  const summary=document.createElement('summary');summary.textContent='Meadowbrook market · arrange a table';
  const note=document.createElement('p');note.textContent='Meadowbrook’s produce markets inspired this practice table (historical document, page 2). Apples, carrots and leafy greens are prototype choices, not an original vendor list. Arrange three baskets; nothing is bought, traded or added to your saved collection. Your table lasts until reload.';
@@ -271,10 +271,16 @@ export function createMeadowMarket(canUse,visitGarden,onChange=()=>{}){
  const finish=add('marketFinish','Set the table',()=>{finished=true;render();visit.focus();});
  const visit=add('marketVisit','Walk to Meadow Picnic Garden',visitGarden);
  const reset=add('marketReset','Arrange another table',()=>{baskets=[];finished=false;render();pick[0].focus();});
- function render(){display.replaceChildren();for(let i=0;i<3;i++){const li=document.createElement('li');li.textContent=baskets[i]||'Empty basket';display.append(li);}status.textContent=finished?'Table ready: '+baskets.join(', ')+'. Enjoy your arrangement or visit the picnic garden.':baskets.length===3?'Three baskets chosen. Set the table or remove the last basket.':'Choose produce for basket '+(baskets.length+1)+' of 3. Repeated choices are welcome.';for(const b of pick)b.disabled=finished||baskets.length===3;undo.disabled=finished||!baskets.length;finish.disabled=finished||baskets.length!==3;visit.disabled=!finished;reset.disabled=!baskets.length;onChange([...baskets],finished);}
- panel.focusActivity=()=>{(finished?visit:baskets.length===3?finish:pick[0]).focus();};
+ const loomGuide=document.createElement('details');loomGuide.id='marketLoomGuide';loomGuide.hidden=true;
+ const loomTitle=document.createElement('summary');loomTitle.textContent='Use these baskets as a weaving pattern';
+ const loomNote=document.createElement('p');loomNote.textContent='Read your baskets from first to third: apples suggest rose; carrots and leafy greens suggest gold. Weave one row for each basket, then repeat the same three rows. This is a prototype color rule, not a dye recipe. Your sampler stays as it is until you choose rows at the loom.';
+ const loomWalk=document.createElement('button');loomWalk.type='button';loomWalk.id='marketVisitLoom';loomWalk.textContent='Walk to Meadowbrook weaving table';loomWalk.onclick=()=>{if(visitLoom&&loomGuide.open&&!loomWalk.disabled&&panel.open&&canUse()){loomGuide.open=false;visitLoom();}};
+ loomGuide.append(loomTitle,loomNote);if(visitLoom)loomGuide.append(loomWalk);
+ function render(){loomGuide.hidden=loomWalk.disabled=!finished;if(!finished)loomGuide.open=false;display.replaceChildren();for(let i=0;i<3;i++){const li=document.createElement('li');li.textContent=baskets[i]||'Empty basket';display.append(li);}status.textContent=finished?'Table ready: '+baskets.join(', ')+'. Enjoy your arrangement or visit the picnic garden.':baskets.length===3?'Three baskets chosen. Set the table or remove the last basket.':'Choose produce for basket '+(baskets.length+1)+' of 3. Repeated choices are welcome.';for(const b of pick)b.disabled=finished||baskets.length===3;undo.disabled=finished||!baskets.length;finish.disabled=finished||baskets.length!==3;visit.disabled=!finished;reset.disabled=!baskets.length;onChange([...baskets],finished);}
+ panel.closeLoomGuide=()=>{loomGuide.open=false;};
+ panel.focusActivity=()=>{panel.closeLoomGuide();(finished?visit:baskets.length===3?finish:pick[0]).focus();};
  const paperRow=document.createElement('p'),paper=document.createElement('a');paper.id='marketPaper';
  paper.href='/reports/village-craft-guide.html#meadowbrook-market';paper.target='_blank';paper.rel='noopener';
  paper.textContent='Arrange a table without 3D (new tab)';paperRow.append(paper);
- panel.append(summary,note,display,status,controls,paperRow);render();return panel;
+ panel.append(summary,note,display,status,controls,loomGuide,paperRow);render();return panel;
 }

@@ -1,4 +1,4 @@
-import './west-bank-links.mjs';
+import {frame} from './west-bank-links.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createNavigator} from '../dist/navigation-core.js';
@@ -213,3 +213,18 @@ $('#communityWalkClose').onclick();
 assert(a.camera.position.equals(nightStart));assert(!a.seating.active);
 assert.equal(JSON.stringify(a.getState()),nightProgress);
 console.log('PASS: all six directed firefly-bench legs, text guide parity, no auto-sit or lighting, and unchanged visitor progress.');
+
+const onwardNames = ['Town Square stage','Meadowbrook weaving table','Bluewater Terrace','Woodland Lantern Circle','Great Elder Tree'];
+for (const [i, stop] of a.tram.stops.entries()) {
+ a.camera.position.set(stop.x+2.2,1.75,stop.z); frame();
+ const start=a.camera.position.clone(), saved=JSON.stringify(a.getState().rewards);
+ a.tram.open();
+ const onward=$('#tramOnward'), walk=$('#tramOnwardWalk');
+ assert.equal(walk.textContent,'Walk to '+onwardNames[i]);
+ walk.onclick();assert(a.tram.isOpen);
+ onward.open=true;walk.onclick();frame();
+ assert(!a.tram.isOpen&&!a.tram.active);assert(a.camera.position.equals(start));
+ assert($('#guide').textContent.includes(onwardNames[i]));
+ assert.equal(JSON.stringify(a.getState().rewards),saved);
+}
+console.log('PASS: all five tram platforms offer the named onward walk without boarding, moving, or awarding progress.');

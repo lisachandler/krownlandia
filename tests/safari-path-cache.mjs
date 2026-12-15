@@ -77,3 +77,29 @@ try{
  ride.exit();assert.equal(exits,2);step();
 }finally{T.CatmullRomCurve3.prototype.getPoint=getPoint;}
 console.log('PASS: identical Safari coordinates and orientation through all six stops, pause modes, pacing, return and replay; no repeated samples or hidden reward reads.');
+
+const comfortScene=new T.Scene(), comfortCamera=new T.PerspectiveCamera(66);
+const comfort=installSafari({scene:comfortScene,camera:comfortCamera,pause(){},onExit(){}});
+const habitat=comfortScene.getObjectByName('Safari habitats');
+const animal=habitat.children.find(o=>o.name.startsWith('Safari giraffe '));
+const ripple=habitat.children.find(o=>o.geometry?.type==='RingGeometry');
+assert(animal&&ripple);
+const pose=()=>[animal.rotation.y,animal.getObjectByName('giraffe head movement').rotation.x,ripple.scale.x,ripple.material.opacity];
+comfort.update(.1,false,100,true);
+const still=pose();
+for(let ms=200;ms<2300;ms+=100)comfort.update(.1,false,ms,true);
+assert.deepEqual(pose(),still,'reduced-motion startup holds a fixed scenery pose');
+comfort.update(.1,false,2400);
+const moving=pose();
+assert.notDeepEqual(moving,still);
+comfort.board();
+comfort.update(.1,false,2500,true);
+assert.deepEqual(pose(),moving,'changing the preference holds the current pose');
+const progress=comfort.state().progress, cameraStart=comfortCamera.position.clone();
+comfort.update(.1,false,2600,true);
+assert(comfort.state().progress>progress);
+assert(!comfortCamera.position.equals(cameraStart));
+assert.deepEqual(pose(),moving);
+comfort.update(.1,false,2700,false);
+assert.notDeepEqual(pose(),moving);
+console.log('PASS: Safari scenery holds on startup and live motion changes without altering ride travel.');

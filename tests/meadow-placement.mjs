@@ -100,7 +100,18 @@ click('weaveUndo');assert.deepEqual(cloth.map(t=>t.material.uuid),unfilled.map(m
 assert.equal(JSON.stringify(a.getState().rewards),rewardsBeforeRepeat);
 
 node('villageMenu').close();a.camera.position.set(-24,1.75,92);frame();a.interact();assert.equal(document.activeElement,node('market-apples'));click('market-apples');click('market-carrots');click('market-greens');click('marketFinish');assert.match(node('marketStatus').textContent,/Table ready/);
-node('villageMenu').close();a.villages.open();node('meadowMarket').open=true;assert.match(node('marketStatus').textContent,/Apples, Carrots, Leafy greens/);click('marketReset');assert.equal(meshes.filter(m=>m.geometry.type==='SphereGeometry'&&m.position.y===1.3&&m.position.z>=89.9&&m.position.z<90.2&&m.position.x<-23&&m.position.x>-25&&m.visible).length,0);
+const marketStart=a.camera.position.clone(), samplerBefore=node('weavingStatus').textContent;
+const loomGuide=node('marketLoomGuide');
+assert(!loomGuide.hidden&&!loomGuide.open);
+assert.match(loomGuide.children[1].textContent,/apples suggest rose; carrots and leafy greens suggest gold/);
+click('marketVisitLoom');assert(a.villages.isOpen,'a collapsed disclosure cannot route the visitor');
+loomGuide.open=true;click('marketVisitLoom');frame();
+assert(!a.villages.isOpen&&!loomGuide.open);
+assert.match(node('guide').textContent,/Meadowbrook weaving table/);
+assert(a.camera.position.equals(marketStart),'selecting directions does not teleport');
+assert.equal(node('weavingStatus').textContent,samplerBefore);
+assert.equal(JSON.stringify(a.getState().rewards),rewardsBeforeRepeat);
+a.villages.open();node('meadowMarket').open=true;assert.match(node('marketStatus').textContent,/Apples, Carrots, Leafy greens/);click('marketReset');assert(loomGuide.hidden&&node('marketVisitLoom').disabled);assert.equal(meshes.filter(m=>m.geometry.type==='SphereGeometry'&&m.position.y===1.3&&m.position.z>=89.9&&m.position.z<90.2&&m.position.x<-23&&m.position.x>-25&&m.visible).length,0);
 assert.equal(counts()[0],before[0]);assert.equal(counts()[2],before[2]);
 node('villageMenu').close();a.camera.position.set(-28,1.75,92);a.reset();a.villages.openCraft();assert(!a.villages.isOpen,'Not playing guard');
 assert.equal(a.villages.craftPlaces.length,2);assert(a.villages.craftPlaces.every(p=>!a.blocked(p.x,p.z)));

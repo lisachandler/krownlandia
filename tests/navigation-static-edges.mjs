@@ -41,3 +41,21 @@ for(const staticEdges of [false,true]){
  assert.deepEqual(planner.route(pocket,beyond),[],'a blocked approach remains unreachable');
 }
 console.log('PASS: route caching, mutable checks and collision-checked fallback through an off-grid bend.');
+
+// Search storage is allocated once after the first viable route and reused.
+const originals={Float64Array,Int32Array,Uint32Array};
+const allocations=[], expectedReverse=original.route(target,start);
+try{
+ for(const [name,Base] of Object.entries(originals)){
+  globalThis[name]=class extends Base{constructor(...args){super(...args);allocations.push(name);}};
+ }
+ const planner=createNavigator(blocked,{staticEdges:true});
+ assert(planner.route(start,target).length);
+ assert.equal(allocations.length,4);
+ const reverse=planner.route(target,start);
+ assert.deepEqual(reverse,expectedReverse);
+ assert.deepEqual(planner.route(start,{x:999,z:999}),[]);
+ assert.deepEqual(planner.route(start,target),first);
+ assert.equal(allocations.length,4);
+}finally{Object.assign(globalThis,originals);}
+console.log('PASS: route search arrays are reused across successful, reversed and unreachable routes.');

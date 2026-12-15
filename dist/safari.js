@@ -34,7 +34,7 @@ export function installSafari({scene,camera,pause,onExit,takePhoto,getProgress=(
  for(let i=0;i<25;i++){const a=i*2.399,x=94+Math.sin(a)*29,z=-44+Math.cos(a)*34;ball(root,grass,x,.6,z,1.3,.6,1);}
  for(const i of [1,4,5]){const s=stops[i],pond=shape(root,new T.CylinderGeometry(1,1,1,48),water,s.x,.07,s.z,6,.08,i===4?3:5);for(let j=0;j<12;j++){const a=j/12*Math.PI*2;cyl(root,leaf,s.x+Math.cos(a)*6,.6,s.z+Math.sin(a)*4,.055,1.2);}}
  for(let i=0;i<6;i++)ball(root,rock,98+(i%3)*2,.6+(i%2)*.5,-79+Math.floor(i/3)*2,2,1.1,1.4);
- const animals=[],ripples=[];
+ const animals=[],ripples=[];let sceneryPosed=false;
  const rippleMaterial=new T.MeshBasicMaterial({color:'#c2d9c3',transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false});
  for(const i of [1,4,5])for(let j=0;j<3;j++){const mesh=new T.Mesh(new T.RingGeometry(.96,1,40),rippleMaterial.clone());mesh.rotation.x=-Math.PI/2;mesh.position.set(stops[i].x+(j-1)*2.3,.12,stops[i].z);root.add(mesh);ripples.push({mesh,offset:j/3});}
  function animal(kind,x,z,index){const g=new T.Group();g.name='Safari '+kind+' '+index;g.position.set(x,0,z);root.add(g);const m=kind==='elephant'?gray:kind==='hippo'?hippoGray:kind==='zebra'?white:kind==='flamingo'?pink:tan;
@@ -114,8 +114,10 @@ export function installSafari({scene,camera,pause,onExit,takePhoto,getProgress=(
   render(s,true);
  };
  return {collection:()=>fieldNotes.every(n=>getProgress().done.includes('safari-sighting-'+n.slug))?[{id:'safari-notebook',name:'Safari Field Notebook',color:'#42694b'}]:[],look,board(){if(model.start()){finished=false;manualPause=false;normalFov=camera.fov;smoothFocus.copy(focusPoints[0]);lastSample=-1;lookYaw=lookPitch=0;zoom(false);pause();wasActive=true;signature='';render();}},exit,state:()=>({...model.state(),paused:manualPause,pace}),get active(){return model.state().active},get completed(){return model.state().completed},near:()=>Math.hypot(camera.position.x-48,camera.position.z+28)<3.5,
- update(dt,paused,ms){if(finished&&Math.hypot(camera.position.x-47,camera.position.z+24)>8)finished=false;if(!paused&&!manualPause)model.tick(dt*pace);const s=model.state();if(wasActive&&!s.active)finish(true);if(s.active)placeView(s,dt);
-  for(const a of animals){const phase=ms*.00065+a.index,sway=Math.sin(phase),slow=Math.sin(phase*.4);a.g.rotation.y=slow*.16;
+ update(dt,paused,ms,stillScenery=false){if(finished&&Math.hypot(camera.position.x-47,camera.position.z+24)>8)finished=false;if(!paused&&!manualPause)model.tick(dt*pace);const s=model.state();if(wasActive&&!s.active)finish(true);if(s.active)placeView(s,dt);
+  if(!stillScenery||!sceneryPosed){
+  const poseTime=stillScenery?0:ms;sceneryPosed=true;
+  for(const a of animals){const phase=poseTime*.00065+a.index,sway=Math.sin(phase),slow=Math.sin(phase*.4);a.g.rotation.y=slow*.16;
    if(a.kind==='giraffe'){a.head.rotation.x=.08+sway*.09;a.head.rotation.y=slow*.12;}
    if(a.kind==='elephant'){a.trunk.rotation.z=sway*.2;a.trunk.rotation.x=-.22+slow*.15;a.ears.forEach((ear,i)=>ear.rotation.y=(i?1:-1)*(.08+.12*Math.sin(phase*.6)));}
    if(a.kind==='zebra'){a.head.rotation.x=.55+.5*Math.sin(phase*.45);}
@@ -124,7 +126,8 @@ export function installSafari({scene,camera,pause,onExit,takePhoto,getProgress=(
    if(a.kind==='flamingo'){a.head.rotation.x=.35+Math.max(0,sway)*1.25;a.legs[0].rotation.x=.12+Math.max(0,-sway)*.35;}
    if(a.tail)a.tail.rotation.z=Math.sin(phase*1.8)*.22;
   }
-  for(const r of ripples){const t=(ms*.00016+r.offset)%1;r.mesh.scale.setScalar(.4+t*2);r.mesh.material.opacity=(1-t)*.2;}
+  for(const r of ripples){const t=(poseTime*.00016+r.offset)%1;r.mesh.scale.setScalar(.4+t*2);r.mesh.material.opacity=(1-t)*.2;}
+  }
   render(s);}
  };
 }

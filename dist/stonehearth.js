@@ -17,9 +17,18 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  const canAct=()=>dialog.open&&panel.open&&near()&&canUse();
  function button(id,label,parent,action){const b=document.createElement('button');b.id='stonehearth-'+id;b.type='button';b.textContent=label;b.onclick=()=>{if(!canAct()||b.disabled)return;action();};buttons[id]=b;parent.append(b);return b;}
  for(const surface of ['Smooth','Striped'])button(surface,surface+' surface',controls,()=>{selected=surface;render();});
- const positions=['Top left','Top right','Bottom left','Bottom right'];positions.forEach((name,i)=>button('tile'+i,name,tiles,()=>{values[i]=selected;render();}));
- button('finish','Finish pattern',controls,()=>{finished=true;render();buttons.reset.focus();});button('reset','Clear / start another',controls,()=>{values=Array(4).fill(null);finished=false;render();buttons.Smooth.focus();});
- function render(){positions.forEach((name,i)=>{const b=buttons['tile'+i];b.textContent=name+': '+(values[i]||'empty');b.disabled=finished;b.dataset.surface=values[i]||'';});for(const s of ['Smooth','Striped']){buttons[s].disabled=finished;buttons[s].setAttribute('aria-pressed',String(selected===s));}buttons.finish.disabled=finished||values.some(v=>!v);buttons.reset.disabled=values.every(v=>!v);status.textContent=(finished?'Finished pattern. ':selected+' surface selected. ')+positions.map((p,i)=>p+': '+(values[i]||'empty')).join('; ')+'.';}
+ const mirrorStatus=document.createElement('p');mirrorStatus.id='stonehearthMirrorStatus';mirrorStatus.setAttribute('role','status');mirrorStatus.hidden=true;
+ const clearMirror=()=>{mirrorStatus.hidden=true;mirrorStatus.textContent='';};
+ const positions=['Top left','Top right','Bottom left','Bottom right'];positions.forEach((name,i)=>button('tile'+i,name,tiles,()=>{values[i]=selected;clearMirror();render();}));
+ button('mirror','Check left and right',controls,()=>{
+  const top=values[0]===values[1],bottom=values[2]===values[3];
+  mirrorStatus.hidden=false;
+  mirrorStatus.textContent=top&&bottom?'Both rows match left to right. Your pattern mirrors across the middle.':
+   top?'The top row matches left to right; the bottom row differs.':
+   bottom?'The bottom row matches left to right; the top row differs.':'Both rows differ left to right.';
+ });
+ button('finish','Finish pattern',controls,()=>{finished=true;render();buttons.reset.focus();});button('reset','Clear / start another',controls,()=>{values=Array(4).fill(null);finished=false;clearMirror();render();buttons.Smooth.focus();});
+ function render(){positions.forEach((name,i)=>{const b=buttons['tile'+i];b.textContent=name+': '+(values[i]||'empty');b.disabled=finished;b.dataset.surface=values[i]||'';});for(const s of ['Smooth','Striped']){buttons[s].disabled=finished;buttons[s].setAttribute('aria-pressed',String(selected===s));}buttons.mirror.disabled=values.some(v=>!v);buttons.finish.disabled=finished||buttons.mirror.disabled;buttons.reset.disabled=values.every(v=>!v);status.textContent=(finished?'Finished pattern. ':selected+' surface selected. ')+positions.map((p,i)=>p+': '+(values[i]||'empty')).join('; ')+'.';}
  // The tabletop exercise stays separate from the existing surface pattern.
  const arch=document.createElement('details');arch.id='stonehearthArch';
  const archTitle=document.createElement('summary');archTitle.textContent='Assemble a model arch';
@@ -56,6 +65,6 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  const paper=document.createElement('a');paper.id='stonehearthArchPaper';paper.href='reports/village-craft-guide.html#stonehearth-arch';paper.target='_blank';paper.rel='noopener';paper.textContent='Try the paper or spoken model (new tab)';
  arch.append(archTitle,archHelp,archControls,archStatus,archReset,paper);showArch();
  const close=document.createElement('button');close.id='stonehearthClose';close.textContent='Return to the courtyard';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{pause();document.querySelector('#interact')?.focus();});
- panel.append(summary,help,tiles,controls,status);dialog.append(title,note,panel,arch,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='stonehearth.css';document.head.append(css);render();
+ panel.append(summary,help,tiles,controls,status,mirrorStatus);dialog.append(title,note,panel,arch,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='stonehearth.css';document.head.append(css);render();
  return {point,bounds,root,get near(){return near()},get isOpen(){return dialog.open},open(){if(!near()||!canUse()||dialog.open||document.querySelector('dialog[open]')?.open)return false;pause();panel.open=false;arch.open=false;dialog.showModal();close.focus();return true;}};
 }
