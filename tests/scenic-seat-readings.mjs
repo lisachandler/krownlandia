@@ -11,28 +11,44 @@ for (const [, file, anchor] of guide.matchAll(/href="([^"#]+)(?:#([^"]+))?"/g)) 
   if (anchor) assert.ok(html.includes('id="' + anchor + '"'), file + '#' + anchor);
 }
 const cases = [
-  ['scenic-0', 'alexandria readings', 'seatLibraryReading'],
-  ['scenic-1', 'eldergrove stories', 'seatEldergroveStory'],
+  ['scenic-0', 'alexandria readings', 'seatLibraryReading', 'alexandria-readings.html'],
+  ['scenic-1', 'eldergrove stories', 'seatEldergroveStory', 'village-craft-guide.html#eldergrove-story'],
   ['scenic-2', 'krownlandia history reading', 'seatBuildersStory'],
-  ['bridge-bench', 'krown bridge story', 'seatBridgeStory'],
+  ['bridge-bench', 'krown bridge story', 'seatBridgeStory', 'riverbend-discovery-walk.html#bridge-reading'],
 ];
 const initial = JSON.stringify(a.getState().rewards);
 a.camera.position.set(0, 1.75, 30);
 frame();
-for (const [key, query, control] of cases) {
+for (const [key, query, control, reading] of cases) {
   const position = a.camera.position.clone();
   $('mapButton').onclick();
   $('mapScenicSeats').onclick();
   const list = $('mapLocations');
   const label = $(control).textContent;
   const row = $('mapGo-' + key);
-  assert.ok(list.children.includes(row), key + ' stays in Scenic seats');
+  assert.ok(list.children.some(child => child === row || child.children.includes(row)), key + ' stays in Scenic seats');
   assert.ok(row.children[1].textContent.includes('choose ' + label + ' in View options'));
   assert.ok(guide.includes('<b>' + label + '</b>'));
   $('mapSearch').value = query;
   $('mapSearch').oninput({});
   const result = $('mapGo-' + key);
-  assert.ok(list.children.includes(result), query + ' finds its seat');
+  const entry = list.children.find(child => child === result || child.children.includes(result));
+  assert.ok(entry, query + ' finds its seat');
+  if (reading) {
+    const link = $('mapRead-' + key);
+    assert.deepEqual(entry.children, [result, link], 'walking and reading are separate controls');
+    assert.equal(link.href, '/reports/' + reading);
+    assert.equal(link.target, '_blank');
+    assert.equal(link.rel, 'noopener');
+    assert.equal(link.onclick, undefined, 'reading cannot start a walk');
+    assert.match(link.textContent, /new tab/);
+    assert.ok(guide.includes('href="' + reading + '"'));
+  } else {
+    assert.equal(entry, result, 'no separate link without a matching text');
+  }
+  const first = list.children[0];
+  $('mapResultsJump').onclick();
+  assert.equal(document.activeElement, first.className === 'map-reading-result' ? first.children[0] : first);
   result.onclick();
   frame();
   assert.equal($('parkMap').open, false);
@@ -40,4 +56,4 @@ for (const [key, query, control] of cases) {
   assert.ok($('guide').textContent.includes(result.children[0].textContent), 'Directions name the same seat');
 }
 assert.equal(JSON.stringify(a.getState().rewards), initial);
-console.log('PASS: four scenic seat readings remain discoverable and searchable, link to the same walking targets, and match the actual seated controls.');
+console.log('PASS: four scenic seat readings remain discoverable and searchable, keep their walking targets; the three corresponding text links are independent and result focus still works.');

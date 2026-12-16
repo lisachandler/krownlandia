@@ -278,7 +278,7 @@ console.log('PASS: optional entry loads 3D once and preserves Continue and Start
 const lanternReading=crafts.match(/<section id="riverbend-lanterns">([\s\S]+?)<\/section>/)[1];
 assert.match(crafts,/href="#riverbend-lanterns"/);
 assert.match(lanternReading,/lantern boats \(page 3\)/);
-assert.match(lanternReading,/Choose Resume only if you want the boats to move/);
+assert.match(lanternReading,/Choose <b>Resume<\/b> only if you want the boats to move/);
 assert.doesNotMatch(lanternReading,/<(?:script|video|iframe)\b/);
 const riverGuide=fs.readFileSync('dist/reports/riverbend-discovery-walk.html','utf8');
 const worldSource=fs.readFileSync('dist/world.js','utf8');
@@ -316,12 +316,12 @@ const bulletin=fs.readFileSync('dist/reports/community-bulletin.html','utf8');
 assert.match(bulletin,/<h2 id="issue-dec-1">Park updates for <time datetime="2026-12-01">/);
 assert.match(bulletin,/<h2 id="issue-dec-10">Park updates for <time datetime="2026-12-10">/);
 const olderIssues=bulletin.match(/<details><summary>Earlier notices[^<]*<\/summary>([\s\S]+?)<\/details>/)?.[1];
-assert(olderIssues?.includes('2026-12-01')&&olderIssues.includes('2026-11-25')&&olderIssues.includes('From the November 22 bulletin'));
+assert(olderIssues?.includes('2026-12-10')&&olderIssues.includes('2026-12-01')&&olderIssues.includes('2026-11-25')&&olderIssues.includes('From the November 22 bulletin'));
 assert.match(bulletin,/“Post News #KrownlandiaNews,” credited to @lisachandler on page 16/);
 assert.doesNotMatch(bulletin,/<(?:script|form|iframe|video|audio)\b|https?:\/\//i);
-const currentIssue=bulletin.match(/<section aria-labelledby="issue-dec-10">([\s\S]+?)<\/section>/)[1];
+const currentIssue=bulletin.match(/<section aria-labelledby="issue-dec-15">([\s\S]+?)<\/section>/)[1];
 const issueLinks=[...currentIssue.matchAll(/href="([\w-]+\.(?:html|pdf))(?:#([\w-]+))?"/g)];
-assert.deepEqual(issueLinks.map(([,file,anchor])=>file+(anchor?'#'+anchor:'')),['first-visit.html#walk-by-text','village-craft-guide.html#meadowbrook-market','ice-cream-flights.html','compare-wait-times.html','great-journey-chapters.html','safari-field-guide.html']);
+assert.deepEqual(issueLinks.map(([,file,anchor])=>file+(anchor?'#'+anchor:'')),['village-tram-guide.html#tram-after-arrival','town-square-pace.html#pace-short','village-craft-guide.html#riverbend-baskets','village-craft-guide.html#stonehearth','pines-story-workshop.html']);
 for(const [,file,anchor] of issueLinks){
  const target=fs.readFileSync('dist/reports/'+file);
  if(anchor)assert(target.toString('utf8').includes('id="'+anchor+'"'));

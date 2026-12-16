@@ -37,3 +37,26 @@ village.open();assert.equal(panel.open,false);assert.match(nodes.get('marketStat
 console.log('PASS village integration: collapsed reopening, retained table, existing garden destination, closed dialog and no save writes');
 
 nodes.get('villageMenu').close();camera.position.set(-28,1.7,92);allowed=false;village.openCraft();assert(!village.isOpen);allowed=true;village.openCraft();assert(village.isOpen);assert.equal(focus,nodes.get('weaveRose'));allowed=false;nodes.get('weaveRose').onclick();assert.equal(nodes.get('weaveUndo').disabled,true);allowed=true;nodes.get('weaveRose').onclick();assert.equal(nodes.get('weaveUndo').disabled,false);nav.hidden=true;nodes.get('villageMenu').close();assert.equal(nav.hidden,false);assert.equal(focus,nav,'Close returns focus to interaction control');nodes.get('weaveGold').onclick();assert.match(nodes.get('weavingStatus').textContent,/Pattern: rose\./);assert.equal(writes,0);console.log('PASS craft permission guard, stale closed controls, close focus return and zero storage writes');
+
+village.openCraft();
+const comparison=nodes.get('weaveMarketComparison'), result=nodes.get('weaveMarketResult');
+const press=id=>nodes.get(id).onclick();
+assert(!comparison.open);
+press('weaveMarketCheck');assert(!result.textContent);
+comparison.open=true;allowed=false;press('weaveMarketCheck');assert(!result.textContent);
+allowed=true;press('weaveMarketCheck');assert.match(result.textContent,/1 of 6/);
+press('weaveGold');assert.equal(result.textContent,'');
+press('weaveRepeat');press('weaveMarketCheck');assert.match(result.textContent,/3, 4/);
+press('weaveUndo');press('weaveGold');press('weaveRepeat');press('weaveFinish');
+const finishedSampler=nodes.get('weavingStatus').textContent;
+press('weaveMarketCheck');assert.match(result.textContent,/All six loom rows match/);
+assert.equal(nodes.get('weavingStatus').textContent,finishedSampler);
+nodes.get('villageMenu').close();assert(!comparison.open);assert(!result.textContent);
+village.open();
+nodes.get('meadowWeaving').open=panel.open=comparison.open=true;
+press('weaveMarketCheck');assert.match(result.textContent,/All six loom rows match/);
+press('marketReset');assert.equal(result.textContent,'');
+press('weaveMarketCheck');assert.match(result.textContent,/Fill all three market baskets/);
+assert.equal(nodes.get('weavingStatus').textContent,finishedSampler);
+assert.equal(writes,0);
+console.log('PASS loom comparison from the table and directory, row-specific results, reset, inactive guards and no storage writes');

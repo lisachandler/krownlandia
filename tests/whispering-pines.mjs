@@ -27,11 +27,25 @@ const panel=n('pinesInlay'),status=n('pinesInlayStatus');
 assert(inlay.open());assert(!panel.open);place(0);assert.match(status.textContent,/0 of 3/);
 panel.open=true;place(0);choose(1);place(1);place(2);assert.match(status.textContent,/ends differ/);
 choose(0);place(2);assert.match(status.textContent,/ends match and the center contrasts/);
+const compare=n('pinesInlayCompare'), keep=n('pinesInlayKeep'), comparison=n('pinesInlayComparison');
+assert(!compare.open);keep.onclick();assert.equal(comparison.textContent,'');
+compare.open=true;keep.onclick();assert.match(comparison.textContent,/Left: Pinewood; Center: Amber inlay; Right: Pinewood.*All three slots match/);
+place(1);assert.match(comparison.textContent,/Different slots: Center/);
+n('pinesInlayReset').onclick();assert.match(comparison.textContent,/Center: Amber inlay.*Fill all three/);
+assert(keep.disabled);keep.onclick();assert.match(comparison.textContent,/Center: Amber inlay/);
+place(0);choose(1);place(1);choose(0);place(2);
+assert.match(comparison.textContent,/All three slots match/);
+
 camera.position.set(0,1.75,0);place(1);assert.match(status.textContent,/center contrasts/);
 camera.position.set(39,1.75,166.5);n('pinesInlayReset').onclick();assert.match(status.textContent,/0 of 3/);assert.equal(document.activeElement,n('pinesInlaySlot0'));
 place(0);dialog.close();
 current=inlay.seats[0];assert(inlay.open(seatedTrigger));assert(!panel.open);assert.match(status.textContent,/0 of 3/);
-panel.open=true;place(1);assert.match(n('pinesInlaySlot1').textContent,/Pinewood/);dialog.close();assert.equal(document.activeElement,seatedTrigger);
+assert(!compare.open);assert.equal(comparison.textContent,'');
+panel.open=true;place(1);assert.match(n('pinesInlaySlot1').textContent,/Pinewood/);
+place(0);place(2);compare.open=true;keep.onclick();choose(1);place(0);place(2);
+assert.match(comparison.textContent,/Different slots: Left, Right/);
+keep.onclick();assert.match(comparison.textContent,/All three slots match/);
+dialog.close();assert.equal(comparison.textContent,'');assert.equal(document.activeElement,seatedTrigger);
 assert.equal(inlay.root.children.length,count);assert.equal(inlay.bounds.length,5);
 console.log('PASS: inlay choices, contrast feedback, remote and collapsed guards, fresh reopen, seated access, and fixed geometry.');
 

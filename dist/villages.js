@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.js';
 import {batchStatic} from './scenery.js';
+import {compareMarketLoomRows} from './reports/meadowbrook-pattern.js';
 export function installVillages({scene,camera,colliders,pause,guideTo,getSouvenirs,getHosts=()=>[],getTramStops=()=>[],getRiverbendDestinations=()=>[],canCraft=()=>true}){
  const villages=[{id:'meadow',name:'Meadow Village',x:-29,z:68,color:'#f0d6a4',roof:'#54715b',description:'Cream cottages around a flower garden.'},{id:'harbor',name:'Bluewater Village',x:29,z:68,color:'#c5e5ea',roof:'#305b86',description:'Blue-trimmed homes beside a reflecting pond.'},{id:'woodland',name:'Woodland Village',x:0,z:108,color:'#b78b64',roof:'#384e43',description:'Timber cabins beneath a grove of trees.'},{id:'eldergrove',name:'Eldergrove',x:29,z:153,color:'#9c7957',roof:'#294f3e',description:'Timber homes inspired by Eldergrove’s forest and woodcraft traditions. Follow the path back to the Great Elder Tree clearing.'},{id:'riverbend',name:'Riverbend',x:-16,z:169,color:'#e0d4bc',roof:'#4a7074',description:'Three cottages and a shared pottery table beside the Riverbend riverside. Inspired by the original village’s cottages and crafts; this layout is a prototype interpretation.'}];
  const homes=[],seats=[],commons=[{id:'riverbend',name:'Riverbend Pottery Courtyard',x:14,z:170},{id:'meadow',name:'Meadow Picnic Garden',x:-40,z:92},{id:'harbor',name:'Bluewater Terrace',x:40,z:92},{id:'woodland',name:'Woodland Lantern Circle',x:-25,z:122},{id:'eldergrove',name:'Eldergrove Woodland Table',x:-18,z:155}],root=new T.Group();root.name='Krownlandia residential villages';scene.add(root);
@@ -170,10 +171,11 @@ export function installVillages({scene,camera,colliders,pause,guideTo,getSouveni
  homeShortcut.onclick=guideHome;
  const nearest=atPosition((x,z)=>homes.find(h=>Math.abs(x-h.x)<4&&Math.abs(z-h.z)<3.6));
  function button(text,id,action){const b=document.createElement('button');b.textContent=text;b.id=id;b.onclick=action;return b;}
- const weaving=createMeadowWeaving(()=>dialog.open&&Array.from(body.children).includes(weaving)&&craftAllowed(),showThreads);
- const market=createMeadowMarket(()=>dialog.open&&Array.from(body.children).includes(market)&&craftAllowed(),()=>{pause();const c=commons.find(c=>c.id==='meadow');guideTo({x:c.x,z:c.z+5,name:c.name});dialog.close();},showProduce,()=>{const {x,z,name}=craftPlaces.find(p=>p.id==='meadow-loom');pause();guideTo({x,z,name});dialog.close();});
+ let setBaskets=[];
+ const weaving=createMeadowWeaving(()=>dialog.open&&Array.from(body.children).includes(weaving)&&craftAllowed(),showThreads,()=>setBaskets);
+ const market=createMeadowMarket(()=>dialog.open&&Array.from(body.children).includes(market)&&craftAllowed(),()=>{pause();const c=commons.find(c=>c.id==='meadow');guideTo({x:c.x,z:c.z+5,name:c.name});dialog.close();},(baskets,finished)=>{setBaskets=finished?baskets:[];weaving.clearComparison();showProduce(baskets,finished);},()=>{const {x,z,name}=craftPlaces.find(p=>p.id==='meadow-loom');pause();guideTo({x,z,name});dialog.close();});
  function openCraft(){const place=craftNear();if(!place||!canCraft()||dialog.open)return;craftContext=place.id;pause();title.textContent=place.name;const activity=place.id==='meadow-loom'?weaving:market;body.replaceChildren(activity);activity.open=true;dialog.showModal();activity.focusActivity();}
- dialog.addEventListener('close',()=>{if(craftContext){craftContext=null;const target=craftNear()&&canCraft()?$('#interact'):nav;if(target){target.hidden=false;target.focus();}}});
+ dialog.addEventListener('close',()=>{weaving.closeComparison();if(craftContext){craftContext=null;const target=craftNear()&&canCraft()?$('#interact'):nav;if(target){target.hidden=false;target.focus();}}});
  function homeAction(text,id,change,focusId=id){
   const control=button(text,id,()=>{
    if(!dialog.open||control.disabled||$('#'+id)!==control)return;
@@ -218,12 +220,21 @@ export function installVillages({scene,camera,colliders,pause,guideTo,getSouveni
 }
 
 // Prototype sampler inspired by the historical Meadowbrook textile tradition (PDF page 2).
-export function createMeadowWeaving(canUse,onChange=()=>{}){
+export function createMeadowWeaving(canUse,onChange=()=>{},getSetBaskets){
  const panel=document.createElement('details');panel.id='meadowWeaving';
  const summary=document.createElement('summary');summary.textContent='Meadowbrook weaving · practice sampler';
  const note=document.createElement('p');note.textContent='Inspired by Meadowbrook’s weaving and natural-dye traditions (historical document, page 2). This practice activity is a new interpretation, not the completed village. Your sampler lasts until reload; no points or keepsakes are awarded.';
  const preview=document.createElement('div');preview.className='weavingPreview';preview.setAttribute('aria-hidden','true');
  const status=document.createElement('p');status.id='weavingStatus';status.setAttribute('role','status');
+ const comparison=document.createElement('details');comparison.id='weaveMarketComparison';
+ const comparisonTitle=document.createElement('summary');comparisonTitle.textContent='Compare with your market baskets';
+ const comparisonNote=document.createElement('p');comparisonNote.textContent='Set the table at the market first. Apples suggest rose; carrots and leafy greens suggest gold. Weave one row per basket, then repeat the three rows.';
+ const check=document.createElement('button');check.type='button';check.id='weaveMarketCheck';check.textContent='Check against market baskets';
+ const result=document.createElement('p');result.id='weaveMarketResult';result.setAttribute('role','status');
+ check.onclick=()=>{if(getSetBaskets&&comparison.open&&panel.open&&canUse())result.textContent=compareMarketLoomRows(rows,getSetBaskets());};
+ comparison.append(comparisonTitle,comparisonNote,check,result);
+ panel.clearComparison=()=>{if(result.textContent)result.textContent='';};
+ panel.closeComparison=()=>{comparison.open=false;panel.clearComparison();};
  let rows=[],finished=false,repeatFrom=null;
  const controls=document.createElement('div');controls.className='weavingControls';
  const colors={rose:'#a94c75',gold:'#b48222'};
@@ -243,6 +254,7 @@ export function createMeadowWeaving(canUse,onChange=()=>{}){
  const restart=add('weaveRestart','Start a new sampler',()=>{rows=[];finished=false;repeatFrom=null;render();rose.focus();});
  function weave(color){rows.push(color);render();if(rows.length===6)finish.focus();}
  function render(){
+  panel.clearComparison();
   preview.replaceChildren();
   for(let r=0;r<6;r++){const row=document.createElement('div');row.className='weavingRow';for(let c=0;c<8;c++){const cell=document.createElement('span');cell.style.backgroundColor=rows[r]&&((r+c)%2===0)?colors[rows[r]]:'#e4d7b9';row.append(cell);}preview.append(row);}
   const hint=repeatFrom!==null&&!finished?' Repeated the first '+repeatFrom+(repeatFrom===1?' row.':' rows.') : '';
@@ -253,7 +265,7 @@ export function createMeadowWeaving(canUse,onChange=()=>{}){
  }
  panel.focusActivity=()=>{(finished?restart:rows.length===6?finish:rose).focus();};
  const guide=document.createElement('a');guide.href='/reports/village-craft-guide.html#meadowbrook';guide.target='_blank';guide.rel='noopener';guide.textContent='Try Meadowbrook weaving without 3D (new tab)';
- panel.append(summary,note,preview,status,controls,guide);render();return panel;
+ panel.append(summary,note,preview,status,controls);if(getSetBaskets)panel.append(comparison);panel.append(guide);render();return panel;
 }
 
 // The market concept is historical; these produce choices and activity are prototype additions.
