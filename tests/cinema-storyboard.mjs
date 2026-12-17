@@ -63,6 +63,23 @@ $('libraryClose').onclick();picker.value='1';picker.onchange();assert.equal(titl
 assert.equal(state(),baseline);
 console.log('PASS: both programs match their no-3D readings, preserve focus, block closed or distant changes, and leave progress unchanged.');
 
+const transcript=$('cinemaTranscript'),transcriptList=$('cinemaTranscriptList');
+assert(a.library.open());cinema.open=true;cinema.ontoggle();next.onclick();check(2,'Close');
+assert(!transcript.open);assert.equal(transcriptList.children.length,0);
+transcript.open=true;transcript.ontoggle();
+assert.deepEqual(transcriptList.children.map(item=>item.children.map(x=>x.textContent)),
+ frames.slice(0,3).map(([, , name,note,line])=>[name.split(' · ').at(-1),note,line]));
+check(2,'Close');
+picker.value='1';picker.onchange();
+assert.deepEqual(transcriptList.children.map(item=>item.children.map(x=>x.textContent)),
+ frames.slice(3).map(([, , name,note,line])=>[name.split(' · ').at(-1),note,line]));
+next.onclick();check(2,'Close');
+transcript.open=false;transcript.ontoggle();assert.equal(transcriptList.children.length,0);check(2,'Close');
+transcript.open=true;transcript.ontoggle();cinema.open=false;cinema.ontoggle();
+assert(!transcript.open);assert.equal(transcriptList.children.length,0);
+$('libraryClose').onclick();assert.equal(state(),baseline);
+console.log('PASS: optional transcripts share program text, preserve the current shot, reset on close and do not change progress.');
+
 assert.match(section,/<details id="shot-order" hidden>/);
 assert.match(section,/<label for="shot-program">Storyboard<\/label>/);
 const widgets = new Map();

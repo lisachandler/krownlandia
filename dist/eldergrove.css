@@ -3,3 +3,4 @@
 #eldergroveCraft{margin-top:1rem;border-top:1px solid #9c8969;padding-top:.7rem}#eldergroveCraft summary{cursor:pointer;font-weight:bold}#eldergroveCraft .woodPlaque{max-width:180px;margin:12px auto;padding:28px 16px;text-align:center;background:#b98856;color:#241b13;border:5px double #65482f;font-weight:bold}#eldergroveCraft .oval{border-radius:50%}#eldergroveCraft button:focus-visible,#eldergroveCraft summary:focus-visible{outline:3px solid #be8d27;outline-offset:3px}
 
 #eldergroveBenchStory{margin-block:.6rem}#eldergroveBenchStory summary{cursor:pointer;min-height:44px;align-content:center}#eldergroveBenchStory a{display:block;min-height:44px;align-content:center;color:#ffe8ad;text-underline-offset:.2em}#eldergroveBenchStory :focus-visible{outline:2px solid #ffe8ad;outline-offset:3px}
+#eldergroveBenchLayout{margin-block:.75rem}#eldergroveBenchLayout button[aria-pressed=true]{outline:2px solid #be8d27;outline-offset:-3px}

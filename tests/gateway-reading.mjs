@@ -106,7 +106,8 @@ assert.match(math,/@prabathsilva \(page 16\)/);
 const rounds=JSON.parse(fs.readFileSync('dist/magic-school.js','utf8').match(/const rounds=(.*?),choices=/)[1]);
 for(const [stones,dragons] of rounds){
  assert(math.includes('Share '+stones+' stones among '+dragons+' dragons.'));
- assert(math.includes('<p>'+(stones/dragons)+' stones each.'));
+ const left=stones%dragons;
+ assert(math.includes('<p>'+Math.floor(stones/dragons)+' stones each'+(left?', with '+left+' left over':'.')));
 }
 assert.match(math,/<details><summary>Check the bonus<\/summary><p>3 stones each, with 2 left over/);
 const rainbow=fs.readFileSync('dist/reports/rainbow-patterns.html','utf8');

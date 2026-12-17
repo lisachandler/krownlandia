@@ -5,7 +5,8 @@ function el(){return {children:[],attrs:{},set id(id){nodes.set(id,this)},append
 globalThis.document={createElement:el,head:el(),body:el()};
 const {installEldergrove}=await import('../dist/eldergrove.js');
 let seat=null,records=0;const camera=new T.PerspectiveCamera();camera.position.set(46,1.75,119);
-const grove=installEldergrove({scene:new T.Scene(),camera,colliders:[],pause(){},getCurrentSeat:()=>seat,rewards:{state:()=>({done:[],claims:[],saved:true}),recordEldergrove(){records++}}});
+const scene=new T.Scene(),colliders=[];
+const grove=installEldergrove({scene,camera,colliders,pause(){},getCurrentSeat:()=>seat,rewards:{state:()=>({done:[],claims:[],saved:true}),recordEldergrove(){records++}}});
 const n=id=>nodes.get('eldergrove'+id),click=id=>n('Craft-'+id).onclick();
 assert(grove.open());assert.equal(n('Craft').open,false);assert.equal(n('Craft').hidden,false);click('oval');assert.match(n('CraftStatus').textContent,/Step 1/);n('Craft').open=true;click('leaf');click('finish');assert.match(n('CraftStatus').textContent,/Step 1/);
 for(const shape of ['oval','square'])for(const motif of ['leaf','branches']){click(shape);assert.equal(n('Craft-'+shape).attrs['aria-pressed'],'true');click(motif);assert.equal(document.activeElement,n('Craft-finish'));click('finish');assert.match(n('CraftStatus').textContent,new RegExp('Finished: '+shape+' plaque with '+motif));const text=n('CraftStatus').textContent;click('oval');click('leaf');click('finish');assert.equal(n('CraftStatus').textContent,text);click('reset');assert.equal(document.activeElement,n('Craft-oval'));assert(n('CraftPreview').hidden);}
@@ -15,4 +16,37 @@ console.log('PASS four woodcraft designs, progression and repeat guards, focus, 
 const plan=n('BenchPlan');
 assert.equal(plan.href,'/reports/village-craft-guide.html#eldergrove-bench-plan');
 assert.equal(plan.target,'_blank');assert.equal(plan.rel,'noopener');
-assert(n('Craft').children.some(row=>row.children.includes(plan)));
+const layout=n('BenchLayout'),result=n('LayoutReport');
+assert(layout.children.some(row=>row.children.includes(plan)));
+assert(!layout.open);n('LayoutMiddle').onclick();assert.match(result.textContent,/Choose where/);
+layout.open=true;n('LayoutMiddle').onclick();assert.match(result.textContent,/Choose where/,'wrong topic cannot operate a hidden craft');
+n('Close').onclick();seat=grove.seats[2];assert(grove.open());
+assert(!layout.open);n('Craft').open=true;layout.open=true;
+for(const [position,feedback] of [['Near',/Middle and Far.*touch/],['Middle',/Near and Far.*separates/],['Far',/Near and Middle.*touch/]]){
+ n('Layout'+position).onclick();assert.match(result.textContent,feedback);
+ for(const name of ['Near','Middle','Far'])assert.equal(n('Layout'+name).attrs['aria-pressed'],String(name===position));
+}
+n('Close').onclick();n('LayoutMiddle').onclick();assert.match(result.textContent,/Near and Middle.*touch/);
+seat=null;camera.position.set(46,1.75,119);assert(grove.open());
+assert(!layout.open);assert.match(result.textContent,/Choose where/);
+n('Craft').open=true;layout.open=true;n('LayoutMiddle').onclick();assert.match(result.textContent,/separates/);
+assert.equal(records,0);assert.equal(grove.collection().length,0);
+console.log('PASS: all three imagined bench layouts, both access points, guard and reset, unchanged discovery and keepsakes.');
+
+const clearing=scene.getObjectByName('Eldergrove · Great Elder Tree clearing');
+const batches=clearing.children.filter(mesh=>mesh.isInstancedMesh);
+assert.deepEqual(batches.map(mesh=>mesh.count),[4,3,7,7,3,12,6,6]);
+assert(batches.every(mesh=>mesh.castShadow&&mesh.receiveShadow&&mesh.boundingSphere));
+assert.equal(clearing.children.filter(mesh=>mesh.geometry?.type==='TubeGeometry').length,7);
+assert.deepEqual(colliders.filter(c=>c.r),[{x:35,z:116,r:2.5},...[[23,129],[31,130],[43,130],[49,126],[49,112],[45,105],[28,106]].map(([x,z])=>({x,z,r:.45}))]);
+const transform=new T.Matrix4(),position=new T.Vector3(),orientation=new T.Quaternion(),scale=new T.Vector3();
+for(const [batch,idx,x,y,z,h] of [
+ [0,0,35,11.5,120,.75],[1,0,35+Math.sin(2*Math.PI/7)*4,11.5,116+Math.cos(2*Math.PI/7)*4,.75],
+ [2,0,23,3,129,1],[3,6,28,7,106,1],[4,2,33,2.3,123,1],
+ [5,0,24.4,.95,124.7,1],[6,0,24.4,1.2,124.7,1],[7,5,28.6,1.2,125.3,1]
+]){
+ batches[batch].getMatrixAt(idx,transform);transform.decompose(position,orientation,scale);
+ assert(position.distanceTo(new T.Vector3(x,y,z))<1e-5);
+ assert(scale.distanceTo(new T.Vector3(1,h,1))<1e-5);
+}
+console.log('PASS: eight scenery batches preserve 48 pieces, representative transforms, shadows, unique branches and tree clearances.');

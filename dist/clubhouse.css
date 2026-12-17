@@ -8,3 +8,4 @@
 #clubGolf{margin-block:12px}#clubGolf summary{cursor:pointer;min-height:44px;align-content:center}#clubGolf button{min-height:44px;white-space:normal}#clubGolf small,#clubGolf a{display:block;margin-block:6px}#clubGolf a{min-height:44px;align-content:center;text-underline-offset:.2em}#clubGolf :focus-visible{outline:3px solid #be8d27;outline-offset:3px}
 
 #crossingHint{min-height:44px}#crossingHint:focus-visible{outline:3px solid #be8d27;outline-offset:3px}
+#clubSewing .sewing-memory{display:flex;align-items:center;gap:.6em;min-height:44px;width:fit-content;margin:0 0 .35em;cursor:pointer}

@@ -15,3 +15,15 @@ for(const seat of garden.seats){
 a.camera.position.set(garden.boardPoint.x,1.75,garden.boardPoint.z);frame();assert(garden.open());assert(!$('#produceWater').hidden);assert($('#produceFindWater').hidden);$('#produceWater').onclick();assert(garden.watered);const done=JSON.stringify(a.getState().rewards);$('#produceWater').onclick();assert.equal(JSON.stringify(a.getState().rewards),done);assert.equal(a.getState().rewards.points,JSON.parse(progress).points);$('#produceClose').onclick();frame();
 const other=a.school.seats[0];a.camera.position.set(other.approach.x,1.75,other.approach.z);frame();assert(a.seating.sit());frame();assert(button.hidden);assert.equal(garden.open(),false);a.seating.stand();
 console.log('PASS: both garden benches, anchored notes, retained crop choice, modal guards, no remote watering, reachable care bench, explicit one-time watering and unrelated-seat exclusion.');
+const {Matrix4, Vector3, Quaternion, Euler}=await import('../dist/vendor/three.module.js');
+const batches=a.scene.getObjectByName('Community Produce Garden').children.filter(mesh=>mesh.name==='Produce Garden plant batch');
+assert.deepEqual(batches.map(mesh=>mesh.count),[9,27,9,9,9,9]);
+assert(batches.every(mesh=>mesh.isInstancedMesh&&mesh.castShadow&&mesh.receiveShadow&&mesh.boundingSphere));
+const m=new Matrix4(),position=new Vector3(),rotation=new Quaternion(),scale=new Vector3();
+for(const [group,i,x,y,z,tilt,height] of [[0,0,-45.25,.88,44.2,0,1],[1,0,-45.32,1.17,44.2,-.35,1],[2,0,-37.25,1.3,44.2,0,1],[3,0,-37.25,1.3,44.2,0,1],[4,0,-37.08,1.35,44.33,0,1],[5,8,-42.75,1,51.8,0,.65]]){
+ batches[group].getMatrixAt(i,m);m.decompose(position,rotation,scale);
+ assert(position.distanceTo(new Vector3(x,y,z))<1e-5);
+ assert(Math.abs(new Euler().setFromQuaternion(rotation).z-tilt)<1e-5);
+ assert(scale.distanceTo(new Vector3(1,height,1))<1e-5);
+}
+console.log('PASS: 72 plant pieces use six shared meshes with original representative poses and shadows.');

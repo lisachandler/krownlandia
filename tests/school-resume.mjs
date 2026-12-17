@@ -73,6 +73,15 @@ assert(!club.open);answer(1);assert.equal(msg.textContent,'');club.open=true;
 answer(0);assert.match(msg.textContent,/3 stones remain/);answer(2);assert.match(msg.textContent,/3 more stones/);
 for(const n of [4,3,6]){const i=[0,1,2].find(i=>Number(q('dragonMathChoice'+i).value)===n);answer(i);assert.match(msg.textContent,/equal share/);advance.onclick();assert.equal(document.activeElement,q('dragonMathChoice0'));}
 a.camera.position.x+=5;answer(1);assert.equal(msg.textContent,'');a.camera.position.x-=5;
+const chooseShare=n=>answer([0,1,2].find(i=>Number(q('dragonMathChoice'+i).value)===n));
+chooseShare(2);assert.match(msg.textContent,/6 stones remain.*larger share/);assert(advance.hidden);
+chooseShare(4);assert.match(msg.textContent,/2 more stones.*smaller share/);assert(advance.hidden);
+chooseShare(3);assert.match(msg.textContent,/2 stones remain.*aren’t enough for another full round/);assert(!advance.hidden);
+assert.equal(advance.textContent,'Start the puzzles again');
+advance.onclick();assert.equal(msg.textContent,'');assert.equal(advance.textContent,'Next puzzle');
+assert.equal(document.activeElement,q('dragonMathChoice0'));
+console.log('PASS: remainder puzzle distinguishes too few, too many and the maximum equal share, then replays.');
+
 q('schoolClose').onclick();answer(1);assert.equal(msg.textContent,'');a.school.open();assert(!club.open);assert.deepEqual(JSON.parse(exportBackup(localStorage)).data,data);
 button(0).onclick();button(1).onclick();assert.deepEqual(JSON.parse(localStorage.getItem(key)),[1,1,0]);assert(a.journal.items().find(i=>i.id==='school-first-star').inProgress);assert(!a.journal.items().find(i=>i.id==='school-first-star').owned);assert(document.querySelector('#schoolStatus').textContent.includes('saved for your next visit'));document.querySelector('#schoolClose').onclick();
 const baseline=a.getState().rewards.points,backup=parseBackup(exportBackup(localStorage)),copy=new Map(),storage={getItem:k=>copy.get(k),setItem:(k,v)=>copy.set(k,v),removeItem:k=>copy.delete(k)};restoreBackup(storage,backup);assert.deepEqual(JSON.parse(storage.getItem(key)),[1,1,0]);

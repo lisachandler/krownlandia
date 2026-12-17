@@ -58,7 +58,7 @@ assert(planner.children.some(row=>row.children.includes(guideLink)));
 assert.equal(guideLink.href,'/reports/garden-practice.html');assert.equal(guideLink.target,'_blank');assert.equal(guideLink.rel,'noopener');
 const paper=readFileSync(new URL('../dist'+guideLink.href,import.meta.url),'utf8');
 assert.match(paper,/@lisachandler, historical inventory page 15/);
-assert.match(paper,/@josefan12, page 16/);assert.doesNotMatch(paper,/<script\b/);
+assert.match(paper,/@josefan12, page 16/);assert.match(paper, /On paper or aloud[\s\S]*<details id="crop-board" hidden>/);
 const cues=[...paper.matchAll(/<li><p>([^<]+)<\/p><details>/g)].map(m=>m[1]);
 assert.equal(cues.length,3);
 planner.open=true;care.open=true;

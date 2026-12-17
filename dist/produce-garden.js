@@ -5,7 +5,40 @@ export function installProduceGarden({scene,camera,colliders,pause,rewards,getCu
  const add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o;};
  const box=(x,y,z,w,h,d,m,solid=false)=>{const o=add(new T.BoxGeometry(w,h,d),m,x,y,z);if(solid)colliders.push({x,z,w:w/2+.3,d:d/2+.3});return o;};
  box(-40,.08,49,16,.14,18,stone);box(-22,.065,54,23,.12,3,stone);
- for(const [x,z,kind] of [[-44,45,'carrot'],[-36,45,'tomato'],[-44,51,'greens']]){box(x,.42,z,4,.65,3,wood,true);box(x,.77,z,3.7,.08,2.7,soil);for(let i=0;i<9;i++){const px=x-1.25+(i%3)*1.25,pz=z-.8+Math.floor(i/3)*.8;if(kind==='carrot'){add(new T.ConeGeometry(.15,.4,8),orange,px,.88,pz);for(let j=0;j<3;j++){const leaf=box(px+(j-1)*.07,1.17,pz,.05,.42,.08,green);leaf.rotation.z=(j-1)*.35;}}else if(kind==='tomato'){box(px,1.3,pz,.055,1.1,.055,wood);add(new T.SphereGeometry(.25,9,7),green,px,1.3,pz);add(new T.SphereGeometry(.13,10,7),red,px+.17,1.35,pz+.13);}else{const plant=add(new T.SphereGeometry(.3,9,7),green,px,1,pz);plant.scale.y=.65;}}}
+ // Six shared plant shapes retain the original positions and shadow behavior.
+ const groups=[
+  [new T.ConeGeometry(.15,.4,8),orange,[]],
+  [new T.BoxGeometry(.05,.42,.08),green,[]],
+  [new T.BoxGeometry(.055,1.1,.055),wood,[]],
+  [new T.SphereGeometry(.25,9,7),green,[]],
+  [new T.SphereGeometry(.13,10,7),red,[]],
+  [new T.SphereGeometry(.3,9,7),green,[]]
+ ];
+ for(const [x,z,kind] of [[-44,45,'carrot'],[-36,45,'tomato'],[-44,51,'greens']]){
+  box(x,.42,z,4,.65,3,wood,true);box(x,.77,z,3.7,.08,2.7,soil);
+  for(let i=0;i<9;i++){
+   const px=x-1.25+(i%3)*1.25,pz=z-.8+Math.floor(i/3)*.8;
+   if(kind==='carrot'){
+    groups[0][2].push([px,.88,pz]);
+    for(let j=-1;j<=1;j++)groups[1][2].push([px+j*.07,1.17,pz,j*.35]);
+   }else if(kind==='tomato'){
+    groups[2][2].push([px,1.3,pz]);
+    groups[3][2].push([px,1.3,pz]);
+    groups[4][2].push([px+.17,1.35,pz+.13]);
+   }else groups[5][2].push([px,1,pz,0,.65]);
+  }
+ }
+ const transform=new T.Object3D();
+ for(const [geometry,material,plants] of groups){
+  const mesh=new T.InstancedMesh(geometry,material,plants.length);
+  mesh.name='Produce Garden plant batch';
+  mesh.castShadow=mesh.receiveShadow=true;
+  plants.forEach(([x,y,z,tilt=0,height=1],i)=>{
+   transform.position.set(x,y,z);transform.rotation.z=tilt;transform.scale.y=height;
+   transform.updateMatrix();mesh.setMatrixAt(i,transform.matrix);
+  });
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();root.add(mesh);
+ }
  function sign(lines,x,y,z,w,h){const c=document.createElement('canvas');c.width=1024;c.height=320;const ctx=c.getContext('2d');ctx.fillStyle='#294c36';ctx.fillRect(0,0,1024,320);ctx.fillStyle='#fff0c7';ctx.textAlign='center';lines.forEach((s,i)=>{ctx.font=(i?'32':'46')+'px Georgia';ctx.fillText(s,512,80+i*85);});const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;add(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,side:T.DoubleSide}),x,y,z);}
  sign(['COMMUNITY PRODUCE GARDEN','Grow · Care · Share','Original place idea: @lisachandler'],-40,3.2,40,12,2);for(const x of [-46,-34])box(x,1.55,40,.15,3.1,.15,wood,true);
  box(-37,1.1,51,3,.15,1.3,wood,true);for(const x of [-38,-36])box(x,.5,51,.12,1,.7,wood);add(new T.CylinderGeometry(.28,.28,.45,16),green,-37,1.42,51);const spout=add(new T.CylinderGeometry(.05,.07,.55,9),green,-36.6,1.45,51);spout.rotation.z=-.8;sign(['GARDEN CARE','Water the vegetable beds'],-37,2.15,51.05,3.8,1);

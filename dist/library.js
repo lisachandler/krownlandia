@@ -42,6 +42,10 @@ export function installLibrary({scene,camera,colliders,pause,rewards,getNearbyPl
  const desc=cineNode('p','cinemaDescription',''),caption=cineNode('p','cinemaCaption','');
  const prev=cineNode('button','cinemaPrev','Previous shot'),next=cineNode('button','cinemaNext','Next shot');prev.type=next.type='button';
  const controls=cineNode('div','cinemaControls','');controls.append(prev,next);
+ const transcript=cineNode('details','cinemaTranscript','');
+ const transcriptTitle=cineNode('summary','cinemaTranscriptTitle','Read all three shots here');
+ const transcriptList=cineNode('ol','cinemaTranscriptList','');
+ transcript.append(transcriptTitle,transcriptList);
  const plazaShots=[
  ['Wide','A wide oval basin surrounds the fountain’s stacked tiers.','From the plaza, the basin looks wide enough to hold the sky.','<ellipse cx="120" cy="90" rx="98" ry="17"/><ellipse cx="120" cy="88" rx="87" ry="11"/><path d="M114 86V68q-29-2-32-12h76q-3 10-32 12v18M116 55V40q-15-1-18-8h44q-3 7-18 8v15"/><path class="spray" d="M120 31Q94 1 71 72m49-41q26-30 49 41"/>'],
  ['Close','A curved stream breaks into small beads. A single drop hangs over the rim.','Up close, the arc breaks into beads. One hangs above the rim.','<path class="spray" d="M-8 114Q54-12 128 34"/><g fill="#b6eff1" stroke="none"><circle cx="143" cy="42" r="3"/><circle cx="156" cy="53" r="2.5"/><path d="M177 61q-12 17 0 19q12-2 0-19"/></g><path d="M122 109q64-20 132-17"/>'],
@@ -61,24 +65,38 @@ export function installLibrary({scene,camera,colliders,pause,rewards,getNearbyPl
  }
  function moveShot(step){if(!canWatch())return;const i=shot+step;if(i<0||i>=programs[programIndex].shots.length)return;drawShot(i);if(next.disabled)prev.focus();else if(prev.disabled)next.focus();}
  prev.onclick=()=>moveShot(-1);next.onclick=()=>moveShot(1);
+ function drawTranscript(){
+  if(!transcript.open||!canWatch()){transcriptList.replaceChildren();return;}
+  const {title,shots}=programs[programIndex];
+  transcriptList.setAttribute('aria-label',title+' · all shots');
+  transcriptList.replaceChildren(...shots.map(([scale,description,line])=>{
+   const item=document.createElement('li');
+   const heading=document.createElement('strong');heading.textContent=scale;
+   const text=document.createElement('p');text.textContent=description;
+   const quote=document.createElement('p');quote.className='cinema-transcript-caption';quote.textContent=line;
+   item.append(heading,text,quote);return item;
+  }));
+ }
+ transcript.ontoggle=drawTranscript;
+ function resetTranscript(){transcript.open=false;transcriptList.replaceChildren();}
  function selectProgram(i){
   programIndex=i;picker.value=String(i);
   const program=programs[i];film.textContent=program.title;
   paperStoryboard.href='reports/arts-sampler.html#'+program.anchor;
-  drawShot(0);
+  drawShot(0);if(transcript.open)drawTranscript();
  }
  picker.onchange=()=>{
   const i=programs.findIndex((_,index)=>picker.value===String(index));
   if(!canWatch()||i<0){picker.value=String(programIndex);return;}
   if(i!==programIndex)selectProgram(i);
  };
- cinema.ontoggle=()=>{if(cinema.open&&canWatch()){selectProgram(0);}else if(!cinema.open&&dialog.open&&cinemaWasOpen){summary.focus();}cinemaWasOpen=cinema.open;};
+ cinema.ontoggle=()=>{if(cinema.open&&canWatch()){selectProgram(0);}else if(!cinema.open){resetTranscript();if(dialog.open&&cinemaWasOpen)summary.focus();}cinemaWasOpen=cinema.open;};
  let cinemaWasOpen=false;
  const sampler=cineNode('a','cinemaArtsSampler','Try your own three-shot story (new tab)');
  sampler.href='reports/arts-sampler.html#storyboard';sampler.target='_blank';sampler.rel='noopener';
  const paperStoryboard=cineNode('a','cinemaPaperStoryboard','Read all three shots without 3D (new tab)');
  paperStoryboard.href='reports/arts-sampler.html#drop-in-the-plaza';paperStoryboard.target='_blank';paperStoryboard.rel='noopener';
- cinema.append(summary,pickerLabel,picker,film,label,frameArt,desc,caption,controls,cineNode('small','cinemaCredit','KROWN Cinema idea: @laloreto. Storyboard and drawings created for this park prototype.'),paperStoryboard,sampler);
+ cinema.append(summary,pickerLabel,picker,film,label,frameArt,desc,caption,controls,transcript,cineNode('small','cinemaCredit','KROWN Cinema idea: @laloreto. Storyboard and drawings created for this park prototype.'),paperStoryboard,sampler);
  const seasons=cineNode('details','librarySeasons','');
  const seasonsTitle=cineNode('summary','librarySeasonsTitle','Four Seasons · illustrated exhibit');
  const seasonsCredit=cineNode('p','librarySeasonsCredit','Four Seasons idea: @Jauregui9821, page 15. These four views of an imagined park path are new illustrations for the prototype.');
@@ -101,6 +119,6 @@ export function installLibrary({scene,camera,colliders,pause,rewards,getNearbyPl
  const seasonReading=cineNode('a','seasonReading','Compare all four seasons without 3D (new tab)');seasonReading.href='reports/four-seasons.html';seasonReading.target='_blank';seasonReading.rel='noopener';
  seasons.append(seasonsTitle,seasonsCredit,seasonChoices,seasonArt,seasonCaption,seasonReading);showSeason(0);
  const nearby=document.createElement('details');nearby.id='libraryNearby';const nearbyTitle=document.createElement('summary');nearbyTitle.textContent='Explore nearby';const nearbyList=document.createElement('div');nearby.append(nearbyTitle,nearbyList);const report=document.createElement('details');report.id='libraryReport';const reportTitle=document.createElement('summary');reportTitle.textContent='Krownlandia project reports';const reportInfo=document.createElement('p');reportInfo.textContent='November 5, 2026 · Version 247 · Five-page project summary. Includes built places, visitor features, community credits and work still to verify.';const reportLink=document.createElement('a');reportLink.id='libraryReportLink';reportLink.href='reports/krownlandia-built-so-far.pdf';reportLink.target='_blank';reportLink.rel='noopener';reportLink.textContent='Open project summary (PDF, new tab)';report.append(reportTitle,reportInfo,reportLink);for(const [id,path,label] of [['libraryOpenSource','open-source-resources.html','Krownlandia: Open source resources'],['libraryRoadmap','yet-to-build.html','Krownlandia: Yet to build'],['libraryReadingShelf','reading-shelf.html','Reading Shelf · activities without 3D'],['libraryTextReadings','alexandria-readings.html','Read the three community chapters without 3D']]){const link=document.createElement('a');link.id=id;link.href='reports/'+path;link.target='_blank';link.rel='noopener';link.textContent=label+' (new tab)';report.append(link);}dialog.replaceChildren(title,credit,tabs,nextReading,story,status,claim,cinema,seasons,report,nearby,actions);
- function refreshNearby(){cinemaWasOpen=false;cinema.open=false;seasons.open=false;showSeason(0);report.open=false;nearby.open=false;nearbyList.replaceChildren();for(const point of getNearbyPlaces()){const button=document.createElement('button');button.id='libraryWalk-'+point.id;button.textContent='Walk to '+point.name;button.onclick=()=>{if(!canRead()||!dialog.open)return;pause();rewards.guideToPoint({x:point.x,z:point.z,name:point.name});dialog.close();};nearbyList.append(button);}nearby.hidden=nearbyList.children.length===0;}
+ function refreshNearby(){cinemaWasOpen=false;cinema.open=false;resetTranscript();seasons.open=false;showSeason(0);report.open=false;nearby.open=false;nearbyList.replaceChildren();for(const point of getNearbyPlaces()){const button=document.createElement('button');button.id='libraryWalk-'+point.id;button.textContent='Walk to '+point.name;button.onclick=()=>{if(!canRead()||!dialog.open)return;pause();rewards.guideToPoint({x:point.x,z:point.z,name:point.name});dialog.close();};nearbyList.append(button);}nearby.hidden=nearbyList.children.length===0;}
  return {seats,deskPoint,terracePoint,progress:()=>({count:owned()?3:seen().size}),collection:()=>owned()?[{id:'alexandria-bookmark',name:'Alexandria Bookmark',color:'#d4ad54'}]:[],open(){if(!canRead()||dialog.open)return false;pause();const unread=[0,1,2].find(i=>!seen().has(i));if(!owned()&&unread!==undefined)page=unread;rewards.recordLibraryPage(page);render();refreshNearby();dialog.showModal();return true;},get near(){return near()},get isOpen(){return dialog.open}};
 }
