@@ -29,7 +29,8 @@ assert.deepEqual(stageDescriptions.map(([name])=>name),['Ring','Pairs','Krown'])
 assert.deepEqual([...fountainScore.matchAll(/<li><b>([^:]+):<\/b> ([^<]+)<\/li>/g)].map(match=>match.slice(1)),stageDescriptions);
 assert.match(fountainScore,/@thebrainchild0x in the historical inventory \(page 15\)/);
 assert.match(fountainScore,/On paper or aloud/);
-assert.doesNotMatch(fountainScore,/<(?:script|button|input|canvas|video|audio)\b/);
+assert.match(fountainScore,/<details id="fountain-editor" hidden>/);
+assert.doesNotMatch(fountainScore,/<(?:script|input|canvas|video|audio)\b/);
 assert.match(rewardsSource,/scoreGuide.innerHTML='<a href="\/reports\/arts-sampler.html#fountain-score" target="_blank" rel="noopener">[^<]+<\/a>';score.append\(scoreGuide\)/);
 const framing=arts.match(/<section aria-labelledby="framing">([\s\S]*?)<\/section>/)[1];
 assert.match(framing,/Krown Photo Studio, credited to @AlexHM in the historical inventory \(page 10\)/);
@@ -38,7 +39,7 @@ assert.doesNotMatch(framing,/<script|<input|<canvas|<img/);
 
 assert.match(arts,/@michaelnottoli in the historical inventory \(page 13\)/);
 assert.match(arts,/<details id="artsSketchpad" hidden>/);
-assert.deepEqual([...arts.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m=>m[1]),['arts-sketchpad.js','shot-order.js']);
+assert.deepEqual([...arts.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m=>m[1]),['arts-sketchpad.js','shot-order.js','fountain-editor.js']);
 assert.doesNotMatch(arts,/<iframe\b|https?:\/\//i);
 assert.match(fs.readFileSync('dist/reports/first-visit.html','utf8'),/href="arts-sampler.html"/);
 assert.match(arts,/href="art-gallery.html"/);
@@ -317,12 +318,12 @@ const bulletin=fs.readFileSync('dist/reports/community-bulletin.html','utf8');
 assert.match(bulletin,/<h2 id="issue-dec-1">Park updates for <time datetime="2026-12-01">/);
 assert.match(bulletin,/<h2 id="issue-dec-10">Park updates for <time datetime="2026-12-10">/);
 const olderIssues=bulletin.match(/<details><summary>Earlier notices[^<]*<\/summary>([\s\S]+?)<\/details>/)?.[1];
-assert(olderIssues?.includes('2026-12-10')&&olderIssues.includes('2026-12-01')&&olderIssues.includes('2026-11-25')&&olderIssues.includes('From the November 22 bulletin'));
+assert(olderIssues?.includes('2026-12-15')&&olderIssues.includes('2026-12-10')&&olderIssues.includes('2026-12-01')&&olderIssues.includes('2026-11-25')&&olderIssues.includes('From the November 22 bulletin'));
 assert.match(bulletin,/“Post News #KrownlandiaNews,” credited to @lisachandler on page 16/);
 assert.doesNotMatch(bulletin,/<(?:script|form|iframe|video|audio)\b|https?:\/\//i);
-const currentIssue=bulletin.match(/<section aria-labelledby="issue-dec-15">([\s\S]+?)<\/section>/)[1];
+const currentIssue=bulletin.match(/<section aria-labelledby="issue-dec-17">([\s\S]+?)<\/section>/)[1];
 const issueLinks=[...currentIssue.matchAll(/href="([\w-]+\.(?:html|pdf))(?:#([\w-]+))?"/g)];
-assert.deepEqual(issueLinks.map(([,file,anchor])=>file+(anchor?'#'+anchor:'')),['village-tram-guide.html#tram-after-arrival','town-square-pace.html#pace-short','village-craft-guide.html#riverbend-baskets','village-craft-guide.html#stonehearth','pines-story-workshop.html']);
+assert.deepEqual(issueLinks.map(([,file,anchor])=>file+(anchor?'#'+anchor:'')),['village-craft-guide.html#stonehearth-arch','village-craft-guide.html#eldergrove-bench-plan','village-craft-guide.html#sewing-club','arts-sampler.html#storyboard','dragon-sharing.html']);
 for(const [,file,anchor] of issueLinks){
  const target=fs.readFileSync('dist/reports/'+file);
  if(anchor)assert(target.toString('utf8').includes('id="'+anchor+'"'));

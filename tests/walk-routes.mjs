@@ -93,13 +93,19 @@ assert($('#communityWalk').children.some(node=>node.textContent?.includes('@Alex
 const photoStops=a.communityWalk.stops;
 const photoGuide=readFileSync('dist/reports/arts-sampler.html','utf8');
 const photoList=photoGuide.match(/<dl id="photo-walk-stops">([\s\S]*?)<\/dl>/)[1];
-const describedStops=[...photoList.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+) <small>([^<]+)<\/small><\/dd>/g)].map(match=>match.slice(1));
+const describedStops=[...photoList.matchAll(/<dt id="[^"]+">([^<]+)<\/dt><dd>([^<]+) <small>([^<]+)<\/small><\/dd>/g)].map(match=>match.slice(1));
 assert.deepEqual(describedStops,photoStops.map(stop=>[stop.name,stop.description,stop.credit]));
 assert.deepEqual(photoStops.map(stop=>stop.id),['photo-garden','photo-terrace','photo-bridge']);
 assert.deepEqual(photoStops.map(stop=>stop.credit.split(' · ')[1]),['@lisachandler','@Jauregui9821','@ed033']);
 for(const id of ['Progress','Next','Rewards','Ready','Filters'])assert($('#communityWalk'+id).hidden,id);
 let previous={x:2,z:28};
 for(const stop of photoStops){
+ const link=$('#communityWalkStopGuide-'+stop.id);
+ assert.equal(link.href,'/reports/arts-sampler.html#'+stop.id);
+ assert(photoList.includes('<dt id="'+stop.id+'">'+stop.name+'</dt>'));
+ assert.equal(link.rel,'noopener');assert.equal(link.target,'_blank');
+ assert.match(link.textContent,/prompt \(new tab\)/);
+ assert.equal(link.onclick,undefined);
  assert(!a.blocked(stop.point.x,stop.point.z));
  assert(planner.route(previous,stop.point).length,'Photo Walk reaches '+stop.name);
  $('#communityWalkGo-'+stop.id).onclick();assert(!a.communityWalk.isOpen);

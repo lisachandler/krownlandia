@@ -51,6 +51,11 @@ export function installCommunityWalk({pause,rewards,stops,routes=[],getLounges=(
    const card=document.createElement('article'),heading=document.createElement('h3'),text=document.createElement('p'),credit=document.createElement('p');
    heading.textContent=(i+1)+'. '+stop.name;text.textContent=stop.description;credit.textContent=stop.credit;credit.className='walk-credit';
    card.append(heading,text,credit,resultButton('Walk here','communityWalkGo-'+stop.id,()=>guide(stop),'Walk to '+stop.name));
+   if(stop.readingGuide){
+    const prompt=document.createElement('a');prompt.id='communityWalkStopGuide-'+stop.id;prompt.className='walk-stop-guide';
+    prompt.href=stop.readingGuide;prompt.target='_blank';prompt.rel='noopener';prompt.textContent=stop.readingLabel+' (new tab)';
+    card.append(prompt);
+   }
    if(stop.detour){
     const detour=stop.detour,details=document.createElement('details');details.id='communityWalkDetour-'+detour.id;
     const summary=document.createElement('summary');summary.textContent='Optional stop: '+detour.name;

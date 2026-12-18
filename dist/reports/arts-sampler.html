@@ -14,7 +14,8 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 .storyboardFrames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}.storyboardFrames figure{margin:0;break-inside:avoid}.storyboardFrames svg{display:block;width:100%;height:auto;background:#192b3b;color:#f3d597;border-radius:.4rem}.storyboardFrames .spray{stroke:#b6eff1}.storyboardFrames figcaption span{display:block;margin-block:.3rem}
 #photo-walk-stops dt{font-weight:bold}#photo-walk-stops dd{margin:0 0 .65rem;break-inside:avoid}#photo-walk-stops small{display:block}
 #shot-order summary{cursor:pointer;font-weight:bold;padding:.5rem 0}#shot-order label{display:block}#shot-order button,#shot-order select{font:inherit;min-height:2.75rem}#shot-order button{margin:.25rem}#shot-order :focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:white;color:black}main{padding:0}.storyboardFrames svg{background:white;color:#142535}.storyboardFrames .spray,.storyboardFrames svg [fill="#b6eff1"]{stroke:#142535}h2{break-after:avoid}li{break-inside:avoid}nav,footer,#artsSketchpad,#shot-order{display:none}}
+#fountain-editor summary{cursor:pointer;font-weight:bold}#fountain-editor label{display:block}#fountain-editor button,#fountain-editor select{font:inherit;min-height:2.75rem}
+@media print{:root{background:white;color:black}main{padding:0}.storyboardFrames svg{background:white;color:#142535}.storyboardFrames .spray,.storyboardFrames svg [fill="#b6eff1"]{stroke:#142535}h2{break-after:avoid}li{break-inside:avoid}nav,footer,#artsSketchpad,#shot-order,#fountain-editor{display:none}}
 </style>
 </head>
 <body>
@@ -116,20 +117,29 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <h3 id="photo-walk-views">Three Photo Walk viewpoints</h3>
 <p>Try any of these places in <b>Community Walk → Photo Walk</b>, or picture them here and describe or sketch each frame. You do not need a camera or the 3D park.</p>
 <dl id="photo-walk-stops">
-<dt>Community Office Garden</dt><dd>Try a wide view: put a path or garden edge in the foreground to lead the eye into the scene. <small>Original place idea · @lisachandler</small></dd>
-<dt>Library of Alexandria reading terrace</dt><dd>Try a detail: pick one shape or texture on the terrace. Move or turn to leave some space around it. <small>Original Library idea · @Jauregui9821</small></dd>
-<dt>Krown Bridge west-bank lookout</dt><dd>Try a layered view: choose something near you, something across the water, and a feature farther back. <small>Original bridge idea · @ed033</small></dd>
+<dt id="photo-garden">Community Office Garden</dt><dd>Try a wide view: put a path or garden edge in the foreground to lead the eye into the scene. <small>Original place idea · @lisachandler</small></dd>
+<dt id="photo-terrace">Library of Alexandria reading terrace</dt><dd>Try a detail: pick one shape or texture on the terrace. Move or turn to leave some space around it. <small>Original Library idea · @Jauregui9821</small></dd>
+<dt id="photo-bridge">Krown Bridge west-bank lookout</dt><dd>Try a layered view: choose something near you, something across the water, and a feature farther back. <small>Original bridge idea · @ed033</small></dd>
 </dl>
 <p>Compare your three frames. Which one tells someone how to find the place? Which detail would they miss in the wider view?</p>
 </section>
 <section aria-labelledby="fountain-score"><h2 id="fountain-score">Rearrange a fountain score</h2>
 <p>Dancing Fountain is credited to @thebrainchild0x in the historical inventory (page 15). The sequence below was made for the prototype at the existing Royal Plaza Fountain.</p>
-<ol>
+<ol id="fountain-patterns">
 <li><b>Ring:</b> Low arcs spread evenly around the rim.</li>
 <li><b>Pairs:</b> Opposite arcs rise together, with low gaps between them.</li>
 <li><b>Krown:</b> Four high points alternate with lower arcs.</li>
 </ol>
 <p>On paper or aloud, choose a new order. Use each pattern once. Which ending would feel quieter: Krown followed by Ring, or Ring followed by Krown? Describe what changes in the height and spacing of the arcs. There is no right answer and no timer.</p>
+<details id="fountain-editor" hidden>
+<summary>Compare two endings without playback</summary>
+<p>Choose the opening. Then swap the last two patterns and compare how the score ends.</p>
+<label for="fountain-opening">Opening pattern</label>
+<select id="fountain-opening"><option value="0">Ring</option><option value="1">Pairs</option><option value="2">Krown</option></select>
+<button type="button" id="fountain-swap">Swap the last two patterns</button>
+<p id="fountain-order" role="status" aria-atomic="true"></p>
+<ol id="fountain-preview" aria-label="Your fountain score"></ol>
+</details>
 <p>In the 3D park, open <b>Dancing Fountain</b> at the Royal Plaza Fountain station to read the illustrated score. Playback there is optional and respects the still-water setting.</p>
 </section>
 <p>These prompts and examples are new interpretations for the prototype. The historical inventory records the names and credits, not these exercises.</p>
@@ -138,5 +148,6 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a> · <a href="../">Return to Krownlandia Gateway</a> · <a href="first-visit.html#without-3d">More ways to explore without 3D</a></p></footer>
 </main>
 <script type="module" src="arts-sketchpad.js"></script><script type="module" src="shot-order.js"></script>
+<script type="module" src="fountain-editor.js"></script>
 </body>
 </html>

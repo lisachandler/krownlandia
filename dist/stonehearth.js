@@ -46,7 +46,7 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  const archActive=()=>dialog.open&&arch.open&&near()&&canUse();
  function showArch(note=''){
   for(const [i,step] of steps.entries())archButtons[i].setAttribute('aria-disabled',String(placed.has(step.id)));
-  archReset.setAttribute('aria-disabled',String(!placed.size));
+  for(const control of [archUndo,archReset])control.setAttribute('aria-disabled',String(!placed.size));
   const remaining=steps.filter(step=>!placed.has(step.id)&&step.needs.every(id=>placed.has(id))).map(step=>step.label);
   const recap=steps.filter(step=>placed.has(step.id)).map(step=>step.label);
   archStatus.textContent=(note?note+' ':'')+(placed.has('lift')?'Model arch complete.':'Next: '+remaining.join(' or ')+'.')+(recap.length?' Steps done: '+recap.join('; ')+'.':'');
@@ -60,10 +60,17 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
   };
   archButtons.push(b);archControls.append(b);
  }
+ const archUndo=document.createElement('button');archUndo.id='stonehearthArch-undo';archUndo.type='button';archUndo.textContent='Undo last step';
+ archUndo.onclick=()=>{
+  if(!archActive()||!placed.size)return;
+  const last=[...placed].at(-1);
+  placed.delete(last);showArch('Last step undone: '+steps.find(step=>step.id===last).label+'.');
+  if(!placed.size)archButtons[0].focus();
+ };
  const archReset=document.createElement('button');archReset.id='stonehearthArch-reset';archReset.type='button';archReset.textContent='Start the model again';
  archReset.onclick=()=>{if(!archActive()||!placed.size)return;placed.clear();showArch();archButtons[0].focus();};
  const paper=document.createElement('a');paper.id='stonehearthArchPaper';paper.href='reports/village-craft-guide.html#stonehearth-arch';paper.target='_blank';paper.rel='noopener';paper.textContent='Try the paper or spoken model (new tab)';
- arch.append(archTitle,archHelp,archControls,archStatus,archReset,paper);showArch();
+ arch.append(archTitle,archHelp,archControls,archStatus,archUndo,archReset,paper);showArch();
  const close=document.createElement('button');close.id='stonehearthClose';close.textContent='Return to the courtyard';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{pause();document.querySelector('#interact')?.focus();});
  panel.append(summary,help,tiles,controls,status,mirrorStatus);dialog.append(title,note,panel,arch,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='stonehearth.css';document.head.append(css);render();
  return {point,bounds,root,get near(){return near()},get isOpen(){return dialog.open},open(){if(!near()||!canUse()||dialog.open||document.querySelector('dialog[open]')?.open)return false;pause();panel.open=false;arch.open=false;dialog.showModal();close.focus();return true;}};

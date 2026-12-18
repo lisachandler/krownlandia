@@ -14,13 +14,14 @@ for(const [type,id,label] of [['shape','bowl','Bowl'],['shape','vase','Vase'],['
  assert(control.includes('<option value="'+id+'">'+label+'</option>'));
  assert(river.includes("['"+id+"','"+label+"']"));
 }
-assert.match(river,/potteryGuide.href='\/reports\/village-craft-guide.html#riverbend-pottery'/);
+assert.match(river,/potteryGuideBase='\/reports\/village-craft-guide.html#riverbend-pottery'/);
 assert.match(page,/src="riverbend-pottery.js"/);
 assert.match(page,/@media print[^\n]+#pottery-practice/);
 const element=()=>({hidden:true,value:'',textContent:'',attrs:{},events:{},addEventListener(k,f){this.events[k]=f},setAttribute(k,v){this.attrs[k]=v}});
 const names=['practice','shape','pattern','profile','band','description'];
 const els=Object.fromEntries(names.map(n=>['pottery-'+n,element()]));
 globalThis.document={getElementById:id=>els[id]};
+globalThis.location={hash:'#riverbend-pottery'};
 Object.defineProperty(globalThis,'localStorage',{get(){throw Error('preview used storage')}});
 globalThis.fetch=()=>{throw Error('preview used network')};
 const [panel,shape,pattern,profile,band,description]=names.map(n=>els['pottery-'+n]);
@@ -45,3 +46,18 @@ assert.match(description.textContent,/Tall, narrow-necked vase with a band of ri
 console.log('PASS: four combinations agree with park choices; text, no-JavaScript fallback and no storage or network verified.');
 
 assert.match(river, /basketGuide.href='\/reports\/village-craft-guide.html#riverbend-baskets'/);
+
+for(const pickedShape of ['bowl','vase'])for(const pickedPattern of ['waves','dots']){
+ const id='riverbend-pottery-'+pickedShape+'-'+pickedPattern;
+ assert(section.includes('id="'+id+'"'));
+ location.hash='#'+id;panel.open=false;shape.value='bowl';pattern.value='waves';
+ await import('../dist/reports/riverbend-pottery.js?'+id);
+ assert(panel.open&&!panel.hidden);
+ assert.equal(shape.value,pickedShape);assert.equal(pattern.value,pickedPattern);
+ assert.equal(profile.attrs.d,pickedShape==='bowl'?bowl:vase);
+ assert.equal(band.attrs.d,pickedPattern==='waves'?waves:dots);
+}
+location.hash='#riverbend-pottery-vase-unknown';panel.open=false;shape.value='bowl';pattern.value='waves';
+await import('../dist/reports/riverbend-pottery.js?invalid-link');
+assert(!panel.open);assert.equal(shape.value,'bowl');assert.equal(pattern.value,'waves');
+console.log('PASS: each park design opens the matching guide preview; plain or invalid links do not open it.');

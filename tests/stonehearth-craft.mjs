@@ -49,6 +49,12 @@ for(const sides of [['left','right'],['right','left']]){
  archStep('key').onclick();assert.match(archStatus.textContent,/Next: Remove the stand/);
  archStep('lift').onclick();assert.match(archStatus.textContent,/^Model arch complete/);
  assert(ids.every(id=>archStep(id).attrs['aria-disabled']==='true'));
+ archStep('undo').onclick();assert.match(archStatus.textContent,/Last step undone: Remove the stand.*Next: Remove the stand/);
+ archStep('undo').onclick();assert.match(archStatus.textContent,/Next: Add the keystone/);
+ archStep('undo').onclick();assert.equal(archStep(sides[0]).attrs['aria-disabled'],'true');
+ assert.equal(archStep(sides[1]).attrs['aria-disabled'],'false');
+ assert.equal(archStep('stand').attrs['aria-disabled'],'true');
+
  archStep('reset').onclick();assert.equal(archStatus.textContent,startMessage);assert.equal(document.activeElement,archStep('stand'));
 }
 assert.equal(status(),before);assert.equal(a.root.children.length,meshes);assert.equal(colliders.length,3);
@@ -61,9 +67,9 @@ const local = () => {
  const node=el(),handlers={};node.addEventListener=(type,fn)=>{handlers[type]=fn;};
  node.fire=type=>handlers[type]();return node;
 };
-const disclosure=local(),controls=local(),message=local(),restart=local();
+const disclosure=local(),controls=local(),message=local(),restart=local(),undo=local();
 disclosure.hidden=true;disclosure.open=false;
-const pageNodes={'guide-arch':disclosure,'guide-arch-controls':controls,'guide-arch-status':message,'guide-arch-reset':restart,
+const pageNodes={'guide-arch':disclosure,'guide-arch-controls':controls,'guide-arch-status':message,'guide-arch-reset':restart,'guide-arch-undo':undo,
  stonehearthArchSequence:{children:ordered.map(textContent=>({textContent}))}};
 globalThis.document={getElementById:id=>pageNodes[id],createElement:local};
 await import('../dist/reports/stonehearth-arch.js');
@@ -84,6 +90,16 @@ for(const pair of [[1,2],[2,1]]){
  assert.match(message.textContent,/^Model arch complete/);
  assert(steps.every(step=>step.attrs['aria-disabled']==='true'));
  assert(message.textContent.includes(ordered[pair[0]]+'; '+ordered[pair[1]]));
+ undo.fire('click');assert.match(message.textContent,/Last step undone: Remove the stand/);
+ undo.fire('click');undo.fire('click');
+ assert.equal(steps[pair[0]].attrs['aria-disabled'],'true');
+ assert.equal(steps[pair[1]].attrs['aria-disabled'],'false');
+ undo.fire('click');
+ assert.equal(steps[0].attrs['aria-disabled'],'true');
+ undo.fire('click');
+ assert.equal(document.activeElement,steps[0]);
+ assert.equal(undo.attrs['aria-disabled'],'true');
+ choose(0);
  restart.fire('click');assert.equal(message.textContent,empty);
  assert.equal(document.activeElement,steps[0]);
 }

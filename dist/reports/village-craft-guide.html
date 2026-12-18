@@ -15,7 +15,8 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 #cast-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#cast-practice button{font:inherit;min-height:2.75rem}#cast-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #stitch-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#stitch-practice button{font:inherit;min-height:2.75rem}#stitch-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#stitch-practice button[aria-disabled="true"]{opacity:.65}
 #guide-arch summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#guide-arch-controls{display:flex;flex-wrap:wrap;gap:.5rem}#guide-arch button{font:inherit;min-height:2.75rem}#guide-arch button[aria-disabled="true"]{opacity:.68}#guide-arch :focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#guide-arch,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}}
+#plaque-practice summary{font-weight:bold;cursor:pointer;min-height:2.75rem;align-content:center}#plaque-practice label{display:block;font-weight:bold}#plaque-practice select{font:inherit;min-height:2.75rem;max-width:100%}#plaque-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#plaque-sketch{display:block;width:min(100%,10rem);height:auto;margin:.5rem 0}
+@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#guide-arch,#plaque-practice,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}#sewing-paper-pattern[hidden]{display:block}}
 </style>
 </head>
 <body>
@@ -58,10 +59,11 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <section id="riverbend"><h2>Riverbend: pottery and baskets</h2>
 <p>The recorded Riverbend village description includes pottery and woven baskets (page 3). In the park, <b>Discover Riverbend</b> offers both practices.</p>
 <p><a href="#riverbend-pottery">Go to pottery practice</a> · <a href="#riverbend-baskets">Go to basket practice</a></p>
-<h3 id="riverbend-pottery">Pottery: shape and decoration</h3>
+<h3 id="riverbend-pottery">Pottery: shape and decoration<span id="riverbend-pottery-bowl-waves" aria-hidden="true"></span><span id="riverbend-pottery-bowl-dots" aria-hidden="true"></span><span id="riverbend-pottery-vase-waves" aria-hidden="true"></span><span id="riverbend-pottery-vase-dots" aria-hidden="true"></span></h3>
 <p><b>Try it on paper or aloud:</b> Choose a bowl or a vase. Give it a repeating band of dots or waves. Say the shape first, then the decoration, so someone else can sketch your design.</p>
+<p>At Riverbend’s workshop, choose <b>Revise this piece</b> after finishing to keep the shape and decoration as a starting point. Try changing just one and finishing again.</p>
 <details id="pottery-practice" hidden><summary>Preview a pottery design</summary>
-<p>Choose a shape and a band of decoration. The sketch and its description update as you try combinations. Nothing is saved.</p>
+<p>Choose a shape and a band of decoration. The sketch and its description update as you try combinations. If you opened a design from the park, its shape and decoration are selected for you. Nothing is saved.</p>
 <p><label for="pottery-shape">Shape</label><select id="pottery-shape"><option value="bowl">Bowl</option><option value="vase">Vase</option></select></p>
 <p><label for="pottery-pattern">Decoration</label><select id="pottery-pattern"><option value="waves">River waves</option><option value="dots">Pebble dots</option></select></p>
 <svg id="pottery-sketch" viewBox="0 0 120 106" aria-hidden="true" focusable="false">
@@ -102,7 +104,17 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p>In the park, choose <b>View lantern boats still</b> at the Riverbend display or from the viewing bench’s <b>Read Riverbend stories</b> option. The usual preview also starts still if your device asks for reduced motion. Choose <b>Resume</b> only if you want the boats to move. The preview and this reading award no points.</p></section>
 <section id="eldergrove"><h2>Eldergrove: wooden plaques</h2>
 <p>The recorded Eldergrove description includes woodcraft. In the park, the woodcraft shelter offers <b>Woodcraft practice</b>.</p>
-<p><b>Try it on paper:</b> Choose an oval or square plaque. Place a leaf or branch motif inside it. Describe the shape and motif so someone could imagine your design without seeing it.</p></section>
+<p><b>Try it on paper:</b> Choose an oval or square plaque. Place a leaf or branch motif inside it. Describe the shape and motif so someone could imagine your design without seeing it.</p>
+<details id="plaque-practice" hidden><summary>Sketch a plaque</summary>
+<p>Choose the outline and the forest motif. The sketch and text update together. Nothing is saved.</p>
+<p><label for="plaque-shape">Outline</label><select id="plaque-shape"><option value="oval">Oval</option><option value="square">Square</option></select></p>
+<p><label for="plaque-motif">Forest motif</label><select id="plaque-motif"><option value="leaf">Leaf</option><option value="branches">Branch</option></select></p>
+<svg id="plaque-sketch" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+<path id="plaque-outline" fill="#b98856" stroke="#65482f" stroke-width="3"/>
+<path id="plaque-mark" fill="none" stroke="#332416" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<p id="plaque-description" role="status" aria-atomic="true"></p>
+</details></section>
 <section id="eldergrove-bench-plan"><h2>Eldergrove: plan a bench gathering</h2>
 <p>The recorded Eldergrove description includes wooden furniture and gatherings around the Great Elder Tree. This is an imagined layout exercise inspired by those ideas.</p>
 <p>Imagine a clearing with four spaces in a row: <b>Path, Near, Middle, Far</b>. Two adjacent bench places, a clear path and an open space beside the bench are needed. The open space must touch a bench place, so a visitor can join the conversation without using the bench. No piece may block the path.</p>
@@ -130,11 +142,13 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p>Use four paper tokens, or say the names aloud: stand, left side, right side, keystone. This imaginary model is inspired by Stonehearth’s recorded masonry tradition (village inventory, pages 2–4). It is a sequence puzzle, with no real construction or scheduled fair.</p>
 <ol id="stonehearthArchSequence"><li>Set the model stand</li><li>Place the left side</li><li>Place the right side</li><li>Add the keystone</li><li>Remove the stand</li></ol>
 <p>Try it again with the right side before the left. Both sides must come after the stand and before the keystone. Explain why removing the stand sooner would break the rules of this model.</p>
+<p>In the optional button model here and at Stonehearth’s courtyard, <b>Undo last step</b> backs up one move at a time. Try undoing the first side while leaving the stand in place, then start from the other side.</p>
 <details id="guide-arch" hidden>
 <summary>Try the model pieces</summary>
 <p>Choose the pieces in order. Both sides can go in either order. If a piece is too early, the model explains what has to go first.</p>
 <div id="guide-arch-controls"></div>
 <p id="guide-arch-status" role="status" aria-atomic="true"></p>
+<button type="button" id="guide-arch-undo">Undo last step</button>
 <button type="button" id="guide-arch-reset">Start again</button>
 </details>
 <p>In the park, the Stonehearth masonry workbench offers the same sequence under <b>Assemble a model arch</b>. The model gives no points and saves no progress.</p></section>
@@ -189,10 +203,11 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p><b>Try it on paper or aloud:</b> Imagine six spaces in a row. In each space, say or write the stitch length, or draw a line of that length. Work from left to right.</p>
 <p id="sewing-paper-pattern"><b>Practice pattern:</b> Short, Long, Short, Short, Long, Short.</p>
 <p>Read the row back. Which two spaces have long stitches? Now turn the row around. Do the lengths change? Try a second row with just one length changed. Describe the difference by giving its position and new length.</p>
-<p><b>Try from memory:</b> Say the pattern once, then cover the line above and repeat the six stitches. At the Clubhouse, check <b>Try from memory (hide stitch hints)</b> to hide the pattern and next-stitch cue. Uncheck it at any time to see the hints again without restarting.</p>
+<p><b>Try from memory:</b> Say the pattern once, then cover the line above and repeat the six stitches. In the button sampler below or at the Clubhouse, check <b>Try from memory (hide stitch hints)</b> to hide the pattern and next-stitch cue. Uncheck it at any time to see the hints again without restarting.</p>
 <details id="stitch-practice" hidden>
 <summary>Try the stitch buttons</summary>
-<p>Match the practice pattern above. Undo a stitch or start again whenever you like.</p>
+<p>Match the practice pattern. Undo a stitch or start again whenever you like.</p>
+<p><label><input type="checkbox" id="guide-stitch-memory" autocomplete="off"> Try from memory (hide stitch hints)</label></p>
 <button type="button" id="guide-stitch-short">Short stitch</button>
 <button type="button" id="guide-stitch-long">Long stitch</button>
 <button type="button" id="guide-stitch-undo">Undo stitch</button>
@@ -208,5 +223,6 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <script type="module" src="riverbend-float.js"></script>
 <script type="module" src="sewing-practice.js"></script>
 <script type="module" src="stonehearth-arch.js"></script>
+<script type="module" src="eldergrove-plaque.js"></script>
 </body>
 </html>

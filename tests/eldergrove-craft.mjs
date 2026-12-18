@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as T from '../dist/vendor/three.module.js';
 const nodes=new Map();
 function el(){return {children:[],attrs:{},set id(id){nodes.set(id,this)},append(...xs){this.children.push(...xs)},setAttribute(k,v){this.attrs[k]=v},showModal(){this.open=true},close(){this.open=false},focus(){document.activeElement=this},getContext(){return {fillRect(){},fillText(){}}}};}
@@ -50,3 +51,36 @@ for(const [batch,idx,x,y,z,h] of [
  assert(scale.distanceTo(new T.Vector3(1,h,1))<1e-5);
 }
 console.log('PASS: eight scenery batches preserve 48 pieces, representative transforms, shadows, unique branches and tree clearances.');
+
+
+const plaqueLink=n('PlaqueGuide');
+assert(n('Craft').children.some(row=>row.children.includes(plaqueLink)));
+assert.equal(plaqueLink.href,'/reports/village-craft-guide.html#eldergrove');
+assert.equal(plaqueLink.target,'_blank');assert.equal(plaqueLink.rel,'noopener');
+const guide=readFileSync(new URL('../dist/reports/village-craft-guide.html',import.meta.url),'utf8');
+const plaque=guide.split('<section id="eldergrove">')[1].split('</section>')[0];
+assert.match(plaque,/Try it on paper:[\s\S]+<details id="plaque-practice" hidden>/);
+assert.match(plaque,/<svg[^>]+aria-hidden="true" focusable="false"/);
+assert.match(plaque,/id="plaque-description" role="status"/);
+assert.match(guide,/src="eldergrove-plaque.js"/);
+const ids=['practice','shape','motif','outline','mark','description'];
+const ui=Object.fromEntries(ids.map(id=>['plaque-'+id,{...el(),hidden:true,events:{},addEventListener(type,fn){this.events[type]=fn;}}]));
+document.getElementById=id=>ui[id];
+Object.defineProperty(globalThis,'localStorage',{get(){throw Error('plaque used storage');}});
+const [previewPanel,shape,motif,outline,mark,description]=ids.map(id=>ui['plaque-'+id]);
+shape.value='oval';motif.value='leaf';
+await import('../dist/reports/eldergrove-plaque.js');
+assert(!previewPanel.hidden&&!previewPanel.open);
+const ovalLeaf=[outline.attrs.d,mark.attrs.d];
+assert.match(description.textContent,/Oval.*single leaf/);
+motif.value='branches';motif.events.change();
+const branch=mark.attrs.d;
+assert.notEqual(branch,ovalLeaf[1]);
+assert.equal(outline.attrs.d,ovalLeaf[0]);assert.match(description.textContent,/Oval.*forked branch/);
+shape.value='square';shape.events.change();
+const square=outline.attrs.d;
+assert.notEqual(square,ovalLeaf[0]);assert.equal(mark.attrs.d,branch);assert.match(description.textContent,/Square.*forked branch/);
+motif.value='leaf';motif.events.change();
+assert.equal(outline.attrs.d,square);assert.equal(mark.attrs.d,ovalLeaf[1]);assert.match(description.textContent,/Square.*single leaf/);
+previewPanel.open=true;previewPanel.events.toggle();assert.match(description.textContent,/Square.*single leaf/);
+console.log('PASS optional plaque sketch: all four designs, matching text, paper fallback and no storage.');

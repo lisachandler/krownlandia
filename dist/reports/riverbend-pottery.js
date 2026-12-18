@@ -22,5 +22,11 @@ function update() {
 shape.addEventListener('change', update);
 pattern.addEventListener('change', update);
 panel.addEventListener('toggle', () => { if (panel.open) update(); });
+const linkedDesign = /^#riverbend-pottery-(bowl|vase)-(waves|dots)$/.exec(location.hash);
+if (linkedDesign) {
+  shape.value = linkedDesign[1];
+  pattern.value = linkedDesign[2];
+  panel.open = true;
+}
 update();
 panel.hidden = false;

@@ -1,8 +1,9 @@
 const panel = document.querySelector('#stitch-practice');
-const pattern = document.querySelector('#sewing-paper-pattern')?.textContent.match(/\b(?:Short|Long)\b/g);
+const paper = document.querySelector('#sewing-paper-pattern');
+const pattern = paper?.textContent.match(/\b(?:Short|Long)\b/g);
 if (panel && pattern?.length === 6) {
   const get = key => panel.querySelector('#guide-stitch-' + key);
-  const [short, long, undo, reset, status] = ['short', 'long', 'undo', 'reset', 'status'].map(get);
+  const [short, long, undo, reset, status, memory] = ['short', 'long', 'undo', 'reset', 'status', 'memory'].map(get);
   let count = 0;
   function show(message = '') {
     const done = count === pattern.length;
@@ -10,7 +11,8 @@ if (panel && pattern?.length === 6) {
     long.setAttribute('aria-disabled', String(done));
     undo.setAttribute('aria-disabled', String(!count));
     reset.setAttribute('aria-disabled', String(!count));
-    const next = done ? 'Sampler complete.' : 'Stitch ' + (count + 1) + ' of ' + pattern.length + ': ' + pattern[count].toLowerCase() + '.';
+    paper.hidden = memory.checked;
+    const next = done ? 'Sampler complete.' : 'Stitch ' + (count + 1) + ' of ' + pattern.length + (memory.checked ? '.' : ': ' + pattern[count].toLowerCase() + '.');
     status.textContent = [message, next, count ? 'Your stitches: ' + pattern.slice(0, count).join(', ') + '.' : ''].filter(Boolean).join(' ');
   }
   for (const [button, length] of [[short, 'Short'], [long, 'Long']]) {
@@ -32,9 +34,12 @@ if (panel && pattern?.length === 6) {
     show();
     short.focus();
   });
+  memory.checked = false;
+  memory.addEventListener('change', () => { if (panel.open) show(); });
   panel.addEventListener('toggle', () => {
     if (!panel.open) {
       count = 0;
+      memory.checked = false;
       show();
     }
   });

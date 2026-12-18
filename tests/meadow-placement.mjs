@@ -86,17 +86,32 @@ console.log('LIMIT: deterministic collision checks; GPU rendering remains unveri
 const node=id=>document.querySelector('#'+id),click=id=>node(id).onclick();
 click('enter');a.camera.position.set(-28,1.75,92);frame();assert.equal(a.getState().near,'craft');a.interact();assert(a.villages.isOpen);assert.equal(document.activeElement,node('weaveRose'));
 click('weaveRose');assert.match(node('weavingStatus').textContent,/Pattern: rose/);
-const meshes=[];a.scene.traverse(m=>{if(m.isMesh)meshes.push(m)});const tile=meshes.find(m=>m.position.x===-28.7&&m.position.y===1.1);assert(tile);assert.equal(tile.material.color.getHexString(),'a94c75');
+const meshes=[];a.scene.traverse(m=>{if(m.isMesh)meshes.push(m)});
+const cloth=a.scene.getObjectByName('Meadowbrook loom threads');
+assert(cloth?.isInstancedMesh);
+assert.equal(cloth.count,48);
+assert(cloth.castShadow&&cloth.receiveShadow);
+const cell=new T.Matrix4(),position=new T.Vector3(),threadColor=new T.Color();
+const palette=()=>Array.from({length:48},(_,i)=>{cloth.getColorAt(i,threadColor);return threadColor.getHexString()});
+for(let i=0;i<48;i++){
+ cloth.getMatrixAt(i,cell);position.setFromMatrixPosition(cell);
+ const expected=new T.Vector3(-28+(i%8-3.5)*.2,1.1,90+(Math.floor(i/8)-2.5)*.2);
+ assert(position.distanceTo(expected)<.00001);
+}
+const expectedCloth=rows=>Array.from({length:48},(_,i)=>{
+ const r=Math.floor(i/8),c=i%8;
+ return (r+c)%2===0?rows[r]??'f4e7ca':'f4e7ca';
+});
+assert.deepEqual(palette(),expectedCloth(['a94c75']));
 const counts=()=>{let meshes=0;const materials=new Set(),geometry=new Set();a.scene.traverse(m=>{if(m.isMesh){meshes++;materials.add(m.material);geometry.add(m.geometry)}});return [meshes,materials.size,geometry.size]};
 const before=counts();a.camera.position.x=0;click('weaveGold');assert.match(node('weavingStatus').textContent,/Pattern: rose\./);node('villageMenu').close();a.villages.open();node('meadowWeaving').open=true;click('weaveGold');assert.match(node('weavingStatus').textContent,/rose, gold/);
 
-const cloth=meshes.filter(m=>m.position.y===1.1&&m.position.x>=-28.7&&m.position.x<=-27.3&&m.position.z>=89.5&&m.position.z<=90.5);
-assert.equal(cloth.length,48);
-const unfilled=cloth.map(t=>t.material);
+const unfilled=expectedCloth(['a94c75','b48222']);
+assert.deepEqual(palette(),unfilled);
 const rewardsBeforeRepeat=JSON.stringify(a.getState().rewards);
 click('weaveRepeat');assert.match(node('weavingStatus').textContent,/rose, gold, rose, gold, rose, gold/);
-assert.notDeepEqual(cloth.map(t=>t.material.uuid),unfilled.map(m=>m.uuid));
-click('weaveUndo');assert.deepEqual(cloth.map(t=>t.material.uuid),unfilled.map(m=>m.uuid));
+assert.deepEqual(palette(),expectedCloth(['a94c75','b48222','a94c75','b48222','a94c75','b48222']));
+click('weaveUndo');assert.deepEqual(palette(),unfilled);
 assert.equal(JSON.stringify(a.getState().rewards),rewardsBeforeRepeat);
 
 node('villageMenu').close();a.camera.position.set(-24,1.75,92);frame();a.interact();assert.equal(document.activeElement,node('market-apples'));click('market-apples');click('market-carrots');click('market-greens');click('marketFinish');assert.match(node('marketStatus').textContent,/Table ready/);

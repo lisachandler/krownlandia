@@ -44,20 +44,26 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
  }
  const shapes=craftChoices('1. Shape the clay',[['bowl','Bowl'],['vase','Vase']],'shape',shapeButtons);
  const patterns=craftChoices('2. Add a decoration',[['waves','River waves'],['dots','Pebble dots']],'pattern',patternButtons);
- const finishCraft=document.createElement('button');finishCraft.type='button';finishCraft.id='riverbendCraft-finish';finishCraft.textContent='3. Finish practice piece';finishCraft.onclick=()=>{if(!canCraft()||!craftShape||!craftPattern||craftFinished)return;craftFinished=true;renderCraft();};
+ const finishCraft=document.createElement('button');finishCraft.type='button';finishCraft.id='riverbendCraft-finish';finishCraft.textContent='3. Finish practice piece';finishCraft.onclick=()=>{if(!canCraft()||!craftShape||!craftPattern||craftFinished)return;craftFinished=true;renderCraft();reviseCraft.focus();};
+ const reviseCraft=document.createElement('button');reviseCraft.type='button';reviseCraft.id='riverbendCraft-revise';reviseCraft.textContent='Revise this piece';
+ reviseCraft.onclick=()=>{if(!canCraft()||!craftFinished)return;craftFinished=false;renderCraft();shapeButtons.find(({id})=>id===craftShape).button.focus();};
  const resetCraft=document.createElement('button');resetCraft.type='button';resetCraft.id='riverbendCraft-reset';resetCraft.textContent='Start another piece';resetCraft.onclick=()=>{if(!canCraft())return;craftShape='';craftPattern='';craftFinished=false;renderCraft();shapeButtons[0].button.focus();};
  function renderCraft(){
   for(const {button,id} of shapeButtons){button.disabled=craftFinished;button.setAttribute('aria-pressed',String(craftShape===id));}
   for(const {button,id} of patternButtons){button.disabled=!craftShape||craftFinished;button.setAttribute('aria-pressed',String(craftPattern===id));}
   finishCraft.disabled=!craftShape||!craftPattern||craftFinished;
-  resetCraft.disabled=!craftShape;
+  reviseCraft.hidden=!craftFinished;resetCraft.disabled=!craftShape;
   vessel.className='craft-vessel '+craftShape+' '+craftPattern;vessel.hidden=!craftShape;
+  const hasDesign=Boolean(craftShape&&craftPattern);
+  potteryGuide.href=potteryGuideBase+(hasDesign?'-'+craftShape+'-'+craftPattern:'');
+  potteryGuide.textContent=hasDesign?'Preview this design without 3D (new tab)':'Preview a pottery design without 3D (new tab)';
   const design=craftShape+' with '+(craftPattern==='waves'?'river waves':'pebble dots');
-  craftStatus.textContent=craftFinished?'Finished: your '+design+'. Enjoy it here, or start another piece.':!craftShape?'Step 1 of 3 · Choose a bowl or vase.':!craftPattern?'Step 2 of 3 · Your '+craftShape+' is shaped. Choose a decoration.':'Step 3 of 3 · Your '+design+' is ready to finish.';
+  craftStatus.textContent=craftFinished?'Finished: your '+design+'. Revise it here, or start another piece.':!craftShape?'Step 1 of 3 · Choose a bowl or vase.':!craftPattern?'Step 2 of 3 · Your '+craftShape+' is shaped. Choose a decoration.':'Step 3 of 3 · Your '+design+' is ready to finish.';
  }
- const potteryGuide=document.createElement('a');potteryGuide.href='/reports/village-craft-guide.html#riverbend-pottery';potteryGuide.target='_blank';potteryGuide.rel='noopener';potteryGuide.textContent='Preview a pottery design without 3D (new tab)';
+ const potteryGuideBase='/reports/village-craft-guide.html#riverbend-pottery';
+ const potteryGuide=document.createElement('a');potteryGuide.id='riverbendPotteryGuide';potteryGuide.target='_blank';potteryGuide.rel='noopener';
  const potteryGuideRow=document.createElement('p');potteryGuideRow.append(potteryGuide);
- workshop.append(craftSummary,craftNote,shapes,patterns,vessel,craftStatus,finishCraft,resetCraft,potteryGuideRow);dialog.append(workshop);renderCraft();
+ workshop.append(craftSummary,craftNote,shapes,patterns,vessel,craftStatus,finishCraft,reviseCraft,resetCraft,potteryGuideRow);dialog.append(workshop);renderCraft();
  const basket=createBasketPractice({canUse:()=>dialog.open&&canRead()});const basketGuide=document.createElement('a');basketGuide.href='/reports/village-craft-guide.html#riverbend-baskets';basketGuide.target='_blank';basketGuide.rel='noopener';basketGuide.textContent='Plan a basket pattern without 3D (new tab)';basket.panel.append(basketGuide);dialog.append(basket.panel);
  const casting=createCastingPractice(()=>dialog.open&&canRead());dialog.append(casting.panel);
  const waterStudy=document.createElement('details');waterStudy.id='riverbendWaterStudy';waterStudy.open=false;

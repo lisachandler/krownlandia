@@ -1,0 +1,31 @@
+const get = key => document.getElementById('moon-' + key);
+const panel = get('practice'), scene = get('scene'), view = get('view');
+const check = get('check'), feedback = get('feedback');
+const observations = {
+  steps: 'From the steps, the moon is left of the roof and the lamp is outside the frame.',
+  garden: 'From the garden, you can see the lamp, but the roof hides the moon.',
+  river: 'From the river path, you can see the lamp to the left of the tower and the moon to the right of the roof.',
+};
+const matches = {both:'river', blocked:'garden', left:'steps'};
+
+function resetFeedback() {
+  check.disabled = !view.value;
+  feedback.textContent = '';
+}
+scene.addEventListener('change', resetFeedback);
+view.addEventListener('change', resetFeedback);
+check.addEventListener('click', () => {
+  if (!panel.open || check.disabled) return;
+  feedback.textContent = observations[view.value] + (matches[scene.value] === view.value
+    ? ' This view fits the scene.'
+    : ' This view leaves out or changes a detail your scene needs. Try another.');
+});
+panel.addEventListener('toggle', () => {
+  if (!panel.open) {
+    scene.value = 'both';
+    view.value = '';
+    resetFeedback();
+  }
+});
+resetFeedback();
+panel.hidden = false;

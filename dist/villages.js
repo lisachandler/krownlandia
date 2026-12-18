@@ -102,11 +102,31 @@ export function installVillages({scene,camera,colliders,pause,guideTo,getSouveni
  const geometryStats=batchStatic(root,staticMaterials);
  // Mutable displays are created after batching. Reuse geometry/materials on every action.
  const craftPlaces=[{id:'meadow-loom',name:'Meadowbrook weaving table',x:-28,z:92,kind:'Craft activity',keywords:'Meadowbrook textile loom weaving',detail:'Open weaving practice at the table · Sampler lasts until reload; no points or keepsakes'},{id:'meadow-market',name:'Meadowbrook market table',x:-24,z:92,kind:'Craft activity',keywords:'Meadowbrook produce market baskets',detail:'Open market practice at the table · Arrangement lasts until reload; no purchases, points or keepsakes'}];
- const threadMaterials={cream,rose:mat('#a94c75'),gold:mat('#b48222')},tileGeometry=new T.BoxGeometry(.18,.025,.18),threadTiles=[];
- for(let r=0;r<6;r++)for(let c=0;c<8;c++)threadTiles.push(part(tileGeometry,cream,-28+(c-3.5)*.2,1.1,90+(r-2.5)*.2));
+ const threadColors={cream:cream.color,rose:new T.Color('#a94c75'),gold:new T.Color('#b48222')};
+ const threadTiles=new T.InstancedMesh(new T.BoxGeometry(.18,.025,.18),mat('#ffffff'),48);
+ const tileTransform=new T.Matrix4(),displayedRows=Array(6).fill(undefined);
+ for(let r=0;r<6;r++)for(let c=0;c<8;c++){
+  const i=r*8+c;
+  threadTiles.setMatrixAt(i,tileTransform.makeTranslation(-28+(c-3.5)*.2,1.1,90+(r-2.5)*.2));
+  threadTiles.setColorAt(i,threadColors.cream);
+ }
+ threadTiles.name='Meadowbrook loom threads';
+ threadTiles.castShadow=threadTiles.receiveShadow=true;
+ threadTiles.computeBoundingSphere();
+ root.add(threadTiles);
  const produceMaterials={'Apples':mat('#b84c43'),'Carrots':mat('#da8a32'),'Leafy greens':mat('#477c47')},produceGeometry=new T.SphereGeometry(.12,6,4),produceSlots=[];
  for(let i=0;i<3;i++){const x=-24+(i-1)*.58;box(x,1.14,90,.5,.12,.65,gold);const slot=[];for(let j=0;j<3;j++){const mesh=part(produceGeometry,produceMaterials.Apples,x+(j-1)*.12,1.3,90+(j%2)*.18-.09);mesh.visible=false;slot.push(mesh);}produceSlots.push(slot);}
- function showThreads(rows){threadTiles.forEach((m,i)=>{const r=Math.floor(i/8),c=i%8;m.material=rows[r]&&(r+c)%2===0?threadMaterials[rows[r]]:cream;});}
+ function showThreads(rows){
+  let changed=false;
+  for(let r=0;r<displayedRows.length;r++){
+   if(rows[r]===displayedRows[r])continue;
+   displayedRows[r]=rows[r];
+   const color=threadColors[rows[r]]??threadColors.cream;
+   for(let c=r%2;c<8;c+=2)threadTiles.setColorAt(r*8+c,color);
+   changed=true;
+  }
+  if(changed)threadTiles.instanceColor.needsUpdate=true;
+ }
  function showProduce(baskets){produceSlots.forEach((slot,i)=>slot.forEach(m=>{m.visible=!!baskets[i];if(baskets[i])m.material=produceMaterials[baskets[i]];}));}
  let craftContext=null;
  // These fixtures do not move. Compare the live camera position even between frames.

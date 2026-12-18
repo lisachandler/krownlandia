@@ -10,7 +10,10 @@ const panel={
   querySelector:id=>nodes[id]??={attrs:{},setAttribute(name,value){this.attrs[name]=value;},focus(){focus=id;},addEventListener(name,fn){this[name]=fn;}},
   addEventListener:(name,fn)=>handlers[name]=fn
 };
-globalThis.document={querySelector:id=>id==='#stitch-practice'?panel:{textContent:paper[1]+paper[2]}};
+const paperLine={textContent:paper[1]+paper[2]};
+assert.match(html,/<label><input type="checkbox" id="guide-stitch-memory"[^>]*> Try from memory/);
+assert.match(html,/@media print[^\n]+#sewing-paper-pattern\[hidden\]\{display:block\}/);
+globalThis.document={querySelector:id=>id==='#stitch-practice'?panel:paperLine};
 Object.defineProperty(globalThis,'localStorage',{get(){assert.fail('sampler must not read or write saved data');}});
 await import('../dist/reports/sewing-practice.js');
 const get=id=>nodes['#guide-stitch-'+id],status=get('status'),short=get('short'),long=get('long');
@@ -30,4 +33,14 @@ get('undo').click();assert.match(status.textContent,/Last stitch removed.*Stitch
 get('reset').click();assert.equal(focus,'#guide-stitch-short');assert.match(status.textContent,/^Stitch 1 of 6/);
 short.click();panel.open=false;handlers.toggle();assert.match(status.textContent,/^Stitch 1 of 6/);
 panel.open=true;short.click();assert.match(status.textContent,/^Stitch 2 of 6/);
+const memory=get('memory');memory.checked=true;memory.change();
+assert(paperLine.hidden);assert.match(status.textContent,/^Stitch 2 of 6\. Your stitches: Short\.$/);
+short.click();assert.match(status.textContent,/does not match.*Stitch 2 of 6\./);
+long.click();assert.match(status.textContent,/^Stitch 3 of 6\. Your stitches: Short, Long\.$/);
+memory.checked=false;memory.change();assert(!paperLine.hidden);
+assert.match(status.textContent,/^Stitch 3 of 6: short\./);
+memory.checked=true;memory.change();panel.open=false;handlers.toggle();
+assert(!memory.checked&&!paperLine.hidden);
+assert.match(status.textContent,/^Stitch 1 of 6: short\./);
+console.log('PASS: memory hides the pattern and future clues, preserves progress on switching and restores hints on close.');
 console.log('PASS: paper pattern parity, valid and invalid stitches, full readback, undo, restart focus, close reset, and no storage.');

@@ -94,6 +94,8 @@ export function createEldergroveCraft(canUse){
   for(const id of ['leaf','branches']){buttons[id].disabled=finished||!shape;buttons[id].setAttribute('aria-pressed',String(motif===id));}
   buttons.finish.disabled=finished||!shape||!motif;buttons.reset.disabled=!shape;
  }
+ const plaqueGuide=document.createElement('a');plaqueGuide.id='eldergrovePlaqueGuide';plaqueGuide.href='/reports/village-craft-guide.html#eldergrove';plaqueGuide.target='_blank';plaqueGuide.rel='noopener';plaqueGuide.textContent='Try a plaque without 3D (new tab)';
+ const plaqueGuideRow=document.createElement('p');plaqueGuideRow.append(plaqueGuide);
  const benchGuide=document.createElement('a');benchGuide.id='eldergroveBenchPlan';benchGuide.href='/reports/village-craft-guide.html#eldergrove-bench-plan';benchGuide.target='_blank';benchGuide.rel='noopener';benchGuide.textContent='Plan a bench gathering on paper (new tab)';
  const benchGuideRow=document.createElement('p');benchGuideRow.append(benchGuide);
  const layout=document.createElement('details');layout.id='eldergroveBenchLayout';
@@ -113,5 +115,5 @@ export function createEldergroveCraft(canUse){
  });
  panel.resetBenchLayout=()=>{layout.open=false;layoutReport.textContent='Choose where to leave the open space.';for(const button of choices)button.setAttribute('aria-pressed','false');};
  panel.resetBenchLayout();layout.append(layoutTitle,layoutNote,...choices,layoutReport,benchGuideRow);
- panel.append(summary,note,preview,status,controls,layout);render();return panel;
+ panel.append(summary,note,preview,status,controls,plaqueGuideRow,layout);render();return panel;
 }

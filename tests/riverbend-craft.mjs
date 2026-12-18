@@ -10,6 +10,8 @@ let discoveries=0,seat=null;
 const river=installRiverbend({scene:new T.Scene(),camera,colliders:[],pause(){},rewards:{state:()=>({claims:[],done:[],saved:true}),completeRiverbend(){discoveries++}},getCurrentSeat:()=>seat});
 const $=id=>nodes.get('riverbend'+id),click=id=>$('Craft-'+id).onclick();
 assert(river.open());assert.equal($('Craft').open,false);
+const potteryLink=$('PotteryGuide'),potteryBase='/reports/village-craft-guide.html#riverbend-pottery';
+assert.equal(potteryLink.href,potteryBase);assert.equal(potteryLink.target,'_blank');assert.equal(potteryLink.rel,'noopener');
 const study=$('WaterStudy'),studyLink=$('WaterStudyLink');
 assert(study.children.includes(studyLink)&&!study.open);
 assert.equal(studyLink.href,'/reports/living-water-study.html');
@@ -23,9 +25,18 @@ assert.equal(discoveries,0);click('bowl');assert.match($('CraftStatus').textCont
 $('Craft').open=true;click('waves');click('finish');assert.match($('CraftStatus').textContent,/Step 1/);
 for(const shape of ['bowl','vase'])for(const pattern of ['waves','dots']){
  click(shape);assert.equal($('Craft-'+shape).attrs['aria-pressed'],'true');assert.match($('CraftStatus').textContent,/Step 2/);
- click(pattern);assert.equal($('Craft-finish').disabled,false);assert($('Vessel').className.includes(pattern));click('finish');assert.match($('CraftStatus').textContent,new RegExp('Finished: your '+shape));
+ click(pattern);assert.equal(potteryLink.href,potteryBase+'-'+shape+'-'+pattern);assert.equal($('Craft-finish').disabled,false);assert($('Vessel').className.includes(pattern));click('finish');assert.match($('CraftStatus').textContent,new RegExp('Finished: your '+shape));
  const finished=$('CraftStatus').textContent;click('bowl');click('dots');click('finish');assert.equal($('CraftStatus').textContent,finished);
- click('reset');assert.equal(document.activeElement,$('Craft-bowl'));assert($('Vessel').hidden);
+ assert.equal(document.activeElement,$('Craft-revise'));
+ $('Craft').open=false;click('revise');assert.equal($('CraftStatus').textContent,finished);
+ $('Craft').open=true;click('revise');
+ assert.equal(document.activeElement,$('Craft-'+shape));
+ assert.equal($('Craft-'+pattern).attrs['aria-pressed'],'true');
+ click(shape==='bowl'?'vase':'bowl');
+ assert.equal($('Craft-'+pattern).attrs['aria-pressed'],'true');
+ click('finish');assert.match($('CraftStatus').textContent,/Finished/);
+
+ click('reset');assert.equal(potteryLink.href,potteryBase);assert.equal(document.activeElement,$('Craft-bowl'));assert($('Vessel').hidden);
 }
 click('vase');$('Close').onclick();click('waves');assert.match($('CraftStatus').textContent,/Step 2/);
 river.open();assert.equal($('Craft').open,false);$('Craft').open=true;camera.position.set(0,1.75,0);click('waves');assert.match($('CraftStatus').textContent,/Step 2/);

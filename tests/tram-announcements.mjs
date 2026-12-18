@@ -199,3 +199,30 @@ for(const [index,[fromId,toId,fromName,toName,t]] of paired.entries()){
  assert($('#tramTiming').children[2].children.some(item=>item.textContent===to.name+': about '+t+' seconds'));
 }
 console.log('PASS: the optional script-free time table matches all 20 in-park comparisons.');
+
+const tramCar=scene.getObjectByName('Village tram');
+const matrices=new T.Matrix4(),position=new T.Vector3();
+function checkBatch(parent,name,expected,shadows=true){
+ const batch=parent.children.find(o=>o.name===name);
+ assert(batch?.isInstancedMesh&&batch.boundingSphere);
+ assert.equal(batch.count,expected.length);
+ assert.equal(batch.castShadow,shadows);assert.equal(batch.receiveShadow,shadows);
+ for(const [i,xyz] of expected.entries()){
+  batch.getMatrixAt(i,matrices);
+  assert(position.setFromMatrixPosition(matrices).distanceTo(new T.Vector3(...xyz))<1e-5);
+ }
+ return batch;
+}
+checkBatch(scene,'Tram platforms',tram.stops.map(s=>[s.x+2.2,.1,s.z]));
+checkBatch(scene,'Tram signposts',tram.stops.map(s=>[s.x+3,1.5,s.z]));
+const corners=[[-1,-1.7],[-1,1.7],[1,-1.7],[1,1.7]];
+checkBatch(tramCar,'Tram supports',corners.map(([x,z])=>[x,1.9,z]));
+checkBatch(tramCar,'Tram benches',[[-.75,1,0],[.75,1,0]]);
+const wheelBatch=checkBatch(tramCar,'Tram wheels',corners.map(([x,z])=>[x,.4,z*.7]),false);
+wheelBatch.getMatrixAt(0,matrices);
+assert(new T.Vector3(0,1,0).transformDirection(matrices).distanceTo(new T.Vector3(-1,0,0))<1e-5);
+assert.equal(tramCar.children.filter(o=>o.isMesh).length,5);
+const signMeshes=scene.children.filter(o=>o.isMesh&&o.material.map);
+assert.equal(signMeshes.length,tram.stops.length);
+assert.equal(new Set(signMeshes.map(o=>o.material.map)).size,tram.stops.length);
+console.log('PASS: tram batches preserve platform and car placements, wheel orientation, shadows and individual signs.');

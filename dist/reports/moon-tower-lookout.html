@@ -6,9 +6,10 @@
 body{margin:0}main{max-width:48rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
 .views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}figure{margin:0}
 svg{display:block;width:100%;height:auto;border-radius:.4rem}figcaption{margin-top:.5rem}
-a{color:#055576;text-underline-offset:.2em}a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
+a{color:#055576;text-underline-offset:.2em}:focus-visible{outline:3px solid #945312;outline-offset:3px}
 summary{font-weight:bold;cursor:pointer;padding-block:.5rem;min-block-size:2.75rem;box-sizing:border-box}
-@media print{:root{background:white;color:black}main{padding:0}footer{display:none}figure{break-inside:avoid}}
+#moon-practice label{display:block;font-weight:bold}#moon-practice select,#moon-practice button{font:inherit;min-height:2.75rem;max-width:100%}
+@media print{:root{background:white;color:black}main{padding:0}footer,#moon-practice{display:none}figure{break-inside:avoid}}
 </style></head>
 <body><main>
 <h1>Three views of an imagined Moon Tower</h1>
@@ -30,5 +31,13 @@ summary{font-weight:bold;cursor:pointer;padding-block:.5rem;min-block-size:2.75r
 <p>The river path shows both lights. From the garden, a more careful line is: “I could see the lamp, but the roof blocked my view of the moon.”</p>
 <p>“From the steps, a pale moon hung left of the tower’s pointed roof. At the river path, the same roof stood between the lamp and the moon.”</p>
 </details>
+<details id="moon-practice" hidden>
+<summary>Match a viewpoint to a scene</summary>
+<p>Pick one scene to write. Choose a viewpoint that gives you the details the scene needs, then check what you could describe from there.</p>
+<p><label for="moon-scene">Scene to write</label><select id="moon-scene"><option value="both">Show both lights</option><option value="blocked">Show the lamp while the roof hides the moon</option><option value="left">Show the moon left of the roof</option></select></p>
+<p><label for="moon-view">Viewpoint</label><select id="moon-view"><option value="">Choose a viewpoint</option><option value="steps">The steps</option><option value="garden">The garden</option><option value="river">The river path</option></select></p>
+<button type="button" id="moon-check" disabled>Check this viewpoint</button>
+<p id="moon-feedback" role="status" aria-atomic="true"></p>
+</details>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body></html>
+</main><script type="module" src="moon-tower-practice.js"></script></body></html>
