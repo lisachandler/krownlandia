@@ -74,13 +74,13 @@ assert.match(shelf,/<details id="shelfSearch" hidden>/);
 const shelfNav=shelf.match(/<nav aria-label="Browse the Reading Shelf">([\s\S]*?)<\/nav>/)[1];
 const targets=[...shelfNav.matchAll(/href="#([a-z]+)">([^<]+)<\/a>/g)].map(([,id,label])=>[id,label]);
 assert.deepEqual(targets.map(([id])=>id),['make','imagine','puzzles','visit']);
-const groupSizes=[5,10,14,10];
+const groupSizes=[6,10,14,10];
 for(const [i,[id,label]] of targets.entries()){
  const group=shelf.split('<section aria-labelledby="'+id+'"><h2 id="'+id+'">'+label+'</h2>')[1].split('</section>')[0];
  assert.equal([...group.matchAll(/href="[\w-]+\.html"/g)].length,groupSizes[i]);
 }
 const shelfFiles=[...shelf.matchAll(/href="([\w-]+\.html)"/g)].map(m=>m[1]);
-assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','living-water-study.html','moon-tower-lookout.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','compare-wait-times.html','ice-cream-flights.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','wayfinding-signs.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','homes-and-keepsakes.html','eldergrove-discovery-walk.html','evening-lights-walk.html','terrakinn-office.html','community-bulletin.html']);
+assert.deepEqual(shelfFiles,['green-corner.html','garden-practice.html','village-craft-guide.html','arts-sampler.html','rhythm-sampler.html','sticker-strip.html','alexandria-readings.html','great-journey-chapters.html','house-museum-labels.html','pines-story-workshop.html','bench-for-the-story.html','four-seasons.html','art-gallery.html','living-water-study.html','moon-tower-lookout.html','make-believe-field-notes.html','pizza-sharing.html','airtime-puzzle.html','crossing-stones.html','compare-wait-times.html','ice-cream-flights.html','bowling-practice.html','golf-route-practice.html','track-pace.html','diamond-throws.html','ray-bike-routes.html','passing-lanes.html','rainbow-patterns.html','dragon-sharing.html','community-choice.html','wayfinding-signs.html','first-visit.html','safari-field-guide.html','town-square-pace.html','riverbend-discovery-walk.html','homes-and-keepsakes.html','eldergrove-discovery-walk.html','evening-lights-walk.html','terrakinn-office.html','community-bulletin.html']);
 for(const name of shelfFiles){
  const page=fs.readFileSync('dist/reports/'+name,'utf8');
  assert.match(page,/<a href="reading-shelf\.html">(?:Return to the )?Reading Shelf<\/a>/,name+' should link back to the shelf even when opened directly');
@@ -113,7 +113,8 @@ for(const [stones,dragons] of rounds){
 assert.match(math,/<details><summary>Check the bonus<\/summary><p>3 stones each, with 2 left over/);
 const rainbow=fs.readFileSync('dist/reports/rainbow-patterns.html','utf8');
 assert.match(rainbow,/@Katielyl in the historical inventory \(page 10\)/);
-assert.doesNotMatch(rainbow,/<script\b|<form\b|https?:\/\//i);
+assert.doesNotMatch(rainbow,/<form\b|https?:\/\//i);
+assert.match(rainbow,/<script type="module" src="rainbow-pattern-builder.js"><\/script>/);
 const panels=[...rainbow.matchAll(/<div class="pattern" aria-hidden="true">([^\n]+)<\/div>\n<p>([^<]+)\. Name the next shape\.<\/p>\n<details><summary>[^<]+<\/summary><p>([A-Z][a-z]+)\./g)];
 assert.equal(panels.length,3);
 for(const [i,[,visual,spoken,answer]] of panels.entries()){

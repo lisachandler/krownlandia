@@ -1,9 +1,10 @@
 import './school-seating.mjs';
 import {installCircus} from '../dist/circus.js';
 import assert from 'node:assert/strict';
+import * as T from '../dist/vendor/three.module.js';
 const a=window.krownlandia,$=s=>document.querySelector(s);let guides=[],pauses=0,claimed=false;
-const scene=new a.scene.constructor();
-const c=installCircus({scene,camera:a.camera,colliders:[],guideTo:id=>guides.push(id),guideToPoint:p=>guides.push(p.name),pause:()=>pauses++,rewardClaimed:()=>claimed,getSeats:()=>[{name:'Audience bench',approach:{x:35,z:-61}}]});
+const scene=new a.scene.constructor(),colliders=[];
+const c=installCircus({scene,camera:a.camera,colliders,guideTo:id=>guides.push(id),guideToPoint:p=>guides.push(p.name),pause:()=>pauses++,rewardClaimed:()=>claimed,getSeats:()=>[{name:'Audience bench',approach:{x:35,z:-61}}]});
 a.camera.position.set(39,1.75,-57);
 const click=id=>$('#'+id).onclick(),open=()=>click('circusProgramButton');
 for(const id of ['circusProgramWatch','circusProgramEntrance','circusProgramSeat','circusProgramPopcorn','circusProgramReward','circusProgramClose','circusReplay','circusReward'])click(id);
@@ -37,3 +38,41 @@ c.update(34,false);assert(c.completed&&!c.active);assert(juggler.rotation.x>0);s
 click('circusStop');c.update(.05,false);assert.equal(juggler.rotation.x,0);steady(false);
 assert.deepEqual(guides,['circus','Krown Circus entrance','Audience bench','Circus popcorn stand']);
 console.log('PASS: idle, paused and finished frames avoid duplicate pose, light and progress writes; active motion and pose reset are preserved.');
+
+
+const tent=scene.getObjectByName('Krown Circus Tent');
+const matrix=new T.Matrix4(),actual=new T.Vector3(),expected=new T.Vector3();
+for(const [part,y,make,segments] of [
+ ['roof',7.9,a=>new T.ConeGeometry(9,7,2,1,true,a,Math.PI/12),Array.from({length:24},(_,i)=>i)],
+ ['wall',2.3,a=>new T.CylinderGeometry(9,9,4.4,2,1,true,a,Math.PI/12),Array.from({length:22},(_,i)=>i+1)]
+]){
+ for(const [parity,color,hex] of [[0,'red','ae2442'],[1,'cream','fff0cf']]){
+  const batch=tent.getObjectByName('Circus '+part+' · '+color);
+  const indices=segments.filter(i=>i%2===parity);
+  assert(batch.isInstancedMesh&&batch.boundingSphere&&batch.castShadow&&batch.receiveShadow);
+  assert.equal(batch.count,indices.length);assert.equal(batch.material.color.getHexString(),hex);
+  assert.equal(batch.material.side,T.DoubleSide);
+  for(const [index,segment] of indices.entries()){
+   batch.getMatrixAt(index,matrix);
+   const original=make(segment*Math.PI/12),from=original.attributes.position,base=batch.geometry.attributes.position;
+   assert.equal(base.count,from.count);
+   for(let j=0;j<from.count;j++){
+    actual.fromBufferAttribute(base,j).applyMatrix4(matrix);
+    expected.fromBufferAttribute(from,j);expected.y+=y;
+    assert(actual.distanceTo(expected)<1e-5);
+   }
+   original.dispose();
+  }
+ }
+}
+const supports=tent.getObjectByName('Circus wall supports');
+assert(supports.isInstancedMesh&&supports.castShadow&&supports.receiveShadow);
+assert.equal(supports.count,12);
+for(let i=0;i<12;i++){
+ const angle=(i+.5)*Math.PI/6;
+ supports.getMatrixAt(i,matrix);actual.setFromMatrixPosition(matrix);expected.set(Math.sin(angle)*9,2.3,Math.cos(angle)*9);
+ assert(actual.distanceTo(expected)<1e-5);
+}
+assert.equal(tent.children.filter(o=>o.isInstancedMesh).length,5);
+assert.equal(colliders.filter(o=>o.r===.55).length,45);
+console.log('PASS: all tent stripe vertices, colors and entrance gap match the original; twelve support positions and 45 shell colliders are preserved.');

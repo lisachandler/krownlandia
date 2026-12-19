@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../dist/reports/rainbow-patterns.html',import.meta.url),'utf8');
+assert.match(html,/@Katielyl in the historical inventory \(page 10\)/);
+assert.match(html,/Make one to share aloud[\s\S]+<details id="rainbow-builder" hidden>/);
+assert.match(html,/id="rainbow-clue" role="status"/);
+const ids=['builder','clue','reveal','answer','first','second','third'];
+const nodes=Object.fromEntries(ids.map(id=>['rainbow-'+id,{events:{},addEventListener(event,fn){this.events[event]=fn;}}]));
+globalThis.document={getElementById:id=>nodes[id]};
+Object.defineProperty(globalThis,'localStorage',{get(){assert.fail('Pattern activity must not use storage.');}});
+globalThis.fetch=()=>assert.fail('Pattern activity must not use the network.');
+const [panel,clue,reveal,answer,first,second,third]=ids.map(id=>nodes['rainbow-'+id]);
+Object.assign(panel,{hidden:true,open:false});first.value='Circle';second.value='Square';third.value='';
+await import('../dist/reports/rainbow-pattern-builder.js');
+assert(!panel.open&&!panel.hidden);
+assert.match(clue.textContent,/circle, square, circle, square, circle\. What comes next/);
+panel.open=true;
+const options=['Circle','Square','Triangle'];
+let tested=0;
+for(const a of options)for(const b of options)for(const c of ['',...options]){
+ first.value=a;second.value=b;third.value=c;reveal.open=true;third.events.change();
+ assert(!reveal.open);
+ const group=[a,b,c].filter(Boolean).map(v=>v.toLowerCase());
+ const expected=group.concat(group,group).slice(0,-1).join(', ');
+ assert.equal(clue.textContent,'Clue: '+expected+'. What comes next?');
+ assert.equal(answer.textContent,'Next: '+group.at(-1)+'. The chosen group is '+group.join(', ')+'.');
+ tested++;
+}
+assert.equal(tested,36);
+panel.open=false;reveal.open=true;panel.events.toggle();
+assert(!reveal.open);assert.deepEqual([first.value,second.value,third.value],['Circle','Square','']);
+console.log('PASS: all 36 pattern choices, missing-shape clue, separate reveal, reset, historical credit and script-free exercises.');

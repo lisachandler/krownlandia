@@ -72,6 +72,8 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  const paper=document.createElement('a');paper.id='stonehearthArchPaper';paper.href='reports/village-craft-guide.html#stonehearth-arch';paper.target='_blank';paper.rel='noopener';paper.textContent='Try the paper or spoken model (new tab)';
  arch.append(archTitle,archHelp,archControls,archStatus,archUndo,archReset,paper);showArch();
  const close=document.createElement('button');close.id='stonehearthClose';close.textContent='Return to the courtyard';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{pause();document.querySelector('#interact')?.focus();});
- panel.append(summary,help,tiles,controls,status,mirrorStatus);dialog.append(title,note,panel,arch,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='stonehearth.css';document.head.append(css);render();
+ const patternGuide=document.createElement('a');patternGuide.href='/reports/village-craft-guide.html#stonehearth';patternGuide.target='_blank';patternGuide.rel='noopener';patternGuide.textContent='Arrange a stone pattern without 3D (new tab)';
+ const patternGuideRow=document.createElement('p');patternGuideRow.append(patternGuide);
+ panel.append(summary,help,tiles,controls,status,mirrorStatus,patternGuideRow);dialog.append(title,note,panel,arch,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='stonehearth.css';document.head.append(css);render();
  return {point,bounds,root,get near(){return near()},get isOpen(){return dialog.open},open(){if(!near()||!canUse()||dialog.open||document.querySelector('dialog[open]')?.open)return false;pause();panel.open=false;arch.open=false;dialog.showModal();close.focus();return true;}};
 }

@@ -5,8 +5,25 @@ export function installBridge({scene,camera,colliders,pause,rewards,getCurrentSe
  const part=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o;};
  const box=(x,y,z,w,h,d,m,solid=false)=>{const o=part(new T.BoxGeometry(w,h,d),m,x,y,z);if(solid)colliders.push({x,z,w:w/2+.2,d:d/2+.2});return o;};
  box(-57,-.18,153,10,.4,50,green);box(-57,.07,153,3,.12,45,stone);box(-57,.08,168,7,.12,8,stone);
- box(-50,.15,172.5,18,.22,3,wood);for(let i=0;i<36;i++)box(-58.75+i*.5,.268,172.5,.025,.012,3,trim);
- for(const z of [171,174]){box(-49,1.15,z,8,.16,.15,trim,true);for(let i=0;i<9;i++){const x=-53+i;box(x,.65,z,.12,1.25,.12,wood,true);part(new T.OctahedronGeometry(.13),gold,x,1.42,z);}}
+ box(-50,.15,172.5,18,.22,3,wood);
+ const transform=new T.Matrix4();
+ function repeated(name,geometry,material,positions){
+  const mesh=new T.InstancedMesh(geometry,material,positions.length);
+  mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;
+  positions.forEach(([x,y,z],i)=>mesh.setMatrixAt(i,transform.makeTranslation(x,y,z)));
+  mesh.computeBoundingSphere();root.add(mesh);
+ }
+ repeated('Bridge deck seams',new T.BoxGeometry(.025,.012,3),trim,Array.from({length:36},(_,i)=>[-58.75+i*.5,.268,172.5]));
+ const posts=[];
+ for(const z of [171,174]){
+  box(-49,1.15,z,8,.16,.15,trim,true);
+  for(let i=0;i<9;i++){
+   const x=-53+i;
+   posts.push([x,.65,z]);colliders.push({x,z,w:.12/2+.2,d:.12/2+.2});
+  }
+ }
+ repeated('Bridge rail posts',new T.BoxGeometry(.12,1.25,.12),wood,posts);
+ repeated('Bridge rail caps',new T.OctahedronGeometry(.13),gold,posts.map(([x,,z])=>[x,1.42,z]));
  for(const x of [-53,-45])for(const z of [171,174])box(x,.5,z,.3,1.4,.3,wood);
  box(-58,.6,163,.8,.2,2.8,wood,true);box(-58.35,1.05,163,.12,.9,2.8,wood);const seats=[{name:'Krown Bridge river lookout bench',x:-58,z:163,y:1.5,yaw:-Math.PI/2,approach:{x:-56.5,z:163},kind:'bridge'}];
  box(-57,1.2,166.5,3,2,.18,wood,true);

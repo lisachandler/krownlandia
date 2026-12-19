@@ -68,3 +68,24 @@ let ms=0;const frame=()=>next(ms+=16);frame();
 const a=window.krownlandia;document.querySelector('#enter').onclick();const planner=createNavigator(a.blocked);for(let x=-58;x<=-42;x+=.25)assert(!a.blocked(x,172.5),'bridge crossing '+x);assert(a.blocked(-49,170.5),'water before bridge');assert(a.blocked(-49,174),'bridge rail');assert(a.blocked(-62,168));assert(a.blocked(-57,100));const lounge=a.lounges.spots.find(s=>s.id==='bridge');assert(lounge);for(const p of [a.bridge.boardPoint,a.bridge.seats[0].approach,{x:-57,z:156},{x:lounge.x,z:lounge.z+1.3}]){assert(!a.blocked(p.x,p.z),'clear '+JSON.stringify(p));assert(planner.route({x:-43,z:172.5},p).length,'reachable '+JSON.stringify(p));}
 a.camera.position.set(-57,1.75,168);frame();a.interact();assert(document.querySelector('#bridgeMenu').open);assert(document.querySelector('#bridgeMenu').children.some(n=>n.textContent?.includes('@ed033')));const before=a.camera.position.clone();handlers.keydown({key:'w',preventDefault(){}});frame();assert(a.camera.position.equals(before));handlers.blur();document.querySelector('#bridgeTopic-story').onclick();assert(a.getState().rewards.done.includes('bridge-board'));document.querySelector('#bridgeClose').onclick();const seat=a.bridge.seats[0];a.camera.position.set(seat.approach.x,1.75,seat.approach.z);frame();assert(a.seating.sit());frame();assert.equal(a.camera.rotation.y,-Math.PI/2);a.seating.stand();assert(!a.blocked(a.camera.position.x,a.camera.position.z));
 a.camera.position.set(-57,1.75,156);frame();a.interact();const task=document.querySelector('#rewardBody').children.find(n=>n.textContent?.startsWith('Claim task'));assert(task&&!task.disabled);const points=a.getState().rewards.points;task.onclick();task.onclick();assert.equal(a.getState().rewards.points,points+20);document.querySelector('#rewardClose').onclick();const visit=createVisit(localStorage,a.blocked);assert(visit.save({x:-57,z:168,yaw:0,pitch:0,night:true,destination:{...a.bridge.boardPoint}}));assert.equal(visit.read().x,-57);assert.equal(visit.read().destination.x,-57);assert(parseBackup(exportBackup(localStorage)).data['krownlandia-visit-v1'].includes('-57'));document.querySelector('#mapButton').onclick();frame();assert(!document.querySelector('#mapVisitor').hidden);const left=parseFloat(document.querySelector('#mapVisitor').style.left);assert(left>0&&left<100);document.querySelector('#mapClose').onclick();a.camera.position.set(lounge.x,1.75,lounge.z+1.3);frame();a.interact();document.querySelector('#loungeCollect').onclick();assert(a.journal.items().find(i=>i.id==='lounge-bridge').owned);assert(parseBackup(exportBackup(localStorage)).data['krownlandia-lounge-souvenirs-v1'].includes('bridge'));console.log('PASS: continuous bridge crossing, protected water edges, west-bank bounds, board/seating/reward/lounge routes, contributor credit, pause, one-time reward, saved west-bank position and destination, visible map marker, souvenir and backup',lounge.x,lounge.z);
+
+
+const bridgeRoot=a.scene.getObjectByName('Krown Bridge and west-bank lookout');
+const postPositions=[171,174].flatMap(z=>Array.from({length:9},(_,i)=>[-53+i,.65,z]));
+const pose=new T.Matrix4(),center=new T.Vector3();
+for(const [name,positions,color] of [
+ ['Bridge deck seams',Array.from({length:36},(_,i)=>[-58.75+i*.5,.268,172.5]),'d0b68c'],
+ ['Bridge rail posts',postPositions,'886344'],
+ ['Bridge rail caps',postPositions.map(([x,,z])=>[x,1.42,z]),'d6b264']
+]){
+ const mesh=bridgeRoot.getObjectByName(name);
+ assert(mesh?.isInstancedMesh&&mesh.castShadow&&mesh.receiveShadow&&mesh.boundingSphere);
+ assert.equal(mesh.count,positions.length);assert.equal(mesh.material.color.getHexString(),color);
+ positions.forEach(([x,y,z],i)=>{
+  mesh.getMatrixAt(i,pose);center.setFromMatrixPosition(pose);
+  assert(center.distanceTo(new T.Vector3(x,y,z))<1e-5);
+ });
+}
+assert.equal(bridgeRoot.children.filter(m=>m.isInstancedMesh).length,3);
+for(const [x,,z] of postPositions)assert(a.blocked(x,z));
+console.log('PASS: three bridge batches preserve all 72 placements, materials, shadows and blocked rail positions.');

@@ -9,12 +9,13 @@
 body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
 section{border-top:1px solid #a7a394;margin-top:1rem;padding-top:.6rem}
 a{color:#055576;text-underline-offset:.2em}summary{font-weight:700;cursor:pointer}
-a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
+:focus-visible{outline:3px solid #945312;outline-offset:3px}
 .pattern{display:flex;gap:clamp(.3rem,2vw,.8rem);flex-wrap:wrap;align-items:center;margin-block:.75rem}
 .shape{display:block;width:1.9rem;height:1.9rem;flex:0 0 auto}
 .circle{background:#a03959;border-radius:50%}.square{background:#1f6861}.triangle{background:#805421;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .missing{box-sizing:border-box;border:2px dashed currentColor;text-align:center;font-weight:700}
-@media print{:root{background:white;color:black}main{padding:0}footer,.pattern{display:none}section{break-inside:avoid}}
+#rainbow-builder summary{min-height:2.75rem;align-content:center}#rainbow-builder label{display:block;font-weight:700}#rainbow-builder select{font:inherit;min-height:2.75rem;max-width:100%}
+@media print{:root{background:white;color:black}main{padding:0}footer,.pattern,#rainbow-builder{display:none}section{break-inside:avoid}}
 </style>
 </head>
 <body><main>
@@ -38,7 +39,15 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 </section>
 <section aria-labelledby="make"><h2 id="make">Make one to share aloud</h2>
 <p>Choose a group of two or three shapes. Repeat it twice, then say it one more time with the last shape missing. Ask someone to finish it, or come back later and solve your own pattern.</p>
+<details id="rainbow-builder" hidden><summary>Build a pattern</summary>
+<p>Choose two or three shapes. Read the clue aloud without the missing shape, then open the answer when you are ready.</p>
+<p><label for="rainbow-first">First shape</label><select id="rainbow-first"><option selected>Circle</option><option>Square</option><option>Triangle</option></select></p>
+<p><label for="rainbow-second">Second shape</label><select id="rainbow-second"><option>Circle</option><option selected>Square</option><option>Triangle</option></select></p>
+<p><label for="rainbow-third">Third shape (optional)</label><select id="rainbow-third"><option value="">None</option><option>Circle</option><option>Square</option><option>Triangle</option></select></p>
+<p id="rainbow-clue" role="status" aria-atomic="true"></p>
+<details id="rainbow-reveal"><summary>Check this pattern</summary><p id="rainbow-answer"></p></details>
+</details>
 </section>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body>
+</main><script type="module" src="rainbow-pattern-builder.js"></script></body>
 </html>

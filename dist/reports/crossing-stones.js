@@ -1,15 +1,16 @@
 const byId = id => document.getElementById(id);
 const panel = byId('crossing-play');
 const cells = Array.from({length:5}, (_,i) => byId('crossing-space-'+(i+1)));
+const hint = byId('crossing-hint');
 const undo = byId('crossing-undo'), reset = byId('crossing-reset'), status = byId('crossing-progress');
 const start = 'SS.MM', goal = 'MM.SS', names = {S:'Sun', M:'Moon', '.':'Gap'};
 let board = start;
 const history = [];
 
-function target(from) {
-  const gap = board.indexOf('.');
-  const distance = (gap-from) * (board[from] === 'S' ? 1 : -1);
-  return board[from] !== '.' && (distance === 1 || distance === 2) ? gap : -1;
+function target(from, layout = board) {
+  const gap = layout.indexOf('.');
+  const distance = (gap-from) * (layout[from] === 'S' ? 1 : -1);
+  return layout[from] !== '.' && (distance === 1 || distance === 2) ? gap : -1;
 }
 
 function render(note = '') {
@@ -27,14 +28,44 @@ function render(note = '') {
   status.textContent = note ? note+' '+prompt : prompt;
 }
 
+
+function moved(layout, from, gap) {
+  const next = [...layout];
+  [next[from], next[gap]] = [next[gap], next[from]];
+  return next.join('');
+}
+
+// Each move advances a piece in its direction, so this search cannot cycle.
+const waysForward = new Map([[goal, null]]);
+function winningMove(layout) {
+  if (waysForward.has(layout)) return waysForward.get(layout);
+  for (let from = 0; from < layout.length; from++) {
+    const gap = target(from, layout);
+    if (gap >= 0 && winningMove(moved(layout, from, gap)) !== -1) {
+      waysForward.set(layout, from);
+      return from;
+    }
+  }
+  waysForward.set(layout, -1);
+  return -1;
+}
+hint.addEventListener('click', () => {
+  if (!panel.open) return;
+  const from = winningMove(board);
+  if (from === null) return render('Both pairs already traded ends.');
+  if (from >= 0) return render('Try moving the '+names[board[from]].toLowerCase()+' from space '+(from+1)+' to space '+(board.indexOf('.')+1)+'.');
+  const recover = history.findLastIndex(layout => winningMove(layout) !== -1);
+  const steps = history.length-recover;
+  render('This layout cannot be finished. Undo '+steps+' '+(steps === 1 ? 'move' : 'moves')+' to return to a layout you can finish.');
+});
+
 cells.forEach((cell,i) => cell.addEventListener('click', () => {
   if (!panel.open) return;
   const gap = target(i);
   if (gap < 0) return;
-  const next = [...board], name = names[board[i]];
-  [next[i], next[gap]] = [next[gap], next[i]];
+  const name = names[board[i]];
   history.push(board);
-  board = next.join('');
+  board = moved(board,i,gap);
   render(name+' moved from '+(i+1)+' to '+(gap+1)+'.');
 }));
 

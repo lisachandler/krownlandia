@@ -28,7 +28,7 @@ search.hidden=true;search.open=false;
 await import('../dist/reports/reading-shelf.js');
 const rows=groups.flatMap(x=>x.list);
 const visible=()=>rows.filter(x=>!x.hidden).map(x=>x.name);
-assert.equal(visible().length,39);assert(!search.hidden&&!search.open);assert.equal(status.textContent,'');
+assert.equal(visible().length,40);assert(!search.hidden&&!search.open);assert.equal(status.textContent,'');
 search.open=true;search.fire('toggle');
 function type(value,opts={}){query.value=value;query.focus();query.fire('input',opts);}
 type('MÉADOW weaving');
@@ -61,17 +61,18 @@ for(const [query,matches] of [
  ['Mary’s Ice Cream Shop',['Make two ice cream flights']],
  ['Poll Voting',['A choice for the square']],
  ['Sketchpad',['Arts Sampler']],
+ ['Lisas Sticker Shop',['Make a sticker strip']],
 ]){
  type(query);assert.deepEqual(visible(),matches,query);
 }
 type('Concert Hall concert tickets');assert.deepEqual(visible(),[]);
 type('eldergrove timber');assert.deepEqual(visible(),['Eldergrove Discovery Walk']);
-clear.fire('click');assert.equal(query.value,'');assert.equal(status.textContent,'');assert.equal(visible().length,39);
+clear.fire('click');assert.equal(query.value,'');assert.equal(status.textContent,'');assert.equal(visible().length,40);
 type('imaginary');
 assert(visible().length>1);assert.equal(status.textContent,visible().length+' matches.');
 type('unmatched');
 assert.equal(visible().length,0);assert(groups.every(g=>g.parentElement.hidden&&g.section.hidden));assert.match(status.textContent,/No matches/);
 search.open=false;search.fire('toggle');
-assert.equal(visible().length,39);assert(groups.every(g=>!g.parentElement.hidden&&!g.section.hidden));assert.equal(query.value,'');
+assert.equal(visible().length,40);assert(groups.every(g=>!g.parentElement.hidden&&!g.section.hidden));assert.equal(query.value,'');
 assert.match(page,/@media print\{[^}]+\}main>section\[hidden\]\{display:block\}main>section li\[hidden\]\{display:list-item\}/);
 console.log('PASS: optional shelf filter keeps reading order and no-script content; partial/multiple terms, status, composition, focus, clearing and closing work without storage or network.');

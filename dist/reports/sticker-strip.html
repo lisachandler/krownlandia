@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make a sticker strip · Krownlandia</title>
+<style>
+:root{color-scheme:light;background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
+body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
+summary{font-weight:bold;cursor:pointer;min-height:2.75rem;align-content:center}
+a{color:#055576;text-underline-offset:.2em}:focus-visible{outline:3px solid #945312;outline-offset:3px}
+.strip{display:flex;flex-wrap:wrap;gap:1rem}.strip label{display:block;font-weight:bold}.strip div{flex:1 1 8rem}
+select,button{font:inherit;min-height:2.75rem;max-width:100%}
+@media print{main{padding:0}footer,#sticker-practice{display:none}}
+</style></head>
+<body><main>
+<h1>Make a sticker strip</h1>
+<p>Lisa’s Sticker Shop is credited to @lisachandler in the historical inventory (page 10). The General Store guest counter and these three marks are prototype interpretations. This practice doesn’t buy or collect stickers.</p>
+<h2>Try it on paper or aloud</h2>
+<ol>
+<li>Draw three spaces or name them: Left, Middle, Right.</li>
+<li>Choose Krown, Flower or Star for each space. You can use a mark more than once or leave a space empty.</li>
+<li>Read the strip from left to right. Keep the middle mark and change one end. How does your new strip read?</li>
+</ol>
+<details id="sticker-practice" hidden><summary>Arrange the three spaces</summary>
+<p>Choose a stamp for each space or leave it empty. You can revise one space at a time. Closing the panel clears the strip.</p>
+<div class="strip">
+<div><label for="sticker-left">Left</label><select id="sticker-left"><option>Empty</option><option>Krown</option><option>Flower</option><option>Star</option></select></div>
+<div><label for="sticker-middle">Middle</label><select id="sticker-middle"><option>Empty</option><option>Krown</option><option>Flower</option><option>Star</option></select></div>
+<div><label for="sticker-right">Right</label><select id="sticker-right"><option>Empty</option><option>Krown</option><option>Flower</option><option>Star</option></select></div>
+</div>
+<p id="sticker-readback" role="status" aria-atomic="true"></p>
+<button type="button" id="sticker-clear" disabled>Clear the strip</button>
+</details>
+<footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
+</main><script type="module" src="sticker-strip.js"></script></body></html>

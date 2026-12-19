@@ -9,13 +9,24 @@ export function installCircus({scene,camera,colliders,guideTo,rewardClaimed,rewa
  const ball=(x,y,z,r,mat,parent=root)=>part(new T.SphereGeometry(r,12,8),mat,x,y,z,parent);
  part(new T.CylinderGeometry(9,9,.14,48),floor,0,.1,0);
  box(0,.08,10.3,4,.12,4.5,cream);
- for(let i=0;i<24;i++){
-  const a=i*Math.PI/12,mat=i%2?cream:red;
-  part(new T.ConeGeometry(9,7,2,1,true,a,Math.PI/12),mat,0,7.9,0);
-  if(i!==0&&i!==23)part(new T.CylinderGeometry(9,9,4.4,2,1,true,a,Math.PI/12),mat,0,2.3,0);
+ // Keep the two roof colors separate and leave the original gap in the sidewalls.
+ const pose=new T.Matrix4(),stripeAngle=Math.PI/12;
+ function tentBatch(name,geometry,mat,placements){
+  const mesh=new T.InstancedMesh(geometry,mat,placements.length);
+  mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;
+  placements.forEach(([x,y,z,angle],i)=>mesh.setMatrixAt(i,pose.makeRotationY(angle).setPosition(x,y,z)));
+  mesh.computeBoundingSphere();root.add(mesh);
+ }
+ const roof=new T.ConeGeometry(9,7,2,1,true,0,stripeAngle);
+ const wall=new T.CylinderGeometry(9,9,4.4,2,1,true,0,stripeAngle);
+ for(const [parity,color,mat] of [[0,'red',red],[1,'cream',cream]]){
+  const stripes=Array.from({length:12},(_,i)=>2*i+parity);
+  tentBatch('Circus roof · '+color,roof,mat,stripes.map(i=>[0,7.9,0,i*stripeAngle]));
+  tentBatch('Circus wall · '+color,wall,mat,stripes.filter(i=>i!==0&&i!==23).map(i=>[0,2.3,0,i*stripeAngle]));
  }
  for(let i=2;i<47;i++){const a=i*Math.PI/24;colliders.push({x:39+Math.sin(a)*9,z:-62+Math.cos(a)*9,r:.55});}
- for(let i=0;i<12;i++){const a=(i+.5)*Math.PI/6;part(new T.CylinderGeometry(.075,.075,4.4,8),gold,Math.sin(a)*9,2.3,Math.cos(a)*9);}
+ const uprights=Array.from({length:12},(_,i)=>{const a=(i+.5)*Math.PI/6;return [Math.sin(a)*9,2.3,Math.cos(a)*9,0];});
+ tentBatch('Circus wall supports',new T.CylinderGeometry(.075,.075,4.4,8),gold,uprights);
  part(new T.CylinderGeometry(.08,.08,2,8),gold,0,11.9,0);box(.65,12.3,0,1.3,.65,.07,red);ball(0,12.95,0,.16,gold);
  const c=document.createElement('canvas');c.width=768;c.height=192;const ctx=c.getContext('2d');ctx.fillStyle='#182947';ctx.fillRect(0,0,768,192);ctx.fillStyle='#ffe2a0';ctx.textAlign='center';ctx.font='bold 60px serif';ctx.fillText('KROWN CIRCUS',384,83);ctx.font='30px sans-serif';ctx.fillText('JUGGLING · AERIAL HOOP · WONDER',384,145);
  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;part(new T.PlaneGeometry(5.7,1.4),material('#ffffff',{map:texture,side:T.DoubleSide}),0,3.9,9.12);

@@ -106,3 +106,30 @@ for(const pair of [[1,2],[2,1]]){
 choose(0);choose(1);disclosure.open=false;disclosure.fire('toggle');assert.equal(message.textContent,empty);
 disclosure.open=true;choose(2);assert.match(message.textContent,/Set the model stand first/);
 console.log('PASS: non-3D arch uses the same five moves, rejects premature moves, accepts both orders and clears on close.');
+
+const patternGuide=readFileSync(new URL('../dist/reports/village-craft-guide.html',import.meta.url),'utf8');
+assert.match(patternGuide,/<details id="stone-pattern" hidden>/);
+assert.match(patternGuide,/id="stone-result" role="status"/);
+const patternIds=['pattern','check','clear','result','tile-0','tile-1','tile-2','tile-3'];
+const patternNodes=Object.fromEntries(patternIds.map(id=>['stone-'+id,local()]));
+document.getElementById=id=>patternNodes[id];
+const [patternPanel,patternCheck,patternClear,patternResult,...patternTiles]=patternIds.map(id=>patternNodes['stone-'+id]);
+patternPanel.open=false;patternPanel.hidden=true;
+Object.defineProperty(globalThis,'localStorage',{get(){assert.fail('tile practice must not use storage');}});
+await import('../dist/reports/stonehearth-pattern.js');
+assert(!patternPanel.hidden&&!patternPanel.open&&patternCheck.disabled);
+patternPanel.open=true;
+for(let pattern=0;pattern<16;pattern++){
+ patternTiles.forEach((tile,i)=>{tile.value=pattern&(1<<i)?'Striped':'Smooth';tile.fire('change');});
+ const before=patternTiles.map(tile=>tile.value);
+ const top=before[0]===before[1],bottom=before[2]===before[3];
+ patternCheck.fire('click');
+ assert.match(patternResult.textContent,top?(bottom?/Both rows match/:/top row matches.*bottom row differs/):(bottom?/bottom row matches.*top row differs/:/Both rows differ/));
+ assert.deepEqual(patternTiles.map(tile=>tile.value),before);
+}
+patternTiles[3].value='';patternTiles[3].fire('change');
+assert(patternCheck.disabled);patternCheck.fire('click');assert.match(patternResult.textContent,/3 of 4/);
+patternClear.fire('click');assert.equal(document.activeElement,patternTiles[0]);assert(patternClear.disabled);
+patternTiles[0].value='Smooth';patternTiles[0].fire('change');patternPanel.open=false;patternPanel.fire('toggle');
+assert(patternTiles.every(tile=>tile.value===''));
+console.log('PASS: no-3D Stonehearth pattern mirrors for all sixteen layouts; partial-state, clear focus, close reset and no storage.');

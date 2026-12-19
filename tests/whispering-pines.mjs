@@ -13,7 +13,23 @@ for(let repeat=0;repeat<10;repeat++)for(let i=0;i<3;i++){click(i);assert.equal(n
 const last=n('pinesStory').textContent;n('pinesClose').onclick();assert.equal(document.activeElement,trigger);click(0);assert.equal(n('pinesStory').textContent,last);assert(a.open());assert(!n('pinesPrompts').open);assert.equal(n('pinesStory').textContent,last);n('pinesPrompts').open=true;
 allowed=false;click(0);assert.equal(n('pinesStory').textContent,last);allowed=true;camera.position.set(0,1.75,0);click(0);assert.equal(n('pinesStory').textContent,last);current={kind:'whispering-pines'};click(0);assert.equal(n('pinesStory').textContent,last);n('pinesClose').onclick();assert(!a.open());
 current=a.seats[0];assert(a.open(seatedTrigger));n('pinesPrompts').open=true;click(0);assert.match(n('pinesStory').textContent,/small welcome/);dialog.close();assert.equal(document.activeElement,seatedTrigger);assert.equal(a.root.children.length,count);assert.equal(new Set(a.root.children.map(x=>x.material)).size,materials);assert.equal(a.bounds.length,5);assert.equal(n('pinesStory').attrs.role,'status');assert(pauses>0);
-for(const mesh of a.root.children.filter(x=>x.geometry.type==='ConeGeometry')){assert.equal(mesh.geometry.parameters.radius,1.2);assert.equal(mesh.position.y-mesh.geometry.parameters.height/2,2.4);}
+const trees=[[36.5,171.5],[43.5,166.5],[43.5,172]];
+assert.deepEqual(a.bounds.filter(b=>b.r),trees.map(([x,z])=>({x,z,r:.35})));
+const transform=new T.Matrix4(), position=new T.Vector3();
+for(const [name,type,y] of [['Story glade trunks','CylinderGeometry',1.5],['Story glade canopies','ConeGeometry',4]]){
+ const parts=a.root.getObjectByName(name);
+ assert(parts?.isInstancedMesh&&parts.castShadow&&parts.receiveShadow&&parts.boundingSphere);
+ assert.equal(parts.count,3);assert.equal(parts.geometry.type,type);
+ for(const [i,[x,z]] of trees.entries()){
+  parts.getMatrixAt(i,transform);position.setFromMatrixPosition(transform);
+  assert(position.distanceTo(new T.Vector3(x,y,z))<1e-5);
+ }
+ if(type==='ConeGeometry'){
+  assert.equal(parts.geometry.parameters.radius,1.2);
+  assert.equal(y-parts.geometry.parameters.height/2,2.4);
+ }
+}
+console.log('PASS: three trees use two batches with unchanged coordinates, foliage clearance, collision and shadows.');
 current=null;installWhisperingPines({...options,scene:new T.Scene(),colliders:[]});assert.equal(n('pinesStory').textContent,empty);
 console.log('PASS three optional prompts, collapse/reopen/reload, standing and exact-seat guards, inactive-play/dialog guards, close/Escape-path focus, fixed geometry/material counts and no storage writes. DOM simulation only.');
 

@@ -11,7 +11,17 @@ export function installWhisperingPines({scene,camera,colliders,pause,canUse=()=>
  const c=document.createElement('canvas');c.width=1024;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#203d31';ctx.fillRect(0,0,1024,256);ctx.fillStyle='#fff3ce';ctx.textAlign='center';ctx.font='58px Georgia';ctx.fillText('WHISPERING PINES',512,105);ctx.font='38px sans-serif';ctx.fillText('A place for forest stories',512,185);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
  const sign=add(new T.PlaneGeometry(2.4,.8),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide}),39,2,168);sign.rotation.y=Math.PI;
  box(42,.6,170,2.8,.2,.9,wood);box(42,1.05,170.38,2.8,.85,.14,wood);for(const x of [40.9,43.1])box(x,.3,170,.15,.6,.75,wood);bound({x:42,z:170,w:1.7,d:.75});
- for(const [x,z] of [[36.5,171.5],[43.5,166.5],[43.5,172]]){add(new T.CylinderGeometry(.25,.35,3,8),wood,x,1.5,z);add(new T.ConeGeometry(1.2,3.2,10),pine,x,4,z);bound({x,z,r:.35});}
+ const trees=[[36.5,171.5],[43.5,166.5],[43.5,172]];
+ const transform=new T.Matrix4();
+ function treeParts(name,geometry,material,y){
+  const parts=new T.InstancedMesh(geometry,material,trees.length);
+  parts.name=name;parts.castShadow=parts.receiveShadow=true;
+  trees.forEach(([x,z],i)=>parts.setMatrixAt(i,transform.makeTranslation(x,y,z)));
+  parts.computeBoundingSphere();root.add(parts);
+ }
+ treeParts('Story glade trunks',new T.CylinderGeometry(.25,.35,3,8),wood,1.5);
+ treeParts('Story glade canopies',new T.ConeGeometry(1.2,3.2,10),pine,4);
+ for(const [x,z] of trees)bound({x,z,r:.35});
  const point={x:39,z:166.5,name:'Whispering Pines story board'},seat={name:'Whispering Pines story bench',x:42,z:170,y:1.5,yaw:0,approach:{x:42,z:168.6},kind:'whispering-pines'};
  const near=()=>Math.hypot(camera.position.x-point.x,camera.position.z-point.z)<1.65;
  const accessible=()=>getCurrentSeat()===seat||(!getCurrentSeat()&&near());

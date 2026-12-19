@@ -16,7 +16,8 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 #stitch-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#stitch-practice button{font:inherit;min-height:2.75rem}#stitch-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#stitch-practice button[aria-disabled="true"]{opacity:.65}
 #guide-arch summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#guide-arch-controls{display:flex;flex-wrap:wrap;gap:.5rem}#guide-arch button{font:inherit;min-height:2.75rem}#guide-arch button[aria-disabled="true"]{opacity:.68}#guide-arch :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #plaque-practice summary{font-weight:bold;cursor:pointer;min-height:2.75rem;align-content:center}#plaque-practice label{display:block;font-weight:bold}#plaque-practice select{font:inherit;min-height:2.75rem;max-width:100%}#plaque-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#plaque-sketch{display:block;width:min(100%,10rem);height:auto;margin:.5rem 0}
-@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#guide-arch,#plaque-practice,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}#sewing-paper-pattern[hidden]{display:block}}
+#stone-pattern summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#stone-pattern label{display:block;font-weight:bold}#stone-pattern select,#stone-pattern button{font:inherit;min-height:2.75rem;max-width:100%}#stone-pattern :focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#guide-arch,#stone-pattern,#plaque-practice,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}#sewing-paper-pattern[hidden]{display:block}}
 </style>
 </head>
 <body>
@@ -137,7 +138,16 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p>In the park, open <b>A story to pass along</b> at the Great Elder Tree or from either storytelling bench. You can read or retell it privately, without recording anything or changing progress.</p></section>
 <section id="stonehearth"><h2>Stonehearth: stone patterns</h2>
 <p>The recorded Stonehearth description includes stone architecture and masonry. Its courtyard offers <b>Arrange a stone pattern</b>.</p>
-<p><b>Try it on paper:</b> Make a two-by-two grid. Label each tile smooth or striped. Say the four choices in reading order: top left, top right, bottom left, bottom right.</p><details><summary>Check left and right</summary><p>Compare the two top tiles, then the two bottom tiles. If both pairs match, your design mirrors across the middle. A pattern can be finished whether it mirrors or not.</p></details></section>
+<p><b>Try it on paper:</b> Make a two-by-two grid. Label each tile smooth or striped. Say the four choices in reading order: top left, top right, bottom left, bottom right.</p><details><summary>Check left and right</summary><p>Compare the two top tiles, then the two bottom tiles. If both pairs match, your design mirrors across the middle. A pattern can be finished whether it mirrors or not.</p></details>
+<details id="stone-pattern" hidden><summary>Arrange four tiles</summary>
+<p>Choose a surface for every position. Check which rows match, then change one tile and check again. Any completed design is valid.</p>
+<p><label for="stone-tile-0">Top left</label><select id="stone-tile-0"><option value="">Empty</option><option>Smooth</option><option>Striped</option></select></p>
+<p><label for="stone-tile-1">Top right</label><select id="stone-tile-1"><option value="">Empty</option><option>Smooth</option><option>Striped</option></select></p>
+<p><label for="stone-tile-2">Bottom left</label><select id="stone-tile-2"><option value="">Empty</option><option>Smooth</option><option>Striped</option></select></p>
+<p><label for="stone-tile-3">Bottom right</label><select id="stone-tile-3"><option value="">Empty</option><option>Smooth</option><option>Striped</option></select></p>
+<p><button id="stone-check" type="button" disabled>Check left and right</button> <button id="stone-clear" type="button" disabled>Clear the tiles</button></p>
+<p id="stone-result" role="status" aria-atomic="true"></p>
+</details></section>
 <section id="stonehearth-arch"><h2>Stonehearth: assemble a model arch</h2>
 <p>Use four paper tokens, or say the names aloud: stand, left side, right side, keystone. This imaginary model is inspired by Stonehearth’s recorded masonry tradition (village inventory, pages 2–4). It is a sequence puzzle, with no real construction or scheduled fair.</p>
 <ol id="stonehearthArchSequence"><li>Set the model stand</li><li>Place the left side</li><li>Place the right side</li><li>Add the keystone</li><li>Remove the stand</li></ol>
@@ -223,6 +233,7 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <script type="module" src="riverbend-float.js"></script>
 <script type="module" src="sewing-practice.js"></script>
 <script type="module" src="stonehearth-arch.js"></script>
+<script type="module" src="stonehearth-pattern.js"></script>
 <script type="module" src="eldergrove-plaque.js"></script>
 </body>
 </html>

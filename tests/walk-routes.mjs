@@ -157,7 +157,25 @@ for(const [i,[id,seat]] of benches.entries()){
  rest.open=true;button.onclick();assert(!a.communityWalk.isOpen);
  open();assert(!rest.open);oldBench=button;
 }
-$('#communityWalkRoute-photo').onclick();assert(rest.hidden);
+const outings=$('#communityWalkOutings');
+assert(!outings.hidden&&!outings.open);
+const legs=[
+ [loop[0].name,benches[0][1].name],
+ [loop[0].name,loop[1].name],
+ [loop[0].name,loop[2].name,benches[2][1].name]
+];
+assert.deepEqual(outings.children[2].children.map(section=>section.children[0].textContent),
+ ['Pause by the stage','Walk to a reading seat','Visit the board and rest nearby']);
+let oldOuting;
+for(const [i,names] of legs.entries())for(const [j,name] of names.entries()){
+ const button=$('#communityWalkOuting-'+i+'-'+j);
+ assert.equal(button.textContent,'Walk to '+name);
+ button.onclick();assert(a.communityWalk.isOpen);
+ outings.open=true;button.onclick();assert(!a.communityWalk.isOpen);
+ open();assert(!outings.open);oldOuting=button;
+}
+$('#communityWalkRoute-photo').onclick();assert(rest.hidden&&outings.hidden);
+oldOuting.onclick();assert(a.communityWalk.isOpen,'stale outing cannot redirect another walk');
 oldBench.onclick();assert(a.communityWalk.isOpen,'stale bench cannot redirect another walk');
 $('#communityWalkClose').onclick();
 assert(!a.seating.active);
