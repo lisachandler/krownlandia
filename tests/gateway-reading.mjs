@@ -102,7 +102,8 @@ assert(sewing.includes('<b>Practice pattern:</b> '+pattern+'.'));
 assert.match(sewing,/@lisachandler \(page 16\)/);
 assert.match(crafts,/href="#sewing-club"/);
 const math=fs.readFileSync('dist/reports/dragon-sharing.html','utf8');
-assert.doesNotMatch(math,/<script\b|<form\b|https?:\/\//i);
+assert.doesNotMatch(math,/<form\b|https?:\/\//i);
+assert.match(math,/<script type="module" src="dragon-sharing.js"><\/script>/);
 assert.match(math,/@prabathsilva \(page 16\)/);
 const rounds=JSON.parse(fs.readFileSync('dist/magic-school.js','utf8').match(/const rounds=(.*?),choices=/)[1]);
 for(const [stones,dragons] of rounds){

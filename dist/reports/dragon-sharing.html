@@ -9,8 +9,9 @@
 body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
 article{border-block-start:1px solid #a7a394;padding-block:.7rem}
 a{color:#055576;text-underline-offset:.2em}summary{cursor:pointer;font-weight:700}
-a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:#fff;color:#111}main{padding:0}footer{display:none}article{break-inside:avoid}}
+:focus-visible{outline:3px solid #945312;outline-offset:3px}
+#dragon-practice label{display:block;font-weight:700}#dragon-practice select,#dragon-practice button{font:inherit;min-height:2.75rem;max-width:100%}#dragon-practice button[aria-disabled=true]{opacity:.65}
+@media print{:root{background:#fff;color:#111}main{padding:0}footer,#dragon-practice{display:none}article{break-inside:avoid}}
 </style>
 </head>
 <body><main>
@@ -33,6 +34,15 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 <p>Share 14 stones among 4 dragons. Give each dragon as many whole stones as you can while keeping their shares equal. How many stones are left over?</p>
 <details><summary>Check the bonus</summary><p>3 stones each, with 2 left over. A fourth full round would use 16 stones, so there aren't enough for one more each.</p></details>
 </article>
+<details id="dragon-practice" hidden>
+<summary>Share one round at a time</summary>
+<p>Choose a puzzle. Give one stone to each dragon in every round and stop when there aren’t enough stones to go around.</p>
+<p><label for="dragon-round">Puzzle</label><select id="dragon-round">
+<option value="0">12 stones, 3 dragons</option><option value="1">15 stones, 5 dragons</option><option value="2">18 stones, 3 dragons</option><option value="3">14 stones, 4 dragons</option>
+</select></p>
+<p><button type="button" id="dragon-give">Give one to each dragon</button> <button type="button" id="dragon-undo">Undo last round</button></p>
+<p id="dragon-share-status" role="status" aria-atomic="true"></p>
+</details>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body>
+</main><script type="module" src="dragon-sharing.js"></script></body>
 </html>

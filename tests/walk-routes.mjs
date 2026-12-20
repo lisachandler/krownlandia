@@ -69,7 +69,12 @@ open();assert(!$('#communityWalkDetour-meadowbrook-market').open);
 detourButton.onclick();assert(a.communityWalk.isOpen,'a previously rendered detour cannot trigger after reopening');
 
 let start={x:2,z:28};
-for(const stop of a.communityWalk.stops){
+for(const [i,stop] of a.communityWalk.stops.entries()){
+ const link=$('#communityWalkStopGuide-'+stop.id);
+ assert.equal(link.href,'/reports/village-craft-guide.html#'+paperStops[i].id);
+ assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');
+ assert.match(link.textContent,/without 3D \(new tab\)/);
+ assert.equal(link.onclick,undefined);
  assert(!a.blocked(stop.point.x,stop.point.z));
  assert(planner.route(start,stop.point).length,stop.name);
  $('#communityWalkGo-'+stop.id).onclick();assert(!a.communityWalk.isOpen);

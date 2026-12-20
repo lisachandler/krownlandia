@@ -12,7 +12,23 @@ export function installLibrary({scene,camera,colliders,pause,rewards,getNearbyPl
  function sign(lines,x,y,z,w,h){const c=document.createElement('canvas');c.width=1024;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#183e64';ctx.fillRect(0,0,1024,256);ctx.fillStyle='#fff0c7';ctx.textAlign='center';lines.forEach((s,i)=>{ctx.font=(i?'30':'46')+'px Georgia';ctx.fillText(s,512,90+i*85);});const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;add(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide}),x,y,z);}
  sign(['LIBRARY OF ALEXANDRIA','Community idea: @Jauregui9821'],30,4.85,43.2,10,1.4);
  const colors=['#214e71','#a64a53','#5c7256','#c29a4e'].map(mat);
- for(const x of [25.5,34.5]){box(x,1.7,30.2,5,3.2,.65,wood,true);for(let row=0;row<3;row++){box(x,.6+row,30.6,5,.12,.6,gold);for(let i=0;i<12;i++)box(x-2.2+i*.39,1+row,30.65,.27,.55+(i%3)*.09,.36,colors[(i+row)%4]);}}
+ const shelves=[],bookSlots=colors.map(()=>[]),pose=new T.Matrix4();
+ for(const x of [25.5,34.5]){
+  box(x,1.7,30.2,5,3.2,.65,wood,true);
+  for(let row=0;row<3;row++){
+   shelves.push([x,.6+row,30.6,1]);
+   for(let i=0;i<12;i++)bookSlots[(i+row)%4].push([x-2.2+i*.39,1+row,30.65,.55+(i%3)*.09]);
+  }
+ }
+ function shelfBatch(name,geometry,material,slots){
+  const batch=new T.InstancedMesh(geometry,material,slots.length);
+  batch.name=name;batch.castShadow=batch.receiveShadow=true;
+  slots.forEach(([x,y,z,height],i)=>batch.setMatrixAt(i,pose.makeScale(1,height,1).setPosition(x,y,z)));
+  batch.computeBoundingSphere();root.add(batch);
+ }
+ shelfBatch('Alexandria shelf boards',new T.BoxGeometry(5,.12,.6),gold,shelves);
+ const bookGeometry=new T.BoxGeometry(.27,1,.36);
+ bookSlots.forEach((slots,i)=>shelfBatch('Alexandria book spines '+i,bookGeometry,colors[i],slots));
  const seats=[];for(const x of [26,34]){box(x,.95,34.5,2.5,.15,1.3,wood,true);for(const dx of [-1,1])box(x+dx,.45,34.5,.12,.9,.7,gold);box(x,.6,36.2,.9,.18,.85,navy,true);box(x,1.05,36.6,.9,.85,.12,navy);seats.push({name:'Alexandria reading chair',x,z:36.2,y:1.4,yaw:0,approach:{x,z:37.6},kind:'library'});box(x,1.06,34.5,.8,.07,.6,paper);}
  box(30,.9,38,1.8,1.6,.75,wood,true);box(30,1.75,38,2,.15,1,gold);sign(['READ · DISCOVER · IMAGINE','Explore three short community readings'],30,2.35,38.08,3.5,.8);
  for(const x of [25,35]){box(x,.6,50,3,.18,.9,wood,true);box(x,1.05,50.4,3,.8,.12,navy);seats.push({name:'Alexandria reading terrace bench',x,z:50,y:1.4,yaw:0,approach:{x,z:48.7},kind:'library'});}

@@ -5,9 +5,21 @@ export function installOfficeGarden({scene,camera,colliders,pause,rewards,getCur
  const part=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o;};
  const box=(x,y,z,w,h,d,m,solid=false)=>{const o=part(new T.BoxGeometry(w,h,d),m,x,y,z);if(solid)colliders.push({x,z,w:w/2+.25,d:d/2+.25});return o;};
  box(14.7,.05,-12,4.6,.1,20,white);box(14.7,.12,-18.5,4.4,.15,6.5,wood);
+ const pose=new T.Matrix4();
+ function gardenBatch(name,geometry,material,positions){
+  const mesh=new T.InstancedMesh(geometry,material,positions.length);
+  mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;
+  positions.forEach(([x,y,z],i)=>mesh.setMatrixAt(i,pose.makeTranslation(x,y,z)));
+  mesh.computeBoundingSphere();group.add(mesh);
+ }
  // White arches face the same arrival side as Lisa's Coffee Shop.
- for(const z of [-12,-21.7]){for(const x of [12.6,16.8]){part(new T.CylinderGeometry(.11,.15,2.6,12),white,x,1.3,z);colliders.push({x,z,r:.15});}const pts=[];for(let i=0;i<=24;i++){const a=i*Math.PI/24;pts.push(new T.Vector3(14.7+Math.cos(a)*2.1,2.6+Math.sin(a)*.8,z));}part(new T.TubeGeometry(new T.CatmullRomCurve3(pts),32,.14,8,false),white,0,0,0);}
- box(14.7,3.5,-18.5,4.5,.1,6.8,glass);for(const x of [12.6,14.7,16.8])box(x,3.56,-18.5,.09,.1,6.8,white);
+ const archDepths=[-12,-21.7],archPosts=archDepths.flatMap(z=>[12.6,16.8].map(x=>[x,1.3,z]));
+ for(const [x,,z] of archPosts)colliders.push({x,z,r:.15});
+ gardenBatch('Office Garden arch posts',new T.CylinderGeometry(.11,.15,2.6,12),white,archPosts);
+ const arch=Array.from({length:25},(_,i)=>{const a=i*Math.PI/24;return new T.Vector3(14.7+Math.cos(a)*2.1,2.6+Math.sin(a)*.8,0);});
+ gardenBatch('Office Garden arch crowns',new T.TubeGeometry(new T.CatmullRomCurve3(arch),32,.14,8,false),white,archDepths.map(z=>[0,0,z]));
+ box(14.7,3.5,-18.5,4.5,.1,6.8,glass);
+ gardenBatch('Office Garden roof ribs',new T.BoxGeometry(.09,.1,6.8),white,[12.6,14.7,16.8].map(x=>[x,3.56,-18.5]));
  box(14.7,1.35,-21.7,4.2,2.7,.18,white,true);box(12.6,.5,-18.5,.14,1,6.2,white,true);box(12.6,1.8,-18.5,.06,1.6,6.2,glass);
  function sign(lines,x,y,z,w,h,rotation=0){const c=document.createElement('canvas');c.width=1024;c.height=512;const ctx=c.getContext('2d');ctx.fillStyle='#204c54';ctx.fillRect(0,0,1024,512);ctx.textAlign='center';ctx.fillStyle='#fff1cd';lines.forEach((line,i)=>{ctx.font=(i===0?'bold 46px':'34px')+' sans-serif';ctx.fillText(line,512,115+i*115);});const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;const o=part(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide}),x,y,z);o.rotation.y=rotation;return o;}
  sign(['COMMUNITY OFFICE GARDEN','Imagine · Create · Connect','Community idea: @lisachandler'],14.7,3.95,-11.85,4.7,1.15);
@@ -21,7 +33,15 @@ export function installOfficeGarden({scene,camera,colliders,pause,rewards,getCur
  }
  part(new T.CylinderGeometry(.6,.6,.12,20),wood,16,1,-7.2);part(new T.CylinderGeometry(.06,.1,.9,10),white,16,.5,-7.2);colliders.push({x:16,z:-7.2,r:.6});box(16,.56,-5.5,.75,.15,.7,navy,true);box(16,1,-5.15,.75,.75,.1,wood);seats.push({name:'Community Office Garden terrace chair',x:16,z:-5.5,y:1.4,yaw:0,approach:{x:16,z:-4.15},kind:'office'});
  // Small herb planters leave the central walking aisle open.
- for(const z of [-10,-15]){box(16.6,.35,z,.5,.65,.8,wood,true);for(let i=0;i<5;i++)part(new T.SphereGeometry(.13,7,5),i%2?pink:leaf,16.6+Math.sin(i)*.1,.85,z+Math.cos(i)*.22);}
+ const planterDepths=[-10,-15],plantPositions=[[],[]];
+ for(const z of planterDepths){
+  colliders.push({x:16.6,z,w:.5/2+.25,d:.8/2+.25});
+  for(let i=0;i<5;i++)plantPositions[i%2].push([16.6+Math.sin(i)*.1,.85,z+Math.cos(i)*.22]);
+ }
+ gardenBatch('Office Garden planter boxes',new T.BoxGeometry(.5,.65,.8),wood,planterDepths.map(z=>[16.6,.35,z]));
+ const plantGeo=new T.SphereGeometry(.13,7,5);
+ gardenBatch('Office Garden greenery',plantGeo,leaf,plantPositions[0]);
+ gardenBatch('Office Garden pink blooms',plantGeo,pink,plantPositions[1]);
  box(16.95,1.6,-13.7,.1,1.5,1.6,wood,true);sign(['PROJECT BOARD','Explore a community idea','Library · Square · Garden'],16.86,1.7,-13.7,1.5,1.2,-Math.PI/2);
  const boardPoint={x:14.7,z:-13.7,name:'Community Office Garden project board'};
  const near=()=>Math.hypot(camera.position.x-boardPoint.x,camera.position.z-boardPoint.z)<1.5;
