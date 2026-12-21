@@ -10,8 +10,9 @@ body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}
 h1,h2{line-height:1.2}section{border-block-start:1px solid #a7a394;padding-block:.7rem}
 summary{cursor:pointer;font-weight:700}a{color:#055576;text-underline-offset:.2em}
 a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
-#crop-board button{font:inherit;min-height:2.75rem;margin:.3rem .25rem .15rem 0}#crop-board :focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:#fff;color:#111}main{padding:0}footer,#crop-board{display:none}details{break-inside:avoid}}
+#crop-board button,#care-board button,#care-board select{font:inherit;min-height:2.75rem;margin:.3rem .25rem .15rem 0}#crop-board :focus-visible,#care-board :focus-visible{outline:3px solid #945312;outline-offset:3px}
+#care-board label{display:block;margin-block:.5rem}#care-board select{display:block;max-width:100%}
+@media print{:root{background:#fff;color:#111}main{padding:0}footer,#crop-board,#care-board{display:none}details{break-inside:avoid}}
 </style>
 </head>
 <body><main>
@@ -37,6 +38,19 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 <li><p>The practice tomato support is loose.</p><details><summary>Check the tomato bed</summary><p>Check the support. The loose frame is the clue.</p></details></li>
 <li><p>The leafy bed is marked tended, with nothing to fix.</p><details><summary>Check the leafy bed</summary><p>Look without changing the bed. You can observe a bed that needs no action.</p></details></li>
 </ol>
+<details id="care-board" hidden><summary>Try the care choices</summary>
+<p>Choose one action per bed, then check your choices. You can change a choice and check again.</p>
+<form id="care-choices">
+<label>Carrot bed: marked dry
+<select name="carrot" required></select></label>
+<label>Tomato bed: loose support
+<select name="tomato" required></select></label>
+<label>Leafy bed: already tended
+<select name="leafy" required></select></label>
+<button type="submit">Check care choices</button>
+</form>
+<p role="status" aria-atomic="true" id="care-result"></p>
+</details>
 </section>
 <p>In the park, open <b>Community Produce Garden → Plan a practice plot</b> from the board or a garden seat for the button version.</p>
 <p>Compare a garden crop with the prototype menu in the <a href="roasted-bowl-guide.html">Roasted bowl guide</a>.</p>

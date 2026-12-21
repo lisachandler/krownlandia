@@ -22,7 +22,7 @@ const createNode=(tag='')=>({tag,textContent:'',value:'',open:false,hidden:true,
   append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},
   addEventListener(name,fn){this.events[name]=fn;}
 });
-const ids=['field-compare','field-first','field-second','field-results','field-status','field-show'];
+const ids=['field-compare','field-first','field-second','field-results','field-status','field-show','field-journal','field-prompt-first','field-prompt-second','field-note-first','field-note-second','field-note-evidence'];
 const nodes=Object.fromEntries(ids.map(id=>[id,createNode()]));
 const [panel, first, second, results, status, show]=ids.map(id=>nodes[id]);
 globalThis.document={getElementById:id=>nodes[id],createElement:createNode,querySelectorAll:()=>sections.map(note=>({
@@ -49,3 +49,18 @@ first.events.change();assert(results.hidden);assert.equal(status.textContent,'')
 panel.open=false;panel.events.toggle();
 assert.deepEqual([first.value,second.value,results.children.length],['','',0]);
 console.log('PASS: all Safari note pairings, missing and duplicate selections, stale results and closing, with no storage or network.');
+
+const journal=nodes['field-journal'], draft=nodes['field-note-first'];
+panel.open=true;
+first.value=live[0].slug;second.value=live[1].slug;show.events.click();
+assert(!journal.hidden&&!journal.open);
+assert.match(nodes['field-prompt-first'].textContent,new RegExp(live[0].animal));
+assert.match(nodes['field-prompt-second'].textContent,new RegExp(live[1].animal));
+journal.open=true;draft.value='A comparison in progress';
+show.events.click();assert.equal(draft.value,'A comparison in progress');assert(journal.open);
+second.events.change();assert(journal.hidden);assert.equal(draft.value,'A comparison in progress');
+second.value=live[2].slug;show.events.click();
+assert(!journal.hidden&&!journal.open);assert.equal(draft.value,'');
+draft.value='Second draft';panel.open=false;panel.events.toggle();
+assert(journal.hidden);assert.equal(draft.value,'');
+console.log('PASS: optional writing prompts follow the displayed evidence; same-pair drafts are preserved and clearing follows the stated rules.');

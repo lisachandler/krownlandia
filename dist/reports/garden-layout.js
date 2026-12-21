@@ -24,3 +24,44 @@ if (board && start.length === 3) {
   show();
   board.hidden = false;
 }
+
+const care = document.getElementById('care-board');
+if (care) {
+  const form = document.getElementById('care-choices');
+  const result = document.getElementById('care-result');
+  const beds = [
+    ['carrot', 'Carrot', 'water'],
+    ['tomato', 'Tomato', 'support'],
+    ['leafy', 'Leafy', 'observe']
+  ];
+  const choices = [
+    ['', 'Choose an action'],
+    ['water', 'Water the practice bed'],
+    ['support', 'Check the support'],
+    ['observe', 'Look without changing the bed']
+  ];
+  for (const [key] of beds) {
+    const select = form.elements.namedItem(key);
+    for (const [value, label] of choices) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      select.append(option);
+    }
+  }
+  form.addEventListener('change', () => { result.textContent = ''; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!care.open) return;
+    const retry = beds.filter(([key, , answer]) => form.elements.namedItem(key).value !== answer);
+    result.textContent = retry.length
+      ? 'Recheck the clue for: ' + retry.map(([, label]) => label.toLowerCase()).join(', ') + '.'
+      : 'All three actions match their clues.';
+  });
+  care.addEventListener('toggle', () => {
+    if (care.open) return;
+    form.reset();
+    result.textContent = '';
+  });
+  care.hidden = false;
+}

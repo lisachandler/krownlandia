@@ -8,10 +8,19 @@ const start=[...page.matchAll(/<b data-start-crop>([^<]+)<\/b>/g)].map(m=>m[1]);
 assert.deepEqual(start,park.match(/const names=\[([^\]]+)\]/)[1].split(',').map(s=>s.slice(1,-1)));
 const state={},nodes=new Map();
 let focus;
+const selects=Object.fromEntries(['carrot','tomato','leafy'].map(key=>[key,{
+  value:'',options:[],append(option){this.options.push(option);}
+}]));
+const form={elements:{namedItem:key=>selects[key]},
+  reset(){for(const select of Object.values(selects))select.value='';},
+  addEventListener(event,fn){this[event]=fn;}
+};
 globalThis.document={
+  createElement:tag=>{assert.equal(tag,'option');return {};},
   querySelectorAll:()=>start.map(textContent=>({textContent})),
   getElementById(id){
     assert(page.includes('id="'+id+'"'));
+    if(id==='care-choices')return form;
     if(!nodes.has(id))nodes.set(id,{open:false,hidden:true,addEventListener(event,fn){this[event]=fn;},focus(){focus=id;}});
     return nodes.get(id);
   }
@@ -38,3 +47,20 @@ run('reset');assert.equal(focus,'crop-left');check([0,1,2]);
 run('left');check([1,0,2],true);
 board.open=false;board.toggle();check([0,1,2]);
 console.log('PASS: six layouts, both swaps, rotation, printed solution, optional reset and no storage.');
+
+const care=nodes.get('care-board'), result=nodes.get('care-result');
+assert(!care.hidden&&!care.open);
+for(const select of Object.values(selects))assert.deepEqual(select.options.map(o=>o.value),['','water','support','observe']);
+const submit=()=>{let stopped=false;form.submit({preventDefault(){stopped=true;}});assert(stopped);};
+submit();assert(!result.textContent);
+care.open=true;
+Object.assign(selects.carrot,{value:'water'});
+Object.assign(selects.tomato,{value:'observe'});
+Object.assign(selects.leafy,{value:'support'});
+submit();assert.equal(result.textContent,'Recheck the clue for: tomato, leafy.');
+selects.tomato.value='support';form.change();assert.equal(result.textContent,'');
+submit();assert.equal(result.textContent,'Recheck the clue for: leafy.');
+selects.leafy.value='observe';submit();assert.equal(result.textContent,'All three actions match their clues.');
+care.open=false;care.toggle();assert.equal(result.textContent,'');
+assert(Object.values(selects).every(select=>select.value===''));
+console.log('PASS: optional garden care exercise, selective retry feedback and reset on close.');

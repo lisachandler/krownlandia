@@ -1,6 +1,15 @@
 const get = id => document.getElementById(id);
 const panel = get('field-compare'), first = get('field-first'), second = get('field-second');
 const results = get('field-results'), status = get('field-status');
+const journal = get('field-journal');
+const prompts = ['field-prompt-first', 'field-prompt-second'].map(get);
+const fields = ['field-note-first', 'field-note-second', 'field-note-evidence'].map(get);
+let draftPair = '';
+function resetDraft() {
+  journal.open = false;
+  for (const field of fields) field.value = '';
+  draftPair = '';
+}
 const create = (tag, text) => {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -24,6 +33,7 @@ for (const select of [first,second]) {
 }
 function clear() {
   results.hidden = true;
+  journal.hidden = true;
   results.replaceChildren();
   status.textContent = '';
 }
@@ -42,11 +52,21 @@ get('field-show').addEventListener('click', () => {
   if (a === b) { status.textContent = 'Choose two different animals.'; return; }
   results.append(card(a),card(b));
   results.hidden = false;
+  const pair = a + ' ' + b;
+  if (pair !== draftPair) {
+    resetDraft();
+    draftPair = pair;
+    [a,b].forEach((id,i) => {
+      prompts[i].textContent = notes.get(id).name + ': What feature or behavior helps this animal in its habitat?';
+    });
+  }
+  journal.hidden = false;
   status.textContent = 'Showing '+notes.get(a).name+' and '+notes.get(b).name+'.';
 });
 panel.addEventListener('toggle', () => {
   if (panel.open) return;
   first.value = second.value = '';
+  resetDraft();
   clear();
 });
 panel.hidden = false;

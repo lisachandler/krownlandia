@@ -45,3 +45,31 @@ assert(seating.sit(),'movement between frames selects the new nearby seat');
 assert.equal(seating.currentSeat,school);
 assert(!get('seatSchoolLesson').hidden&&get('seatRiverbendStory').hidden);steady(true);
 console.log('PASS: stable frames skip approach checks and control writes; seat, preview and modal transitions still update them.');
+
+const at=(name,x,z)=>({name,kind:'bench',x,z,approach:{x,z}});
+const first=at('first in tie',-1,201), second=at('second in tie',1,201);
+const near=at('across two cell edges',2.2,202.2);
+const remapped=at('needs a clear approach',18,214);
+const seatingGrid=installSeating({camera,lounges:{spots:[]},extraSeats:[first,second,near,remapped],
+ blocked:(x,z)=>x===18&&z===214,onSit(){},onStand(){},watchCircus(){}});
+function brute(x,z){
+ let best=2,expected=null;
+ for(const seat of seatingGrid.seats){
+  const p=seat.approach,d=Math.hypot(x-p.x,z-p.z);
+  if(d>=best)continue;
+  const steps=Math.ceil(d/.2);
+  let clear=true;
+  for(let i=0;i<=steps;i++){
+   const t=steps?i/steps:0;
+   if(x+(p.x-x)*t===18&&z+(p.z-z)*t===214){clear=false;break;}
+  }
+  if(clear){best=d;expected=seat;}
+ }
+ return expected;
+}
+for(const [x,z] of [[0,201],[-2.99,201],[-3,201],[1.99,201.99],[2,204],[18,214],[remapped.approach.x,remapped.approach.z]]){
+ camera.position={x,z};seatingGrid.update(true);assert.equal(seatingGrid.selected,brute(x,z));
+}
+camera.position={x:0,z:201};seatingGrid.update(true);assert.equal(seatingGrid.selected,first);
+assert.notDeepEqual(remapped.approach,{x:18,z:214});
+console.log('PASS: seat lookup matches the full scan at cell boundaries, strict range, ties and repaired approaches.');

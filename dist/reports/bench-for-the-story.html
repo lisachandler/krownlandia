@@ -10,7 +10,9 @@ body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}
 h1,h2{line-height:1.2}article p{max-width:62ch}a{color:#055576;text-underline-offset:.2em}
 a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
 details{border-top:1px solid #a7a394;margin-top:1.5rem;padding-top:1rem}summary{font-weight:700;cursor:pointer}
-footer{margin-top:1.5rem}@media print{:root{background:#fff;color:#111}main{padding:0}footer{display:none}}
+#story-order button{font:inherit;min-height:2.75rem;margin:.15rem .3rem .15rem 0}
+#story-order button:focus-visible{outline:3px solid #945312;outline-offset:3px}
+footer{margin-top:1.5rem}@media print{:root{background:#fff;color:#111}main{padding:0}footer,#story-order{display:none}}
 </style>
 </head>
 <body><main>
@@ -27,7 +29,17 @@ footer{margin-top:1.5rem}@media print{:root{background:#fff;color:#111}main{padd
 <details><summary>Try telling the story another way</summary>
 <p>Retell it with three sounds, three short lines, or three pictures. Keep the same beginning and change what the neighbors find at the end. If you’re reading together, take turns choosing one detail to keep.</p>
 </details>
+<details id="story-order" hidden><summary>Put three story moments in order</summary>
+<p>Add one moment at a time. Then use the sequence as a starting point for your own ending.</p>
+<div id="story-moments">
+<button type="button" data-story-moment="end">The storyteller leaves space by the shore.</button>
+<button type="button" data-story-moment="start">Mina has a paper boat in her pocket.</button>
+<button type="button" data-story-moment="middle">The neighbor shows Mina three drawings.</button>
+</div>
+<button type="button" id="story-undo" aria-disabled="true">Undo last moment</button>
+<p id="story-order-status" role="status" aria-atomic="true"></p>
+</details>
 <p>This is a new story for the prototype, inspired by the Krownlandia Book Store idea credited to @ThomasMDelonge in the historical inventory (page 15). The characters and events are fictional.</p>
 <footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a></p></footer>
-</main></body>
+</main><script type="module" src="bench-story-order.js"></script></body>
 </html>

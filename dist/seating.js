@@ -11,6 +11,17 @@ export function installSeating({camera,blocked,lounges,extraSeats=[],keyboardAva
   let found=false;for(let r=1.6;r<=3.6&&!found;r+=.4)for(let i=0;i<24&&!found;i++){const a=i*Math.PI/12,p={x:s.x+Math.sin(a)*r,z:s.z+Math.cos(a)*r};if(!blocked(p.x,p.z)){s.approach=p;found=true;}}
   if(!found)throw Error('Seat needs a clear approach: '+s.name);
  }
+ // Index the final approaches once. A seat within two units can only be in
+ // the visitor's cell or a neighboring cell. Keep the original order for ties.
+ const reach=2,grid=new Map(),cell=value=>Math.floor(value/reach),key=(x,z)=>x+','+z;
+ for(const seat of seats){
+  const x=cell(seat.approach.x),z=cell(seat.approach.z);
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+   const k=key(x+dx,z+dz),nearby=grid.get(k);
+   if(nearby)nearby.push(seat);else grid.set(k,[seat]);
+  }
+ }
+ const noSeats=[];
  const button=document.createElement('button');button.id='sitNearby';button.hidden=true;document.body.append(button);
  const dock=document.createElement('div');dock.id='seatControls';dock.hidden=true;document.body.append(dock);
  const label=document.createElement('span');const leave=document.createElement('button');leave.id='standFromSeat';leave.textContent='Stand up';
@@ -24,8 +35,8 @@ export function installSeating({camera,blocked,lounges,extraSeats=[],keyboardAva
   const {x,z}=camera.position;
   if(x===lastX&&z===lastZ)return;
   lastX=x;lastZ=z;
-  nearest=null;let best=2;
-  for(const s of seats){const d=Math.hypot(x-s.approach.x,z-s.approach.z);if(d<best&&clearLine(camera.position,s.approach)){best=d;nearest=s;}}
+  nearest=null;let best=reach;
+  for(const s of grid.get(key(cell(x),cell(z)))??noSeats){const d=Math.hypot(x-s.approach.x,z-s.approach.z);if(d<best&&clearLine(camera.position,s.approach)){best=d;nearest=s;}}
  }
  function clearLine(a,b){const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.2);for(let i=0;i<=n;i++){const t=n?i/n:0;if(blocked(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;}return true;}
  function sit(){if(!enabled||current)return false;updateNearest();if(!nearest)return false;const s=nearest;if(blocked(camera.position.x,camera.position.z)||!clearLine(camera.position,s.approach))return false;exit={x:camera.position.x,z:camera.position.z};onSit(s);current=s;lastX=lastZ=undefined;viewOptions.open=false;button.hidden=true;dock.hidden=false;label.textContent=(s.kind==='bed'?'Resting · ':'Seated · ')+s.name;syncSeatActions();syncFestival();return true;}

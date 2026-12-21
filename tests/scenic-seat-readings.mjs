@@ -57,3 +57,21 @@ for (const [key, query, control, reading] of cases) {
 }
 assert.equal(JSON.stringify(a.getState().rewards), initial);
 console.log('PASS: four scenic seat readings remain discoverable and searchable, keep their walking targets; the three corresponding text links are independent and result focus still works.');
+
+a.camera.position.set(0,1.75,30);frame();
+$('mapButton').onclick();
+$('mapSearch').value='evening lights';$('mapSearch').oninput({});
+const position=a.camera.position.clone();
+for(const {id,name} of a.fireflyBenches.seats){
+ const row=$('mapGo-firefly-'+id),link=$('mapRead-firefly-'+id);
+ const group=$('mapLocations').children.find(child=>child.children.includes(row));
+ assert.deepEqual(group.children,[row,link]);
+ assert.equal(row.children[0].textContent,name);
+ assert.equal(link.href,'/reports/evening-lights-walk.html#'+id);
+ assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');
+ assert.equal(link.onclick,undefined);
+ assert.ok(guide.includes('href="evening-lights-walk.html#'+id+'"'));
+}
+assert(a.camera.position.equals(position));
+assert.equal(JSON.stringify(a.getState().rewards),initial);
+console.log('PASS: Evening Lights map search shows three distinct text links beside the existing walking targets.');

@@ -24,7 +24,7 @@ export function enrich({scene,camera,stone,trim,grass,leaf,lamps,renderer}) {
     for(let i=0;i<5;i++){const ring=new T.Mesh(new T.RingGeometry(.97,1,80),new T.MeshBasicMaterial({color:'#b8e5f0',transparent:true,opacity:.18,side:T.DoubleSide,depthWrite:false}));ring.name='Pond ripple';ring.rotation.x=-Math.PI/2;ring.position.set(x,y+i*.001,z);scene.add(ring);ripples.push({ring,r,phase:i/5});}
   }
   const lightSources=lamps.filter((_,i)=>i%3===0).map(b=>{const l=new T.PointLight('#ffc572',0,11,2);l.position.copy(b.position);scene.add(l);return l;});
-  const gardenLights=new T.InstancedMesh(new T.SphereGeometry(.04,5,4),new T.MeshBasicMaterial({color:'#fff4a2',transparent:true,opacity:0,depthWrite:false}),55);gardenLights.name='Garden fireflies';gardenLights.frustumCulled=false;scene.add(gardenLights);
+  const gardenLights=new T.InstancedMesh(new T.SphereGeometry(.04,5,4),new T.MeshBasicMaterial({color:'#fff4a2',transparent:true,opacity:0,depthWrite:false}),55);gardenLights.name='Garden fireflies';gardenLights.frustumCulled=false;gardenLights.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(gardenLights);
   const fireflies=Array.from({length:55},()=>({x:14+random()*19,z:-40-random()*23,y:.8+random()*2.3,phase:random()*6.28}));
 
   // Small woodland groups remain outside home interiors and animate only nearby at night.
@@ -97,6 +97,12 @@ export function enrich({scene,camera,stone,trim,grass,leaf,lamps,renderer}) {
     lastAudioEpoch=visibilityEpoch;
   }
   let stillRipples=false,stillGarden=false,lastLightMix;
+  const flyMatrix=new T.Matrix4();
+  function setFly(mesh,i,x,y,z,scale){
+    // Fireflies translate and scale uniformly; they never rotate.
+    flyMatrix.set(scale,0,0,x, 0,scale,0,y, 0,0,scale,z, 0,0,0,1);
+    mesh.setMatrixAt(i,flyMatrix);
+  }
   const stillWoods=new Set();
   const animate=(ms,night,still=false)=>{
     if(still)ms=0;
@@ -113,12 +119,12 @@ export function enrich({scene,camera,stone,trim,grass,leaf,lamps,renderer}) {
     }
     if(stars.visible&&!stars.position.equals(camera.position))stars.position.copy(camera.position);
     if(!stillRipples){for(const {ring,r,phase} of ripples){const t=(ms*.00013+phase)%1;ring.scale.setScalar(.1+t*r);ring.material.opacity=(1-t)*.22;}stillRipples=still;}
-    if(night&&!stillGarden){stillGarden=still;fireflies.forEach((f,i)=>{d.position.set(f.x+Math.sin(ms*.0006+f.phase),f.y+Math.sin(ms*.001+f.phase)*.35,f.z+Math.cos(ms*.0007+f.phase));d.scale.setScalar(.6+.4*Math.sin(ms*.002+f.phase));d.rotation.set(0,0,0);d.updateMatrix();gardenLights.setMatrixAt(i,d.matrix);});gardenLights.instanceMatrix.needsUpdate=true;}
+    if(night&&!stillGarden){stillGarden=still;fireflies.forEach((f,i)=>{setFly(gardenLights,i,f.x+Math.sin(ms*.0006+f.phase),f.y+Math.sin(ms*.001+f.phase)*.35,f.z+Math.cos(ms*.0007+f.phase),.6+.4*Math.sin(ms*.002+f.phase));});gardenLights.instanceMatrix.needsUpdate=true;}
     for(const {mesh,flies} of woodlandFireflies){
       mesh.visible=mix>0&&Math.hypot(camera.position.x-mesh.position.x,camera.position.z-mesh.position.z)<65;
       if(!mesh.visible||stillWoods.has(mesh))continue;
       if(still)stillWoods.add(mesh);
-      flies.forEach((f,i)=>{const t=ms*f.speed+f.phase;d.position.set(f.x+Math.sin(t)*.7,f.y+Math.sin(t*.7)*.22,f.z+Math.cos(t*.8)*.65);d.rotation.set(0,0,0);d.scale.setScalar(.7+.18*Math.sin(t*1.4));d.updateMatrix();mesh.setMatrixAt(i,d.matrix);});mesh.instanceMatrix.needsUpdate=true;
+      flies.forEach((f,i)=>{const t=ms*f.speed+f.phase;setFly(mesh,i,f.x+Math.sin(t)*.7,f.y+Math.sin(t*.7)*.22,f.z+Math.cos(t*.8)*.65,.7+.18*Math.sin(t*1.4));});mesh.instanceMatrix.needsUpdate=true;
     }
     updateAudioListener();
   };

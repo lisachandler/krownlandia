@@ -18,7 +18,7 @@ assert.equal(studyLink.href,'/reports/living-water-study.html');
 assert.equal(studyLink.target,'_blank');assert.equal(studyLink.rel,'noopener');
 const studyPage=readFileSync(new URL('../dist'+studyLink.href,import.meta.url),'utf8');
 assert.match(studyPage,/@Cooprativeos[^<]*page 15/);
-assert.equal((studyPage.match(/<h2\b/g)||[]).length,3);
+for (const id of ['bank','reflection','surface','mirror-practice']) assert(studyPage.includes('<h2 id="'+id+'">'));
 assert.doesNotMatch(studyPage,/<(?:script|form|iframe)\b/);
 study.open=true;$('Close').onclick();assert(river.open());assert(!study.open);
 assert.equal(discoveries,0);click('bowl');assert.match($('CraftStatus').textContent,/Step 1/);

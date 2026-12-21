@@ -231,6 +231,13 @@ assert.match(eveningPage,/@Cooprativeos[^<]*page 15/);
 assert.doesNotMatch(eveningPage,/<(?:script|form|iframe)\b/);
 assert(!$('#communityWalkReading').open&&!$('#communityWalkReading').hidden);
 assert.equal($('#communityWalkReadingLink').href,'/reports/evening-lights-walk.html');
+for(const id of ['woodland','clearing','homes']){
+ const link=$('#communityWalkStopGuide-evening-'+id);
+ assert.equal(link.href,'/reports/evening-lights-walk.html#'+id);
+ assert.equal(link.target,'_blank');
+ assert.equal(link.rel,'noopener');
+ assert.equal(link.onclick,undefined);
+}
 for(const id of ['Progress','Next','Rewards','Ready','Filters'])assert($('#communityWalk'+id).hidden,id);
 for(const stop of evening){
  for(const other of evening.filter(s=>s!==stop))assert(planner.route(other.point,stop.point).length,stop.name);

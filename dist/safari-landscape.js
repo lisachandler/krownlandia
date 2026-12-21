@@ -6,7 +6,18 @@ export function enrichSafariLandscape({root,curve,stops}){
  const dry=material('#b5aa65'),green=material('#64784c'),stone=material('#998b73'),soil=material('#ad956c'),trunk=material('#65533e');
  let seed=8401;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  const d=new T.Object3D(),route=curve.getPoints(180);
- const clear=(x,z)=>route.every(p=>(x-p.x)**2+(z-p.z)**2>12)&&stops.every(s=>(x-s.x)**2+(z-s.z)**2>50);
+ // A point within sqrt(12) units must be in this four-unit cell or a neighbor.
+ const cellSize=4,key=(x,z)=>x+','+z,cell=value=>Math.floor(value/cellSize),nearRoute=new Map();
+ for(const point of route){
+  const col=cell(point.x),row=cell(point.z);
+  // Index the point in each cell whose candidates could be near it.
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   const index=key(col+i,row+j),bucket=nearRoute.get(index);
+   if(bucket)bucket.push(point);else nearRoute.set(index,[point]);
+  }
+ }
+ const clear=(x,z)=>!nearRoute.get(key(cell(x),cell(z)))?.some(p=>(x-p.x)**2+(z-p.z)**2<=12)
+   &&stops.every(s=>(x-s.x)**2+(z-s.z)**2>50);
  function batch(name,geometry,mat,items){const b=new T.InstancedMesh(geometry,mat,items.length);b.name=name;items.forEach((p,i)=>{d.position.set(p.x,p.y,p.z);d.rotation.set(p.rx||0,p.ry||0,p.rz||0);d.scale.set(p.sx,p.sy,p.sz);d.updateMatrix();b.setMatrixAt(i,d.matrix);if(p.color)b.setColorAt(i,new T.Color(p.color));});b.castShadow=b.receiveShadow=true;b.computeBoundingSphere();group.add(b);return b;}
  const grass=[];
  // Keep clear corridors around the vehicle and open foregrounds at every stop.

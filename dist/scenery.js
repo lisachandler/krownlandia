@@ -5,13 +5,25 @@ export function finishGardens({scene,stone,trim,gold,navy,glass,leaf,blue,collid
   const block=(x,y,z,w,h,d,m)=>add(new T.BoxGeometry(w,h,d),m,x,y,z);
   const cylinder=(x,y,z,r,h,m)=>add(new T.CylinderGeometry(r,r,h,20),m,x,y,z);
   const vineMaterial=new T.MeshStandardMaterial({color:'#356e43',roughness:.9});
+  const vineGeometry=new T.SphereGeometry(.2,7,5),vinePose=new T.Object3D();
+  vinePose.scale.set(.6,1.15,.32);
   // Repeating carved bands articulate the limestone piers.
   for(const side of [-1,1]){
     for(let y=1.2;y<9.4;y+=1.25)block(side*8,y,14,2.58,.065,3.08,trim);
     for(const x of [side*8-.97,side*8+.97]){cylinder(x,5,15.58,.13,8,gold);cylinder(x,5,12.42,.13,8,gold);}
-    // Hanging leaves follow the piers, leaving the main passage open.
-    for(let i=0;i<50;i++){const a=i*2.4,x=side*8+Math.cos(a)*1.45,y=9.7-i*.11,z=14+Math.sin(a)*1.65;
-      const o=add(new T.SphereGeometry(.2,7,5),vineMaterial,x,y,z);o.scale.set(.6,1.15,.32);o.rotation.set(i*.3,i*.7,i*.2);}
+    // Keep one batch per pier so each side can be culled independently.
+    const vines=new T.InstancedMesh(vineGeometry,vineMaterial,50);
+    vines.name=side<0?'West gate vines':'East gate vines';
+    vines.castShadow=vines.receiveShadow=true;
+    for(let i=0;i<vines.count;i++){
+      const a=i*2.4;
+      vinePose.position.set(side*8+Math.cos(a)*1.45,9.7-i*.11,14+Math.sin(a)*1.65);
+      vinePose.rotation.set(i*.3,i*.7,i*.2);
+      vinePose.updateMatrix();
+      vines.setMatrixAt(i,vinePose.matrix);
+    }
+    vines.computeBoundingSphere();
+    scene.add(vines);
     // Conservatory wings beside the palace, viewed from the approach.
     block(side*20,2.7,-87,8,5.4,7,stone);colliders.push({x:side*20,z:-87,w:4.4,d:3.9});
     for(let dx=-3;dx<=3;dx+=1.5){block(side*20+dx,3.2,-83.45,1.24,3.5,.1,glass);block(side*20+dx-.69,3.2,-83.3,.1,4,.15,gold);}

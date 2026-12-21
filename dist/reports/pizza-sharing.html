@@ -26,7 +26,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #94
 <p>More than one arrangement works. Try it on paper, aloud, or with the optional controls.</p>
 <details id="pizzaPuzzle" hidden>
 <summary>Try the slice controls</summary>
-<p>Choose a slice again to return it to the second plate.</p>
+<p>Choose a slice again to return it to the second plate. After finding a valid split, you can keep it here while trying another. Start again clears both splits.</p>
 <div class="slice-buttons" role="group" aria-label="Slices for the first plate"><button type="button" data-slice="1" aria-pressed="false">1 · Mushroom</button>
 <button type="button" data-slice="2" aria-pressed="false">2 · Pepper</button>
 <button type="button" data-slice="3" aria-pressed="false">3 · Mushroom</button>
@@ -37,6 +37,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #94
 <button type="button" data-slice="8" aria-pressed="false">8 · Mushroom</button></div>
 <p id="pizzaStatus" role="status" aria-atomic="true"></p>
 <button type="button" id="pizzaCheck">Check the split</button>
+<button type="button" id="pizzaKeep" aria-disabled="true">Keep this split to compare</button>
+<p id="pizzaKept" hidden></p>
 <button type="button" id="pizzaReset">Start again</button>
 </details>
 <details><summary>Read one solution</summary>

@@ -13,13 +13,20 @@ export function enrichCourtyard({scene,stone,trim,gold,navy,colliders}){
  function ring(x,y,z,r,thickness,m){const o=add(new T.TorusGeometry(r,thickness,8,72),m,x,y,z);o.rotation.x=Math.PI/2;return o;}
  // Flush concentric inlays give the fountain plaza a deliberate stone pattern.
  for(const r of [7.5,8,13.5,14])ring(0,.125,-35,r,.025,gold);
- for(let i=0;i<32;i++){
-  const a=i/32*Math.PI*2,r=10.7,m=block(Math.cos(a)*r,.127,-35+Math.sin(a)*r,.025,.012,5.45,trim);m.rotation.y=Math.PI/2-a;
+ function radial(name,geometry,material,count,r,y,angleOffset=null){
+  const mesh=new T.InstancedMesh(geometry,material,count);mesh.name=name;
+  mesh.castShadow=mesh.receiveShadow=true;
+  object.scale.setScalar(1);
+  for(let i=0;i<count;i++){
+   const a=i/count*Math.PI*2;
+   object.position.set(Math.cos(a)*r,y,-35+Math.sin(a)*r);
+   object.rotation.set(0,angleOffset===null?0:angleOffset-a,0);
+   object.updateMatrix();mesh.setMatrixAt(i,object.matrix);
+  }
+  mesh.computeBoundingSphere();root.add(mesh);
  }
- for(let i=0;i<48;i++){
-  const a=i/48*Math.PI*2,x=Math.cos(a)*6.6,z=-35+Math.sin(a)*6.6;
-  const coping=block(x,.71,z,.81,.17,.48,stone);coping.rotation.y=-a+Math.PI/2;
- }
+ radial('Plaza inlay spokes',new T.BoxGeometry(.025,.012,5.45),trim,32,10.7,.127,Math.PI/2);
+ radial('Fountain coping blocks',new T.BoxGeometry(.81,.17,.48),stone,48,6.6,.71,Math.PI/2);
  // Turned stone urns frame the walk without narrowing the central passage.
  const profile=[[.45,0],[.5,.1],[.35,.2],[.24,.45],[.3,.7],[.62,.95],[.72,1.3],[.76,1.4]].map(p=>new T.Vector2(...p));
  for(const x of [-5.7,5.7])for(const z of [21,-20]){
@@ -55,7 +62,7 @@ export function enrichCourtyard({scene,stone,trim,gold,navy,colliders}){
   const spot=new T.SpotLight('#ffcd83',0,22,.48,.7,1.5);spot.position.set(side*8,.65,18);spot.target.position.set(side*8,8,14);root.add(spot,spot.target);lit.push(spot);
  }
  // Small recessed fountain lights add depth after sunset without extra shadows.
- for(let i=0;i<12;i++){const a=i/12*Math.PI*2;add(new T.SphereGeometry(.075,8,6),waterLight,Math.cos(a)*5.9,.8,-35+Math.sin(a)*5.9);}
+ radial('Recessed fountain lights',new T.SphereGeometry(.075,8,6),waterLight,12,5.9,.8);
  let previous=null;
  return (ms,night)=>{if(night===previous)return;previous=night;waterLight.emissiveIntensity=.1+2.9*Number(night);for(const l of lit)if(l.isLight)l.intensity=55*Number(night);};
 }
