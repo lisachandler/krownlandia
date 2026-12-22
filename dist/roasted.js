@@ -25,9 +25,24 @@ export function installRoasted({scene,colliders}){
  const serving=new T.Group();serving.name='Roasted takeaway bowl';serving.position.set(0,1.45,-89.6);serving.visible=false;root.add(serving);
  const bowl=new T.Mesh(new T.CylinderGeometry(.55,.4,.24,28,1,true),steel);bowl.position.y=.14;serving.add(bowl);
  const base=new T.Mesh(new T.CylinderGeometry(.4,.4,.04,28),steel);base.position.y=.02;serving.add(base);
- const pieces=[];for(let i=0;i<16;i++){const piece=new T.Mesh(new T.DodecahedronGeometry(.12,0),[orange,green,purple][i%3]);const a=i*2.399,r=Math.sqrt(i/16)*.4;piece.position.set(Math.cos(a)*r,.23+(i%3)*.025,Math.sin(a)*r);piece.scale.set(1.1,.7,1);serving.add(piece);pieces.push(piece);}
+ // Each color group keeps its existing positions and shares one geometry.
+ const pieceGeometry=new T.DodecahedronGeometry(.12,0),piecePose=new T.Object3D();
+ const pieces=[orange,green,purple].map((material,group)=>{
+  const batch=new T.InstancedMesh(pieceGeometry,material,group===0?6:5);
+  batch.name='Roasted bowl pieces '+(group+1);
+  piecePose.scale.set(group===1?.85:1.1,group===1?1:.7,1);
+  for(let index=0;index<batch.count;index++){
+   const i=index*3+group,a=i*2.399,r=Math.sqrt(i/16)*.4;
+   piecePose.position.set(Math.cos(a)*r,.23+group*.025,Math.sin(a)*r);
+   piecePose.updateMatrix();
+   batch.setMatrixAt(index,piecePose.matrix);
+  }
+  batch.computeBoundingSphere();
+  serving.add(batch);
+  return batch;
+ });
  const lid=new T.Mesh(new T.CylinderGeometry(.56,.56,.05,28),steel);lid.position.set(.95,.025,0);serving.add(lid);
  const red=mat('#b95336'),pale=mat('#d6c89c');const palettes={'Rainbow Roast':[orange,green,pale],'Mediterranean Roast':[purple,red,green],'Harvest Roast':[orange,pale,green]};
  let previous='';
- return order=>{const key=order?order.name+order.status:'';if(key===previous)return;previous=key;serving.visible=order?.status==='ready';if(order){const palette=palettes[order.name]||palettes['Rainbow Roast'];pieces.forEach((piece,i)=>{piece.material=palette[i%3];piece.scale.set(i%3===1?.85:1.1,i%3===1?1:.7,1);});}};
+ return order=>{const key=order?order.name+order.status:'';if(key===previous)return;previous=key;serving.visible=order?.status==='ready';if(order){const palette=palettes[order.name]||palettes['Rainbow Roast'];pieces.forEach((piece,i)=>{piece.material=palette[i];});}};
 }

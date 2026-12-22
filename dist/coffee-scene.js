@@ -63,9 +63,27 @@ export function installCoffeeScene({scene,camera,nameSign=null,slogan=null}){
  const entranceLight=new T.PointLight('#ffddb5',0,8,2);entranceLight.name='Cafe entrance light';entranceLight.position.set(24,3.7,-11.5);fixtures.add(entranceLight);
  for(const sign of [nameSign,slogan])if(sign){sign.material.emissive.set('#ffffff');sign.material.emissiveMap=sign.material.map;sign.material.emissiveIntensity=0;sign.material.needsUpdate=true;}
  const d=new T.Object3D();let serial=0,servedAt=0,nearAt=0,wasNear=false,waveAllowed=false,serveComplete=false;
+ let lightX,lightZ,lastEvening,nearEntrance=false,nearCounter=false;
  return (ms,drink,night=0,still=false)=>{
-  const evening=Number(night);if(slogan)slogan.material.emissiveIntensity=.65*evening;if(nameSign)nameSign.material.emissiveIntensity=.8*evening;entranceGlow.emissiveIntensity=1.2*evening;entranceLight.intensity=Math.hypot(camera.position.x-24,camera.position.z+11.5)<30?12*evening:0;
-  warmGlow.emissiveIntensity=.5+Number(night)*.7;counterLight.intensity=Math.hypot(camera.position.x-24,camera.position.z+18)<30?14+10*Number(night):0;
+  const evening=Number(night),{x,z}=camera.position;
+  const moved=x!==lightX||z!==lightZ,lightChanged=evening!==lastEvening;
+  if(moved){
+   lightX=x;lightZ=z;
+   nearEntrance=Math.hypot(x-24,z+11.5)<30;
+   nearCounter=Math.hypot(x-24,z+18)<30;
+  }
+  if(lightChanged){
+   lastEvening=evening;
+   if(slogan)slogan.material.emissiveIntensity=.65*evening;
+   if(nameSign)nameSign.material.emissiveIntensity=.8*evening;
+   entranceGlow.emissiveIntensity=1.2*evening;
+   warmGlow.emissiveIntensity=.5+evening*.7;
+  }
+  if(moved||lightChanged){
+   const entrance=nearEntrance?12*evening:0,counter=nearCounter?14+10*evening:0;
+   if(entranceLight.intensity!==entrance)entranceLight.intensity=entrance;
+   if(counterLight.intensity!==counter)counterLight.intensity=counter;
+  }
   const near=Math.hypot(camera.position.x-23,camera.position.z+21)<6;
   if(near&&!wasNear){nearAt=ms;waveAllowed=!still;}if(still)waveAllowed=false;wasNear=near;
   if(drink&&drink.serial!==serial){serial=drink.serial;servedAt=ms;serveComplete=false;cup.visible=true;const espresso=drink.name==='Espresso';cup.scale.setScalar(espresso?.72:1);liquid.material.color.set(drink.name==='Garden Tea'?'#b77b32':espresso?'#432519':drink.name==='The Pink Latte'?'#ffe1ec':'#ffe7d4');}

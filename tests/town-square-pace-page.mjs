@@ -4,10 +4,11 @@ const read = name => readFileSync(new URL('../dist/' + name, import.meta.url), '
 const route = read('world.js').split("{id:'square-loop',")[1].split(/\]\},\{id:/)[0];
 const [rest, stops] = route.split('],stops:[');
 const page = read('reports/town-square-pace.html');
-const entries = text => [...text.matchAll(/\{id:'([^']+)',name:'([^']+)'/g)].map(([,id,name]) => [id,name]);
+const entries = text => [...text.matchAll(/\{id:'([^']+)'(?:,readingGuide:'[^']+',readingLabel:'[^']+')?,name:'([^']+)'/g)].map(([,id,name]) => [id,name]);
 const headings = [...page.matchAll(/<section id="([^"]+)"[^>]+>\s*<h2[^>]+>\d\. ([^<]+)/g)].map(([,id,name]) => [id,name]);
 assert.equal(headings.length,3);
 assert.deepEqual(headings,entries(stops));
+for(const [id] of headings)assert(stops.includes("readingGuide:'/reports/town-square-pace.html#"+id+"'"));
 assert.deepEqual([...page.matchAll(/<li><a href="#([^"]+)">([^<]+)/g)].map(([,id,name]) => [id,name]),headings);
 const restSection = page.split('<section aria-labelledby="rest-title">')[1].split('</section>')[0];
 assert.deepEqual([...restSection.matchAll(/<li>([^<]+)/g)].map(x => x[1]),entries(rest).map(x => x[1]));

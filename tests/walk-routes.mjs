@@ -126,6 +126,13 @@ assert.equal(a.communityWalk.route,'square-loop');
 assert($('#communityWalk').children.some(node=>node.textContent?.includes('@elizabeths14')));
 const loop=a.communityWalk.stops;
 assert.deepEqual(loop.map(stop=>stop.id),['pace-stage','pace-terrace','pace-board']);
+for(const {id} of loop){
+ const link=$('#communityWalkStopGuide-'+id);
+ assert.equal(link.href,'/reports/town-square-pace.html#'+id);
+ assert.equal(link.target,'_blank');
+ assert.equal(link.rel,'noopener');
+ assert.equal(link.onclick,undefined);
+}
 for(const id of ['Progress','Next','Rewards','Ready','Filters'])assert($('#communityWalk'+id).hidden,id);
 previous={x:2,z:28};
 for(const stop of [...loop,loop[0]]){

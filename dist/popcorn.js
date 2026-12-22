@@ -17,8 +17,22 @@ export function installPopcorn({scene,camera,colliders}){
  const kernels=new T.InstancedMesh(new T.IcosahedronGeometry(.07,1),cream,70),dummy=new T.Object3D();kernels.name='Popcorn in machine';root.add(kernels);
  for(let i=0;i<70;i++){dummy.position.set(-1.02+(i%7)*.12,1.57+Math.floor(i/35)*.1,-.32+(Math.floor(i/7)%5)*.13);dummy.rotation.set(i*.7,i*.4,0);dummy.updateMatrix();kernels.setMatrixAt(i,dummy.matrix);}
  const bag=new T.Group();bag.name='Popcorn serving';bag.position.set(.72,1.43,.25);bag.visible=false;root.add(bag);
- for(let i=0;i<12;i++)part(new T.CylinderGeometry(.24,.17,.5,1,1,true,i*Math.PI/6,Math.PI/6),i%2?cream:red,0,.25,0,bag);
- for(let i=0;i<19;i++){const a=i*2.399,r=.19*Math.sqrt(i/19);part(new T.IcosahedronGeometry(.065,1),cream,Math.cos(a)*r,.51+Math.sin(i)*.025,Math.sin(a)*r,bag);}
+ function servingBatch(name,geometry,material,count,pose){
+  const batch=new T.InstancedMesh(geometry,material,count),matrix=new T.Matrix4();
+  batch.name=name;batch.castShadow=batch.receiveShadow=true;
+  for(let i=0;i<count;i++){pose(matrix,i);batch.setMatrixAt(i,matrix);}
+  batch.computeBoundingSphere();bag.add(batch);
+ }
+ const stripe=new T.CylinderGeometry(.24,.17,.5,1,1,true,0,Math.PI/6);
+ for(const [color,material,offset] of [['red',red,0],['cream',cream,1]]){
+  servingBatch('Popcorn bag '+color+' stripes',stripe,material,6,(matrix,i)=>{
+   matrix.makeRotationY((2*i+offset)*Math.PI/6).setPosition(0,.25,0);
+  });
+ }
+ servingBatch('Popcorn serving kernels',new T.IcosahedronGeometry(.065,1),cream,19,(matrix,i)=>{
+  const a=i*2.399,r=.19*Math.sqrt(i/19);
+  matrix.makeTranslation(Math.cos(a)*r,.51+Math.sin(i)*.025,Math.sin(a)*r);
+ });
  let ready=false,collected=false;
  const near=()=>Math.hypot(camera.position.x-34,camera.position.z+56.5)<1.35;
  return {near,get collected(){return collected},get label(){return ready?'E · Pick up your popcorn':collected?'E · Get another popcorn':'E · Get complimentary popcorn';},interact(){if(!near())return false;if(ready){ready=false;collected=true;}else ready=true;bag.visible=ready;return true;}};

@@ -6,7 +6,10 @@
 body{margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.2}
 a{color:#055576;text-underline-offset:.2em}a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3px}
 table{width:100%;border-collapse:collapse;margin-block:1rem}caption{text-align:left;font-weight:bold}th,td{padding:.4rem;text-align:left;border-bottom:1px solid #a7a394}dt{margin-block-start:.55rem}dd{margin-inline-start:1rem}summary{padding-block:.5rem;cursor:pointer;font-weight:bold}footer{margin-block-start:1.5rem}
-@media print{:root{background:white;color:black}main{padding:0}footer{display:none}h2{break-after:avoid}}
+#tram-time-jumps ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;padding:0}
+#tram-time-jumps a{display:inline-flex;align-items:center;min-block-size:2.75rem}
+tbody:target tr{background:#e4ebdc}
+@media print{:root{background:white;color:black}main{padding:0}footer,#tram-time-jumps{display:none}h2{break-after:avoid}}
 </style></head>
 <body><main>
 <h1>Village tram guide</h1>
@@ -23,29 +26,45 @@ table{width:100%;border-collapse:collapse;margin-block:1rem}caption{text-align:l
 </ul></section>
 <details id="tram-times"><summary>Compare estimated ride times</summary>
 <p>These are approximate times for the animated trip without pauses. Walking to a platform is separate. If you skip the animation, you still arrive at the selected platform.</p>
+<nav id="tram-time-jumps" aria-label="Find times by departure"><p>Jump to trips from:</p><ul>
+<li><a href="#time-from-park">Park entrance</a></li>
+<li><a href="#time-from-meadow">Meadow Village</a></li>
+<li><a href="#time-from-harbor">Bluewater Village</a></li>
+<li><a href="#time-from-woodland">Woodland Village</a></li>
+<li><a href="#time-from-eldergrove">Eldergrove homes</a></li>
+</ul></nav>
 <table><caption>Animated trips by departure and destination</caption>
 <thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Time</th></tr></thead>
-<tbody>
+<tbody id="time-from-park" aria-label="Trips from Park entrance">
 <tr data-from="park" data-to="meadow"><th scope="row">Park entrance</th><td>Meadow Village</td><td>10 seconds</td></tr>
 <tr data-from="park" data-to="harbor"><th scope="row">Park entrance</th><td>Bluewater Village</td><td>10 seconds</td></tr>
 <tr data-from="park" data-to="woodland"><th scope="row">Park entrance</th><td>Woodland Village</td><td>13 seconds</td></tr>
 <tr data-from="park" data-to="eldergrove"><th scope="row">Park entrance</th><td>Eldergrove homes</td><td>20 seconds</td></tr>
+</tbody>
+<tbody id="time-from-meadow" aria-label="Trips from Meadow Village">
 <tr data-from="meadow" data-to="park"><th scope="row">Meadow Village</th><td>Park entrance</td><td>10 seconds</td></tr>
 <tr data-from="meadow" data-to="harbor"><th scope="row">Meadow Village</th><td>Bluewater Village</td><td>8 seconds</td></tr>
 <tr data-from="meadow" data-to="woodland"><th scope="row">Meadow Village</th><td>Woodland Village</td><td>12 seconds</td></tr>
 <tr data-from="meadow" data-to="eldergrove"><th scope="row">Meadow Village</th><td>Eldergrove homes</td><td>18 seconds</td></tr>
+</tbody>
+<tbody id="time-from-harbor" aria-label="Trips from Bluewater Village">
 <tr data-from="harbor" data-to="park"><th scope="row">Bluewater Village</th><td>Park entrance</td><td>10 seconds</td></tr>
 <tr data-from="harbor" data-to="meadow"><th scope="row">Bluewater Village</th><td>Meadow Village</td><td>8 seconds</td></tr>
 <tr data-from="harbor" data-to="woodland"><th scope="row">Bluewater Village</th><td>Woodland Village</td><td>12 seconds</td></tr>
 <tr data-from="harbor" data-to="eldergrove"><th scope="row">Bluewater Village</th><td>Eldergrove homes</td><td>18 seconds</td></tr>
+</tbody>
+<tbody id="time-from-woodland" aria-label="Trips from Woodland Village">
 <tr data-from="woodland" data-to="park"><th scope="row">Woodland Village</th><td>Park entrance</td><td>13 seconds</td></tr>
 <tr data-from="woodland" data-to="meadow"><th scope="row">Woodland Village</th><td>Meadow Village</td><td>12 seconds</td></tr>
 <tr data-from="woodland" data-to="harbor"><th scope="row">Woodland Village</th><td>Bluewater Village</td><td>12 seconds</td></tr>
 <tr data-from="woodland" data-to="eldergrove"><th scope="row">Woodland Village</th><td>Eldergrove homes</td><td>8 seconds</td></tr>
+</tbody>
+<tbody id="time-from-eldergrove" aria-label="Trips from Eldergrove homes">
 <tr data-from="eldergrove" data-to="park"><th scope="row">Eldergrove homes</th><td>Park entrance</td><td>20 seconds</td></tr>
 <tr data-from="eldergrove" data-to="meadow"><th scope="row">Eldergrove homes</th><td>Meadow Village</td><td>18 seconds</td></tr>
 <tr data-from="eldergrove" data-to="harbor"><th scope="row">Eldergrove homes</th><td>Bluewater Village</td><td>18 seconds</td></tr>
 <tr data-from="eldergrove" data-to="woodland"><th scope="row">Eldergrove homes</th><td>Woodland Village</td><td>8 seconds</td></tr>
+</tbody>
 </tbody></table>
 </details>
 <details id="tram-after-arrival"><summary>What can I do after I arrive?</summary>

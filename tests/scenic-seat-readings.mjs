@@ -75,3 +75,14 @@ for(const {id,name} of a.fireflyBenches.seats){
 assert(a.camera.position.equals(position));
 assert.equal(JSON.stringify(a.getState().rewards),initial);
 console.log('PASS: Evening Lights map search shows three distinct text links beside the existing walking targets.');
+
+$('mapSearch').value='revitalized living water';$('mapSearch').oninput({});
+const waterWalk=$('mapGo-riverbend-display'), waterRead=$('mapRead-riverbend-display');
+const waterRow=$('mapLocations').children.find(child=>child.children.includes(waterWalk));
+assert.deepEqual(waterRow.children,[waterWalk,waterRead]);
+assert.equal(waterRead.href,'/reports/living-water-study.html#mirror-practice');
+assert.equal(waterRead.target,'_blank');assert.equal(waterRead.rel,'noopener');assert.equal(waterRead.onclick,undefined);
+assert.match(read('living-water-study.html'),/id="mirror-practice"/);
+assert(a.camera.position.equals(position));
+assert.equal(JSON.stringify(a.getState().rewards),initial);
+console.log('PASS: the credited Riverbend reflection study is searchable and its text link is independent of walking directions.');
