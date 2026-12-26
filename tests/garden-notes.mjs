@@ -27,3 +27,25 @@ for(const [group,i,x,y,z,tilt,height] of [[0,0,-45.25,.88,44.2,0,1],[1,0,-45.32,
  assert(scale.distanceTo(new Vector3(1,height,1))<1e-5);
 }
 console.log('PASS: 72 plant pieces use six shared meshes with original representative poses and shadows.');
+
+const produce=a.scene.getObjectByName('Community Produce Garden');
+for(const [name,dimensions,positions] of [
+ ['Raised beds',[4,.65,3],[[-44,.42,45],[-36,.42,45],[-44,.42,51]]],
+ ['Bed soil',[3.7,.08,2.7],[[-44,.77,45],[-36,.77,45],[-44,.77,51]]],
+ ['Sign posts',[.15,3.1,.15],[[-46,1.55,40],[-34,1.55,40]]],
+ ['Care table legs',[.12,1,.7],[[-38,.5,51],[-36,.5,51]]],
+ ['Bench seats',[3,.2,.85],[[-44,.6,56],[-35,.6,56]]],
+ ['Bench backs',[3,.8,.12],[[-44,1.05,56.4],[-35,1.05,56.4]]],
+]){
+ const mesh=produce.getObjectByName('Produce Garden · '+name);
+ assert(mesh.isInstancedMesh&&mesh.castShadow&&mesh.receiveShadow);
+ assert.equal(mesh.count,positions.length);
+ assert.deepEqual(['width','height','depth'].map(k=>mesh.geometry.parameters[k]),dimensions);
+ for(const [i,xyz] of positions.entries()){
+  mesh.getMatrixAt(i,m);
+  assert.deepEqual(m.elements,new Matrix4().makeTranslation(...xyz).elements.map(Math.fround));
+  assert(mesh.boundingSphere.containsPoint(new Vector3(...xyz)));
+ }
+}
+for(const [x,z] of [[-44,45],[-36,45],[-44,51],[-46,40],[-34,40],[-44,56],[-35,56]])assert(a.blocked(x,z));
+console.log('PASS: six fixture batches preserve all 14 dimensions and placements, shadows and garden obstacles.');

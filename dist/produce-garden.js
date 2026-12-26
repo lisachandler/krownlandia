@@ -4,6 +4,12 @@ export function installProduceGarden({scene,camera,colliders,pause,rewards,getCu
  const mat=color=>new T.MeshStandardMaterial({color,roughness:.85}),wood=mat('#80563c'),green=mat('#426d45'),stone=mat('#d9c7a1'),soil=mat('#826144'),orange=mat('#e89539'),red=mat('#c74737');
  const add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o;};
  const box=(x,y,z,w,h,d,m,solid=false)=>{const o=add(new T.BoxGeometry(w,h,d),m,x,y,z);if(solid)colliders.push({x,z,w:w/2+.3,d:d/2+.3});return o;};
+ const fixtures=new Map();
+ function repeatBox(name,x,y,z,w,h,d,material,solid=false){
+  if(!fixtures.has(name))fixtures.set(name,{geometry:new T.BoxGeometry(w,h,d),material,points:[]});
+  fixtures.get(name).points.push([x,y,z]);
+  if(solid)colliders.push({x,z,w:w/2+.3,d:d/2+.3});
+ }
  box(-40,.08,49,16,.14,18,stone);box(-22,.065,54,23,.12,3,stone);
  // Six shared plant shapes retain the original positions and shadow behavior.
  const groups=[
@@ -15,7 +21,7 @@ export function installProduceGarden({scene,camera,colliders,pause,rewards,getCu
   [new T.SphereGeometry(.3,9,7),green,[]]
  ];
  for(const [x,z,kind] of [[-44,45,'carrot'],[-36,45,'tomato'],[-44,51,'greens']]){
-  box(x,.42,z,4,.65,3,wood,true);box(x,.77,z,3.7,.08,2.7,soil);
+  repeatBox('Raised beds',x,.42,z,4,.65,3,wood,true);repeatBox('Bed soil',x,.77,z,3.7,.08,2.7,soil);
   for(let i=0;i<9;i++){
    const px=x-1.25+(i%3)*1.25,pz=z-.8+Math.floor(i/3)*.8;
    if(kind==='carrot'){
@@ -40,9 +46,17 @@ export function installProduceGarden({scene,camera,colliders,pause,rewards,getCu
   mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();root.add(mesh);
  }
  function sign(lines,x,y,z,w,h){const c=document.createElement('canvas');c.width=1024;c.height=320;const ctx=c.getContext('2d');ctx.fillStyle='#294c36';ctx.fillRect(0,0,1024,320);ctx.fillStyle='#fff0c7';ctx.textAlign='center';lines.forEach((s,i)=>{ctx.font=(i?'32':'46')+'px Georgia';ctx.fillText(s,512,80+i*85);});const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;add(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,side:T.DoubleSide}),x,y,z);}
- sign(['COMMUNITY PRODUCE GARDEN','Grow · Care · Share','Original place idea: @lisachandler'],-40,3.2,40,12,2);for(const x of [-46,-34])box(x,1.55,40,.15,3.1,.15,wood,true);
- box(-37,1.1,51,3,.15,1.3,wood,true);for(const x of [-38,-36])box(x,.5,51,.12,1,.7,wood);add(new T.CylinderGeometry(.28,.28,.45,16),green,-37,1.42,51);const spout=add(new T.CylinderGeometry(.05,.07,.55,9),green,-36.6,1.45,51);spout.rotation.z=-.8;sign(['GARDEN CARE','Water the vegetable beds'],-37,2.15,51.05,3.8,1);
- const seats=[];for(const x of [-44,-35]){box(x,.6,56,3,.2,.85,wood,true);box(x,1.05,56.4,3,.8,.12,green);seats.push({name:'Community Produce Garden bench',x,z:56,y:1.45,yaw:0,approach:{x,z:54.7},kind:'produce'});}
+ sign(['COMMUNITY PRODUCE GARDEN','Grow · Care · Share','Original place idea: @lisachandler'],-40,3.2,40,12,2);for(const x of [-46,-34])repeatBox('Sign posts',x,1.55,40,.15,3.1,.15,wood,true);
+ box(-37,1.1,51,3,.15,1.3,wood,true);for(const x of [-38,-36])repeatBox('Care table legs',x,.5,51,.12,1,.7,wood);add(new T.CylinderGeometry(.28,.28,.45,16),green,-37,1.42,51);const spout=add(new T.CylinderGeometry(.05,.07,.55,9),green,-36.6,1.45,51);spout.rotation.z=-.8;sign(['GARDEN CARE','Water the vegetable beds'],-37,2.15,51.05,3.8,1);
+ const seats=[];for(const x of [-44,-35]){repeatBox('Bench seats',x,.6,56,3,.2,.85,wood,true);repeatBox('Bench backs',x,1.05,56.4,3,.8,.12,green);seats.push({name:'Community Produce Garden bench',x,z:56,y:1.45,yaw:0,approach:{x,z:54.7},kind:'produce'});}
+ const fixtureMatrix=new T.Matrix4();
+ for(const [name,{geometry,material,points}] of fixtures){
+  const mesh=new T.InstancedMesh(geometry,material,points.length);
+  mesh.name='Produce Garden · '+name;
+  mesh.castShadow=mesh.receiveShadow=true;
+  points.forEach(([x,y,z],i)=>mesh.setMatrixAt(i,fixtureMatrix.makeTranslation(x,y,z)));
+  mesh.computeBoundingSphere();root.add(mesh);
+ }
  const boardPoint={x:-37,z:53,name:'Community Produce Garden watering bench'},near=()=>Math.hypot(camera.position.x-boardPoint.x,camera.position.z-boardPoint.z)<1.6,watered=()=>rewards.state().done.includes('produce-water');
  const canRead=()=>near()||seats.includes(getCurrentSeat());
  const dialog=document.createElement('dialog');dialog.id='produceMenu';dialog.setAttribute('aria-labelledby','produceTitle');const title=document.createElement('h2');title.id='produceTitle';title.textContent='Community Produce Garden';const intro=document.createElement('p');intro.textContent='An original community place idea contributed by @lisachandler. This garden brings it into the current world with carrots, tomatoes and leafy greens. Take a moment to care for a shared harvest.';const status=document.createElement('p');status.id='produceStatus';status.setAttribute('role','status');const water=document.createElement('button');water.id='produceWater';const reward=document.createElement('button');reward.id='produceRewards';reward.textContent='Find garden rewards';reward.onclick=()=>{rewards.guideTo('produce');dialog.close();};const close=document.createElement('button');close.id='produceClose';close.textContent='Return to the garden';close.onclick=()=>{pause();dialog.close();};dialog.append(title,intro,status,water,reward,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='produce-garden.css';document.head.append(css);

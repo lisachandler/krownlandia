@@ -71,7 +71,7 @@ const mapSearch=document.querySelector('#mapSearch'),mapRows=document.querySelec
 mapSearch.value='';document.querySelector('#mapButton').onclick();
 for(const [term,id,label] of [["Lisa's Sticker Shop",'generalstore-counter','Lisa’s Sticker Shop'],['Lisa’s Sticker Shop','generalstore-counter','Lisa’s Sticker Shop'],['Game Club','clubhouse-board','Crossing stones'],['crossing stones','clubhouse-board','Crossing stones'],['sewing club','clubhouse-board','Stitch sampler'],['pinewood inlay','pines-story','inlay practice'],['Krownlandia Storytelling','pines-story','short story workshop']]){
  mapSearch.value=term;mapSearch.oninput();const row=nodes.get('#mapGo-'+id);
- assert(row&&mapRows.children.includes(row),term);assert(row.children[1].textContent.includes(label));
+ assert(row&&mapRows.children.some(item=>item===row||item.children.includes(row)),term);assert(row.children[1].textContent.includes(label));
 }
 document.querySelector('#mapClose').onclick();
 for(const p of [{x:38,z:-8},a.generalStore.boardPoint,{x:38,z:-3},{x:44,z:-20}]){assert(!a.blocked(p.x,p.z),'clear '+JSON.stringify(p));assert(planner.route({x:0,z:30},p).length,'route '+JSON.stringify(p));}

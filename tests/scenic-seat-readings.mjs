@@ -86,3 +86,15 @@ assert.match(read('living-water-study.html'),/id="mirror-practice"/);
 assert(a.camera.position.equals(position));
 assert.equal(JSON.stringify(a.getState().rewards),initial);
 console.log('PASS: the credited Riverbend reflection study is searchable and its text link is independent of walking directions.');
+
+$('mapSearch').value='Lisa’s Sticker Shop';$('mapSearch').oninput({});
+const stickerWalk=$('mapGo-generalstore-counter'),stickerRead=$('mapRead-generalstore-counter');
+const stickerRow=$('mapLocations').children.find(child=>child.children.includes(stickerWalk));
+assert.deepEqual(stickerRow.children,[stickerWalk,stickerRead]);
+assert.equal(stickerRead.href,'/reports/sticker-strip.html');
+assert.equal(stickerRead.target,'_blank');assert.equal(stickerRead.rel,'noopener');
+assert.equal(stickerRead.onclick,undefined);
+assert.match(read('sticker-strip.html'),/Lisa’s Sticker Shop is credited to @lisachandler/);
+assert(a.camera.position.equals(position));
+assert.equal(JSON.stringify(a.getState().rewards),initial);
+console.log('PASS: Sticker Shop map search offers an independent practice link and keeps its walking target.');

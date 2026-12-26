@@ -33,9 +33,20 @@ export function installClubhouse({scene,camera,colliders,pause,rewards,getCurren
  // Level entry, a hollow trunk, and a wide south doorway keep the room walkable.
  const floor=mesh(new T.CylinderGeometry(8,8,.14,48),wood,-30,.08,151);floor.name='Clubhouse meeting-room floor';
  box(-30,.07,161,4,.12,8,wood);box(-15,.065,162,30,.12,3,wood);
- for(let i=0;i<32;i++){const a=i*Math.PI/16;if(Math.cos(a)>.94)continue;const x=-30+Math.sin(a)*7.6,z=151+Math.cos(a)*7.6;
-  const wall=box(x,3.15,z,1.65,6.3,1,bark);wall.rotation.y=a;colliders.push({x,z,r:1});
-  const rib=mesh(new T.CylinderGeometry(.12,.2,6.4,7),ridge,-30+Math.sin(a)*8.12,3.2,151+Math.cos(a)*8.12);rib.name='Clubhouse bark ridge';
+ const trunkAngles=Array.from({length:32},(_,i)=>i*Math.PI/16).filter(a=>Math.cos(a)<=.94);
+ const walls=new T.InstancedMesh(new T.BoxGeometry(1.65,6.3,1),bark,trunkAngles.length);
+ const ridges=new T.InstancedMesh(new T.CylinderGeometry(.12,.2,6.4,7),ridge,trunkAngles.length);
+ walls.name='Clubhouse trunk walls';ridges.name='Clubhouse bark ridges';
+ const trunkPose=new T.Matrix4();
+ trunkAngles.forEach((a,i)=>{
+  const sin=Math.sin(a),cos=Math.cos(a),x=-30+sin*7.6,z=151+cos*7.6;
+  walls.setMatrixAt(i,trunkPose.makeRotationY(a).setPosition(x,3.15,z));
+  ridges.setMatrixAt(i,trunkPose.makeTranslation(-30+sin*8.12,3.2,151+cos*8.12));
+  colliders.push({x,z,r:1});
+ });
+ for(const batch of [walls,ridges]){
+  batch.castShadow=batch.receiveShadow=true;
+  batch.computeBoundingSphere();root.add(batch);
  }
  mesh(new T.CylinderGeometry(6.9,8.05,.45,40),wood,-30,6.45,151);
  mesh(new T.CylinderGeometry(4.2,7.7,5.3,32),bark,-30,9.25,151);
