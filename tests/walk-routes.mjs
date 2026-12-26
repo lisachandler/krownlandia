@@ -22,7 +22,7 @@ assert.deepEqual(forestStops,a.communityWalk.stops.map(s=>s.name));
 for(const id of ['clearing','homes','clubhouse']){assert(forestGuide.includes('href="#'+id+'"'));assert(forestGuide.includes('<section id="'+id+'"'));}
 assert.doesNotMatch(forestGuide,/<(?:script|form|iframe)\b/);
 const forestReadings=forestGuide.match(/<details id="forest-readings"><summary>[^<]+<\/summary>[\s\S]*?<\/details>/)[0];
-assert.deepEqual([...forestReadings.matchAll(/<h3 data-discovery="([^"]+)">([^<]+)<\/h3>/g)].map(([,id,name])=>({id,name})),a.eldergrove.points.map(({id,name})=>({id,name})));
+assert.deepEqual([...forestReadings.matchAll(/<h3 data-discovery="([^"]+)" id="discovery-\1">([^<]+)<\/h3>/g)].map(([,id,name])=>({id,name})),a.eldergrove.points.map(({id,name})=>({id,name})));
 assert.match(forestReadings,/do not record discoveries or award a Woodcarved Leaf/);
 forestReading.open=true;
 assert($('#communityWalkProgress').textContent.startsWith('0 / 3'));

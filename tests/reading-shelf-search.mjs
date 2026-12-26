@@ -49,6 +49,7 @@ type('evening firefly');assert.deepEqual(visible(),['Evening Lights Walk']);
 type('baseball');assert.deepEqual(visible(),['Choose the throw']);
 for(const [query,matches] of [
  ['Concert Hall',['Rhythm Sampler']],
+ ['museum new clue',['Labels for an imaginary house museum']],
  ['BASEBALL stadium',['Choose the throw']],
  ['Loreto’s Pizzeria',['Share a pizza']],
  ['rays bikes',['Pick a bike route']],
@@ -56,6 +57,7 @@ for(const [query,matches] of [
  ['mystical creatures',['Make-believe field notes']],
  ['Krownlandia Book Store',['A bench for the story']],
  ['Green World Park',['Plan a green corner']],
+ ['bench access check',['Plan a green corner']],
  ['Magical Gardens',['Gallery Sampler','Evening Lights Walk']],
  ['Statistics Research Center',['Compare two wait times']],
  ['Mary’s Ice Cream Shop',['Make two ice cream flights']],

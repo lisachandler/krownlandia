@@ -18,7 +18,7 @@ const saved=new Map();
 saved.set('krownlandia-visit-v1',JSON.stringify({x:2,z:28,yaw:0,pitch:0,night:false}));
 Object.assign(globalThis,{window:{},innerWidth:1280,innerHeight:800,devicePixelRatio:1,addEventListener:(n,f)=>handlers[n]=f,localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)}});
 let next;globalThis.requestAnimationFrame=f=>next=f;
-let testRenderer;class Renderer{constructor(){testRenderer=this;this.domElement=el();this.shadowMap={}}setSize(){}setPixelRatio(value){this.pixelRatio=value}render(){}}
+let testRenderer;class Renderer{constructor(){testRenderer=this;this.domElement=el();this.shadowMap={}}setSize(){}setPixelRatio(value){this.pixelRatio=value}render(scene){this.scene=scene}}
 class Environment{fromScene(){return{texture:new Real.Texture()}}dispose(){}}
 const T={...Real,WebGLRenderer:Renderer,PMREMGenerator:Environment};
 function source(file){return fs.readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function ');}
@@ -66,6 +66,31 @@ const installGraphics=new Function(source('graphics.js')+';return installGraphic
 new Function('T','enrich','finishGardens','batchStatic','installRewards','installJourney','enrichCourtyard','installParkMap','installCoffeeScene','installInterface','installSafari','installPhotography','installRoasted','installNavigation','installGraphics',source('world.js'))(T,enrich,finishGardens,batchStatic,installRewards,installJourney,enrichCourtyard,installParkMap,installCoffeeScene,installInterface,installSafari,installPhotography,installRoasted,installNavigation,installGraphics);
 let ms=0;const frame=()=>next(ms+=16);frame();
 const a=window.krownlandia;document.querySelector('#enter').onclick();const planner=createNavigator(a.blocked);
+// The installed scene retains each display pose and shares both package geometry and materials.
+const storeScene=testRenderer.scene.getObjectByName('General Store');
+const displays=storeScene.children.filter(child=>child.isInstancedMesh);
+assert.equal(displays.length,3);
+const transform=new Real.Matrix4(),center=new Real.Vector3();
+const shelfRows=[.7,1.6,2.5],aisles=[34.1,41.9];
+for(const [name,color,dimensions,positions] of [
+ ['Brass shelves',0xc8a463,[1.5,.12,6.2],aisles.flatMap(x=>shelfRows.map(y=>[x,y,-16]))],
+ ['Green packages',0x315a4a,[.5,.5,.55],aisles.flatMap(x=>shelfRows.flatMap(y=>[-17.5,-15.5,-13.5].map(z=>[x,y+.3,z])))],
+ ['Paper packages',0xe8cf9b,[.5,.5,.55],aisles.flatMap(x=>shelfRows.flatMap(y=>[-18.5,-16.5,-14.5].map(z=>[x,y+.3,z])))],
+]){
+ const batch=storeScene.getObjectByName(name);
+ assert(batch.isInstancedMesh&&batch.castShadow&&batch.receiveShadow);
+ assert.equal(batch.count,positions.length);
+ assert.equal(batch.material.color.getHex(),color);
+ const {width,height,depth}=batch.geometry.parameters;
+ assert.deepEqual([width,height,depth],dimensions);
+ for(const [i,[x,y,z]] of positions.entries()){
+  batch.getMatrixAt(i,transform);
+  assert.deepEqual(transform.elements,[1,0,0,0,0,1,0,0,0,0,1,0,Math.fround(x),Math.fround(y),Math.fround(z),1]);
+  assert(batch.boundingSphere.containsPoint(center.set(x,y,z)));
+ }
+}
+assert.equal(displays[1].geometry,displays[2].geometry);
+assert(a.blocked(34.1,-16)&&a.blocked(41.9,-16)&&!a.blocked(38,-16));
 // Search the actual park destinations, including both spellings of Lisa’s name.
 const mapSearch=document.querySelector('#mapSearch'),mapRows=document.querySelector('#mapLocations');
 mapSearch.value='';document.querySelector('#mapButton').onclick();
@@ -89,4 +114,4 @@ assert(a.generalStore.open());assert(!sheet.open);assert.match(q('storeSticker1'
 assert.equal(JSON.stringify([...saved]),beforeSheet);assert(!a.getState().rewards.done.includes('generalstore-board'));
 document.querySelector('#generalstoreTopic-bottle').onclick();assert(a.getState().rewards.done.includes('generalstore-board'));document.querySelector('#generalstoreClose').onclick();
 a.camera.position.set(38,1.75,-3);frame();a.interact();const task=document.querySelector('#rewardBody').children.find(n=>n.textContent?.startsWith('Claim task'));assert(task&&!task.disabled);const points=a.getState().rewards.points;task.onclick();task.onclick();assert.equal(a.getState().rewards.points,points+20);document.querySelector('#rewardClose').onclick();
-const lounge=a.lounges.spots.find(s=>s.id==='generalstore');assert(lounge);const approach={x:lounge.x,z:lounge.z+1.3};assert(planner.route({x:0,z:30},approach).length);a.camera.position.set(approach.x,1.75,approach.z);frame();a.interact();assert(document.querySelector('#loungeMenu').open);document.querySelector('#loungeSnack').onclick();assert(lounge.treat.visible);document.querySelector('#loungeCollect').onclick();assert(a.journal.items().find(i=>i.id==='lounge-generalstore').owned);assert(parseBackup(exportBackup(localStorage)).data['krownlandia-lounge-souvenirs-v1'].includes('generalstore'));console.log('PASS: store entrance, browsing counter, safari approach, pause, explicit task, one-time points, lounge snack, souvenir and backup',lounge.x,lounge.z);
+const lounge=a.lounges.spots.find(s=>s.id==='generalstore');assert(lounge);const approach={x:lounge.x,z:lounge.z+1.3};assert(planner.route({x:0,z:30},approach).length);a.camera.position.set(approach.x,1.75,approach.z);frame();a.interact();assert(document.querySelector('#loungeMenu').open);document.querySelector('#loungeSnack').onclick();assert(lounge.treat.visible);document.querySelector('#loungeCollect').onclick();assert(a.journal.items().find(i=>i.id==='lounge-generalstore').owned);assert(parseBackup(exportBackup(localStorage)).data['krownlandia-lounge-souvenirs-v1'].includes('generalstore'));console.log('PASS: store display batches, entrance, browsing counter, safari approach, pause, explicit task, one-time points, lounge snack, souvenir and backup',lounge.x,lounge.z);

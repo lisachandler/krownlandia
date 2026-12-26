@@ -11,7 +11,28 @@ export function installGeneralStore({scene,camera,colliders,pause,rewards,getNea
  for(const x of [33.3,42.7])box(x,1.85,-7.7,.14,3.7,.14,brass,true);
  function sign(text,x,y,z,w,h){const c=document.createElement('canvas');c.width=Math.round(w*160);c.height=Math.round(h*160);const ctx=c.getContext('2d');ctx.fillStyle='#315a4a';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#fff0c8';ctx.textAlign='center';ctx.textBaseline='middle';let size=c.height*.5;ctx.font=size+'px Georgia';size*=Math.min(1,c.width*.92/ctx.measureText(text).width);ctx.font=size+'px Georgia';ctx.fillText(text,c.width/2,c.height/2);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;part(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide}),x,y,z);}
  sign('GENERAL STORE',38,4.65,-9.75,8,.8);
- for(const x of [34.1,41.9]){box(x,1.4,-16,1.3,2.8,6,wood,true);for(const y of [.7,1.6,2.5]){box(x,y,-16,1.5,.12,6.2,brass);for(let i=0;i<6;i++)box(x,y+.3,-18.5+i,.5,.5,.55,i%2?green:paper);}}
+ // The display pieces are static; the two solid bases still define the aisle.
+ const shelves=[],greenPackages=[],paperPackages=[];
+ for(const x of [34.1,41.9]){
+  box(x,1.4,-16,1.3,2.8,6,wood,true);
+  for(const y of [.7,1.6,2.5]){
+   shelves.push([x,y,-16]);
+   for(let i=0;i<6;i++)(i%2?greenPackages:paperPackages).push([x,y+.3,-18.5+i]);
+  }
+ }
+ const packageGeometry=new T.BoxGeometry(.5,.5,.55),pose=new T.Matrix4();
+ for(const [name,geometry,material,positions] of [
+  ['Brass shelves',new T.BoxGeometry(1.5,.12,6.2),brass,shelves],
+  ['Green packages',packageGeometry,green,greenPackages],
+  ['Paper packages',packageGeometry,paper,paperPackages],
+ ]){
+  const display=new T.InstancedMesh(geometry,material,positions.length);
+  display.name=name;
+  display.castShadow=display.receiveShadow=true;
+  positions.forEach(([x,y,z],i)=>display.setMatrixAt(i,pose.makeTranslation(x,y,z)));
+  display.computeBoundingSphere();
+  root.add(display);
+ }
  box(38,1.05,-18.7,4,2.1,1,wood,true);sign('BROWSE EVERYDAY GOODS',38,2.6,-18.1,3.7,.5);
  const boardPoint={x:38,z:-16.8,name:'General Store browsing counter'},seats=[];
  const near=()=>Math.hypot(camera.position.x-boardPoint.x,camera.position.z-boardPoint.z)<1.6;

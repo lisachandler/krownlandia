@@ -84,3 +84,19 @@ motif.value='leaf';motif.events.change();
 assert.equal(outline.attrs.d,square);assert.equal(mark.attrs.d,ovalLeaf[1]);assert.match(description.textContent,/Square.*single leaf/);
 previewPanel.open=true;previewPanel.events.toggle();assert.match(description.textContent,/Square.*single leaf/);
 console.log('PASS optional plaque sketch: all four designs, matching text, paper fallback and no storage.');
+
+const forestPage=readFileSync(new URL('../dist/reports/eldergrove-discovery-walk.html',import.meta.url),'utf8');
+n('Close').onclick();seat=null;
+for(const point of grove.points){
+ camera.position.set(point.x,1.75,point.z);
+ assert(grove.open());assert(!n('TextReading').open);
+ const link=n('TextLink');
+ assert.equal(link.href,'/reports/eldergrove-discovery-walk.html#discovery-'+point.id);
+ assert.match(link.textContent,new RegExp(point.name));
+ assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');assert.equal(link.onclick,undefined);
+ assert(forestPage.includes('id="discovery-'+point.id+'"'));
+ n('TextReading').open=true;
+ n('Close').onclick();
+}
+assert.equal(records,0);
+console.log('PASS: each discovery opens its own reading in a separate tab without recording progress.');
