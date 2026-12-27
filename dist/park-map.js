@@ -148,16 +148,19 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
    const meters=distance(s),detail=document.createElement('span');detail.textContent=distanceLabel(meters)+' · '+(visited?'Arrival collected':'Arrival +'+s.arrival)+' · '+(taskDone?'Task collected':ready?'Task ready: +'+s.task.points:'Task +'+s.task.points);
    row.append(name,detail);walkingRows.push({row,meters});
   });
-  if(query&&!rewardsOnly)for(const place of destinations().filter(p=>matches(p.name+' '+p.kind+' '+(p.keywords||'')))){resultCount++;const choose=()=>{selected=place.id;guideToPoint({x:place.x,z:place.z,name:place.name});dialog.close();};const row=document.createElement('button');row.id='mapGo-'+place.id;row.className='map-location';row.onclick=whenCurrent(row,choose);const name=document.createElement('strong');name.textContent=place.name;const meters=distance(place),detail=document.createElement('span');detail.textContent=place.kind+' · '+distanceLabel(meters)+' · Walking directions'+(place.detail?' · '+place.detail:'');row.append(name,detail);walkingRows.push({row,meters,reading:place.reading,id:place.id});const marker=document.createElement('button');marker.className='map-marker';marker.textContent=place.kind[0];marker.setAttribute('aria-label',place.name+'. Walking directions');marker.onclick=whenCurrent(marker,choose);position(marker,place.x,place.z);$('#mapDrawing').append(marker);placeMarkers.push(marker);}
+  if(query&&!rewardsOnly)for(const place of destinations().filter(p=>matches(p.name+' '+p.kind+' '+(p.keywords||'')))){resultCount++;const choose=()=>{selected=place.id;guideToPoint({x:place.x,z:place.z,name:place.name});dialog.close();};const row=document.createElement('button');row.id='mapGo-'+place.id;row.className='map-location';row.onclick=whenCurrent(row,choose);const name=document.createElement('strong');name.textContent=place.name;const meters=distance(place),detail=document.createElement('span');detail.textContent=place.kind+' · '+distanceLabel(meters)+' · Walking directions'+(place.detail?' · '+place.detail:'');row.append(name,detail);walkingRows.push({row,meters,reading:place.reading,additionalReading:place.additionalReading,id:place.id});const marker=document.createElement('button');marker.className='map-marker';marker.textContent=place.kind[0];marker.setAttribute('aria-label',place.name+'. Walking directions');marker.onclick=whenCurrent(marker,choose);position(marker,place.x,place.z);$('#mapDrawing').append(marker);placeMarkers.push(marker);}
   if(query||rewardsOnly)walkingRows.sort((a,b)=>a.meters-b.meters);
-  for(const {row,reading,id} of walkingRows){
+  for(const {row,reading,additionalReading,id} of walkingRows){
    firstResult??=row;
    if(!reading){list.append(row);continue;}
    const group=document.createElement('div');group.className='map-reading-result';
-   const link=document.createElement('a');link.id='mapRead-'+id;
-   link.href='/reports/'+reading[0];link.textContent=reading[1]+' (new tab)';
-   link.target='_blank';link.rel='noopener';
-   group.append(row,link);list.append(group);
+   group.append(row);
+   for(const [i,[file,label]] of [reading,additionalReading].filter(Boolean).entries()){
+    const link=document.createElement('a');link.id='mapRead-'+id+(i?'-'+(i+1):'');
+    link.href='/reports/'+file;link.textContent=label+' (new tab)';
+    link.target='_blank';link.rel='noopener';group.append(link);
+   }
+   list.append(group);
   }
   const tabletop=query&&!rewardsOnly&&matches('Krown Bowling tabletop practice recreation pins two rolls');
   if(tabletop){

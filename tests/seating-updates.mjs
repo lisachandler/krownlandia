@@ -5,7 +5,7 @@ let writes=0;
 const nodes=new Map();
 function element(){
  const values={hidden:false,disabled:false,textContent:'',open:false};
- const node={append(){},set id(value){nodes.set(value,this)}};
+ const node={children:[],append(...children){this.children.push(...children);},focus(){document.activeElement=this;},set id(value){nodes.set(value,this)}};
  for(const key of Object.keys(values))Object.defineProperty(node,key,{get:()=>values[key],set:value=>{writes++;values[key]=value;}});
  return node;
 }
@@ -14,8 +14,8 @@ globalThis.addEventListener=()=>{};
 const camera={position:{x:-41.5,z:143}};
 const river={kind:'riverbend',name:'Riverbend bench',approach:{x:-41.5,z:143}};
 const school={kind:'school',name:'Classroom chair',approach:{x:-50,z:140}};
-let lanterns=false,collisionReads=0,obstructed=false;
-const seating=installSeating({camera,blocked:()=>{collisionReads++;return obstructed},lounges:{spots:[]},extraSeats:[river,school],onSit(){},onStand(){},watchCircus(){},riverFestivalActive:()=>lanterns});
+let lanterns=false,collisionReads=0,obstructed=false,opens=true;
+const seating=installSeating({camera,blocked:()=>{collisionReads++;return obstructed},lounges:{spots:[]},extraSeats:[river,school],onSit(){},onStand(){},watchCircus(){},riverFestivalActive:()=>lanterns,openRiverbendStory:()=>opens,openSchoolLesson:()=>opens});
 const get=id=>nodes.get(id);
 function steady(available){
  writes=0;collisionReads=0;
@@ -44,6 +44,31 @@ camera.position={...school.approach};
 assert(seating.sit(),'movement between frames selects the new nearby seat');
 assert.equal(seating.currentSeat,school);
 assert(!get('seatSchoolLesson').hidden&&get('seatRiverbendStory').hidden);steady(true);
+const summary=options.children[0],lesson=get('seatSchoolLesson');
+function openLesson(){
+ options.open=true;lesson.focus();
+ assert(lesson.onclick());assert(!options.open);
+ seating.update(false);assert(get('seatControls').hidden);
+}
+openLesson();
+document.activeElement=document.body;
+seating.update(false);assert.equal(document.activeElement,document.body);
+seating.update(true);assert.equal(document.activeElement,summary);
+assert(!get('seatControls').hidden);
+openLesson();
+get('standFromSeat').focus();
+seating.update(true);assert.equal(document.activeElement,get('standFromSeat'),'do not steal focus from other controls');
+opens=false;options.open=true;lesson.focus();
+assert.equal(lesson.onclick(),false);assert(options.open);
+seating.update(true);assert.equal(document.activeElement,lesson);
+opens=true;openLesson();
+seating.stand();document.activeElement=document.body;
+seating.update(true);assert.equal(document.activeElement,document.body,'standing cancels the pending return');
+camera.position={...river.approach};assert(seating.sit());
+options.open=true;const story=get('seatRiverbendStory');story.focus();
+assert(story.onclick());seating.update(false);document.activeElement=story;seating.update(true);
+assert.equal(document.activeElement,summary,'Riverbend reading also returns from its now-hidden launcher');
+console.log('PASS: seated panels return keyboard focus to View options without overriding focus elsewhere or returning after standing.');
 console.log('PASS: stable frames skip approach checks and control writes; seat, preview and modal transitions still update them.');
 
 const at=(name,x,z)=>({name,kind:'bench',x,z,approach:{x,z}});

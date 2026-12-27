@@ -31,7 +31,7 @@ a:focus-visible,summary:focus-visible,select:focus-visible,button:focus-visible{
 <li><b>A story to tell:</b> <span id="line-return">Back at the glade, the visitor told the story to someone taking a rest.</span></li>
 </ul></section>
 <details id="story-builder" hidden><summary>Put the three lines together</summary>
-<p>Choose one line from each list, then select <b>Show my story</b>. Change just the ending and read it again to compare how the same discovery can lead somewhere else. Your choices stay on this page and clear when you close this section.</p>
+<p>Choose one line from each list, then select <b>Show my story</b>. Change just the ending and read it again to compare how the same discovery can lead somewhere else. Download the displayed story if you want a copy. Your choices stay on this page and clear when you close this section.</p>
 <p><label for="story-beginning">Beginning</label>
 <select id="story-beginning"><option value="">Choose a beginning</option><option value="river">By the river</option><option value="pines">Under the pines</option></select></p>
 <p><label for="story-discovery">Discovery</label>
@@ -39,7 +39,9 @@ a:focus-visible,summary:focus-visible,select:focus-visible,button:focus-visible{
 <p><label for="story-ending">Ending</label>
 <select id="story-ending"><option value="">Choose an ending</option><option value="neighbor">A neighbor joins</option><option value="return">A story to tell</option></select></p>
 <button id="story-read" type="button">Show my story</button>
+<button id="story-download" type="button" disabled>Download story (.txt)</button>
 <p id="story-result" role="status" aria-atomic="true"></p>
+<p id="story-download-status" role="status"></p>
 </details>
 <details><summary>Try a different retelling</summary>
 <p>Keep the same beginning and discovery, then choose the other ending. Did your visitor go somewhere new or return to tell the story? Now add one sentence of your own after the discovery to help the listener picture what happens next.</p>

@@ -79,7 +79,9 @@ console.log('PASS: Evening Lights map search shows three distinct text links bes
 $('mapSearch').value='revitalized living water';$('mapSearch').oninput({});
 const waterWalk=$('mapGo-riverbend-display'), waterRead=$('mapRead-riverbend-display');
 const waterRow=$('mapLocations').children.find(child=>child.children.includes(waterWalk));
-assert.deepEqual(waterRow.children,[waterWalk,waterRead]);
+const riverCraft=$('mapRead-riverbend-display-2');
+assert.deepEqual(waterRow.children,[waterWalk,waterRead,riverCraft]);
+assert.equal(riverCraft.href,'/reports/village-craft-guide.html#riverbend');
 assert.equal(waterRead.href,'/reports/living-water-study.html#mirror-practice');
 assert.equal(waterRead.target,'_blank');assert.equal(waterRead.rel,'noopener');assert.equal(waterRead.onclick,undefined);
 assert.match(read('living-water-study.html'),/id="mirror-practice"/);

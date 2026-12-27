@@ -45,7 +45,7 @@ assert.equal(profile.attrs.d,vase);assert.equal(band.attrs.d,waves);
 assert.match(description.textContent,/Tall, narrow-necked vase with a band of river waves/);
 console.log('PASS: four combinations agree with park choices; text, no-JavaScript fallback and no storage or network verified.');
 
-assert.match(river, /basketGuide.href='\/reports\/village-craft-guide.html#riverbend-baskets'/);
+assert.match(river, /guideBase = '\/reports\/village-craft-guide.html#riverbend-baskets'/);
 
 for(const pickedShape of ['bowl','vase'])for(const pickedPattern of ['waves','dots']){
  const id='riverbend-pottery-'+pickedShape+'-'+pickedPattern;

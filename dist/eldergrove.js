@@ -17,6 +17,10 @@ export function installEldergrove({scene,camera,colliders,pause,rewards,getCurre
   });
   mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();root.add(mesh);
  }
+ function boxBatch(name,w,h,d,material,positions,solid=false){
+  if(solid)for(const [x,,z] of positions)colliders.push({x,z,w:w/2+.3,d:d/2+.3});
+  batch(name,new T.BoxGeometry(w,h,d),material,positions);
+ }
  // A broad ancient tree, with raised roots and high branches around an open walking ring.
  add(new T.CylinderGeometry(1.05,1.8,10,16),bark,35,5,116);colliders.push({x:35,z:116,r:2.5});
  const canopies=[[],[]];
@@ -30,13 +34,15 @@ export function installEldergrove({scene,camera,colliders,pause,rewards,getCurre
  batch('Clearing tree foliage',new T.SphereGeometry(2.3,10,8),leaf,saplings.map(([x,z])=>[x,7,z]));
  const glow=new T.MeshStandardMaterial({color:'#ffe3a1',emissive:'#ffd070',emissiveIntensity:.6});
  const lamps=[[26,118],[42,121],[33,123]];
- for(const [x,z] of lamps)box(x,1.1,z,.09,2.2,.09,wood,true);
+ boxBatch('Clearing lamp posts',.09,2.2,.09,wood,lamps.map(([x,z])=>[x,1.1,z]),true);
  batch('Clearing lamp globes',new T.SphereGeometry(.15,9,6),glow,lamps.map(([x,z])=>[x,2.3,z]));
  function sign(text,x,y,z,w){const c=document.createElement('canvas');c.width=1024;c.height=160;const ctx=c.getContext('2d');ctx.fillStyle='#203d31';ctx.fillRect(0,0,1024,160);ctx.fillStyle='#ffedbc';ctx.textAlign='center';ctx.font='42px Georgia';ctx.fillText(text,512,98);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;add(new T.PlaneGeometry(w,.8),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide}),x,y,z);}
- sign('ELDERGROVE · GREAT ELDER TREE',35,2.7,125,9);for(const x of [31,39])box(x,1.3,125,.12,2.6,.12,wood,true);
+ sign('ELDERGROVE · GREAT ELDER TREE',35,2.7,125,9);
+ boxBatch('Clearing sign posts',.12,2.6,.12,wood,[31,39].map(x=>[x,1.3,125]),true);
  // Open craft shelter and a small interpretation garden.
- box(46,.15,118,4,.2,5,wood);box(46,3.4,118,4.8,.22,5.8,leaf);for(const x of [44,48])for(const z of [115.5,120.5])box(x,1.7,z,.14,3.4,.14,wood,true);
- box(46,.9,117,2.5,.18,1.1,wood,true);for(const x of [45,47])box(x,.4,117,.12,.8,.7,wood);add(new T.CylinderGeometry(.35,.3,.22,12),gold,46,1.1,117);box(45.4,1.1,117,.5,.25,.3,wood);sign('WOODCRAFT',46,2.45,117,3.6);
+ box(46,.15,118,4,.2,5,wood);box(46,3.4,118,4.8,.22,5.8,leaf);
+ boxBatch('Woodcraft shelter posts',.14,3.4,.14,wood,[44,48].flatMap(x=>[115.5,120.5].map(z=>[x,1.7,z])),true);
+ box(46,.9,117,2.5,.18,1.1,wood,true);boxBatch('Woodcraft table legs',.12,.8,.7,wood,[45,47].map(x=>[x,.4,117]));add(new T.CylinderGeometry(.35,.3,.22,12),gold,46,1.1,117);box(45.4,1.1,117,.5,.25,.3,wood);sign('WOODCRAFT',46,2.45,117,3.6);
  const stems=[],herbs=[[],[]];
  for(const x of [25,28]){
   box(x,.45,125,2,.7,1.6,wood,true);
@@ -50,7 +56,10 @@ export function installEldergrove({scene,camera,colliders,pause,rewards,getCurre
  batch('Herb garden light foliage',herbShape,leafLight,herbs[0]);
  batch('Herb garden dark foliage',herbShape,leaf,herbs[1]);
  sign('FOREST HERB GARDEN',26.5,2.4,126,5);
- const seats=[];for(const [x,z,name] of [[30,111,'Great Elder Tree storytelling bench'],[40,111,'Great Elder Tree storytelling bench'],[46,123,'Eldergrove craft lounge bench']]){box(x,.6,z,3,.2,.85,wood,true);box(x,1.05,z+.4,3,.85,.13,wood);seats.push({name,x,z,y:1.45,yaw:x===46?0:Math.PI,approach:{x,z:z-1.3},kind:'eldergrove'});}
+ const benches=[[30,111,'Great Elder Tree storytelling bench'],[40,111,'Great Elder Tree storytelling bench'],[46,123,'Eldergrove craft lounge bench']];
+ boxBatch('Eldergrove bench seats',3,.2,.85,wood,benches.map(([x,z])=>[x,.6,z]),true);
+ boxBatch('Eldergrove bench backs',3,.85,.13,wood,benches.map(([x,z])=>[x,1.05,z+.4]));
+ const seats=benches.map(([x,z,name])=>({name,x,z,y:1.45,yaw:x===46?0:Math.PI,approach:{x,z:z-1.3},kind:'eldergrove'}));
  const points=[{id:'tree',x:35,z:121,name:'Great Elder Tree',title:'Gather beneath the Great Elder Tree',text:'Eldergrove’s village description places the Great Elder Tree at its heart. The community gathers around it for seasonal festivals. This clearing begins a new 3D interpretation of that shared gathering place.'},{id:'craft',x:46,z:119,name:'Eldergrove woodcraft shelter',title:'A tradition of woodcraft',text:'Eldergrove’s artisans are known for wooden furniture and decorative objects. Imagine a useful object you could make for a neighbor. The little carving here celebrates that tradition.'},{id:'herbs',x:26.5,z:122.8,name:'Eldergrove herb garden',title:'Learn from the forest',text:'The original village description includes herbal knowledge and remedies made from forest plants. This small display celebrates that community tradition. It is a fictional exhibit, with no plant identification or treatment advice.'}];
  let active=0;const seen=()=>new Set(points.flatMap((p,i)=>rewards.state().done.includes('eldergrove-stop-'+p.id)?[i]:[])),owned=()=>rewards.state().done.includes('eldergrove-trail');const nearest=()=>points.findIndex(p=>Math.hypot(camera.position.x-p.x,camera.position.z-p.z)<1.65);
  const visit=document.createElement('button');visit.id='eldergroveVisitStop';visit.textContent='Walk to this discovery stop';visit.setAttribute('aria-describedby','eldergroveStatus');visit.onclick=()=>{if(!canAct()||visit.hidden||visit.disabled||seatTopic()<0||owned()||seen().has(active))return;pause();rewards.guideToPoint(points[active]);dialog.close();};

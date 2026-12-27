@@ -75,6 +75,40 @@ const before=a.camera.position.clone();handlers.keydown({key:'w',preventDefault(
 button(0).onclick();button(1).onclick();button(2).onclick();assert(!done());button(1).onclick();button(2).onclick();assert(!done());button(2).onclick();assert(done());assert(a.scene.getObjectByName('Magic School completed lantern star').visible);assert(button(0).disabled);document.querySelector('#schoolClose').onclick();
 for(const seat of school.seats){a.camera.position.set(seat.approach.x,1.75,seat.approach.z);frame();assert(a.seating.sit());frame();a.seating.stand();assert(!a.blocked(a.camera.position.x,a.camera.position.z));}
 a.camera.position.set(-57,1.75,150);frame();a.interact();const task=document.querySelector('#rewardBody').children.find(n=>n.textContent?.startsWith('Claim task'));assert(task&&!task.disabled);const points=a.getState().rewards.points;task.onclick();task.onclick();assert.equal(a.getState().rewards.points,points+20);document.querySelector('#rewardClose').onclick();
-const restored=createRewards(localStorage),scene=new T.Scene();installMagicSchool({scene,camera:a.camera,colliders:[],pause(){},rewards:{state:()=>restored.state()}});assert(scene.getObjectByName('Magic School completed lantern star').visible);assert(button(2).disabled);assert.equal(button(2).textContent,'Lantern 3: Rose');
+const restored=createRewards(localStorage),scene=new T.Scene(),classroomBounds=[];installMagicSchool({scene,camera:a.camera,colliders:classroomBounds,pause(){},rewards:{state:()=>restored.state()}});assert(scene.getObjectByName('Magic School completed lantern star').visible);assert(button(2).disabled);assert.equal(button(2).textContent,'Lantern 3: Rose');
 a.camera.position.set(lounge.x,1.75,lounge.z+1.3);frame();a.interact();document.querySelector('#loungeSnack').onclick();document.querySelector('#loungeCollect').onclick();assert(a.journal.items().find(i=>i.id==='lounge-school').owned);const backup=parseBackup(exportBackup(localStorage));assert(backup.data['krownlandia-lounge-souvenirs-v1'].includes('school'));assert(JSON.stringify(backup).includes('school-pattern'));
 console.log('PASS: school walking routes, contributor credit, paused movement, remote and incorrect puzzle guards, solution, restored lanterns/star, two usable chairs, one-time reward, lounge keepsake and backup.');
+
+const classroom=scene.getObjectByName('Magic School · lantern classroom');
+const byName=[
+ ['side walls',[-60.3,-53.7],2.2,140,[.24,4.4,9],'eee0c5',true],
+ ['window bases',[-59.4,-54.6],.6,144.5,[1.7,1.2,.24],'625078',true],
+ ['window lintels',[-59.4,-54.6],4.1,144.5,[1.7,.6,.24],'625078',false],
+ ['desktops',[-58.8,-55.2],1,138.8,[1.3,.15,1],'8a694b',true],
+ ['desk supports',[-58.8,-55.2],.5,138.8,[.12,1,.12],'d9b46c',false],
+ ['chair seats',[-58.8,-55.2],.6,140.5,[.85,.2,.8],'625078',true],
+ ['chair backs',[-58.8,-55.2],1,140.85,[.85,.8,.12],'8a694b',false],
+];
+const pose=new T.Matrix4(),position=new T.Vector3();
+const expectedBounds=[{x:-57,z:135.5,w:6.8/2+.2,d:.24/2+.2}];
+assert.equal(classroom.children.filter(o=>o.isInstancedMesh).length,7);
+for(const [label,xs,y,z,dimensions,color,solid] of byName){
+ const mesh=classroom.getObjectByName('Magic School '+label);
+ assert(mesh?.isInstancedMesh&&mesh.castShadow&&mesh.receiveShadow&&mesh.boundingSphere);
+ assert.equal(mesh.count,2);
+ const {width,height,depth}=mesh.geometry.parameters;
+ assert.deepEqual([width,height,depth],dimensions);
+ assert.equal(mesh.material.color.getHexString(),color);
+ for(const [i,x] of xs.entries()){
+  mesh.getMatrixAt(i,pose);
+  position.setFromMatrixPosition(pose);
+  assert(position.distanceTo(new T.Vector3(x,y,z))<1e-5);
+  assert.deepEqual(pose.elements.slice(0,12),[1,0,0,0,0,1,0,0,0,0,1,0]);
+  if(solid)expectedBounds.push({x,z,w:width/2+.2,d:depth/2+.2});
+ }
+}
+const byPosition=(a,b)=>a.x-b.x||a.z-b.z;
+assert.deepEqual(classroomBounds.toSorted(byPosition),expectedBounds.toSorted(byPosition));
+assert.equal(classroom.children.filter(o=>o.material?.transparent&&!o.isInstancedMesh&&!o.castShadow).length,2);
+assert.equal(classroom.children.filter(o=>!o.isInstancedMesh&&o.geometry?.type==='OctahedronGeometry').length,4);
+console.log('PASS: seven classroom meshes preserve all 14 fixtures, shadows and collision shapes; transparent panes and lanterns remain independent.');

@@ -26,10 +26,29 @@ export function installSeating({camera,blocked,lounges,extraSeats=[],keyboardAva
  const dock=document.createElement('div');dock.id='seatControls';dock.hidden=true;document.body.append(dock);
  const label=document.createElement('span');const leave=document.createElement('button');leave.id='standFromSeat';leave.textContent='Stand up';
  const show=document.createElement('button');show.id='seatWatchCircus';show.textContent='Watch circus';show.onclick=watchCircus;dock.append(label,show,leave);
- const viewOptions=document.createElement('details');viewOptions.id='seatViewOptions';const viewTitle=document.createElement('summary');viewTitle.textContent='View options';const viewActions=document.createElement('div');const face=document.createElement('button');face.id='seatFaceForward';face.textContent='Face forward';face.onclick=()=>{if(!current||!enabled)return;onFace(current);viewOptions.open=false;};const photo=document.createElement('button');photo.id='seatPhoto';photo.textContent='Take photo';photo.onclick=()=>{if(!current||!enabled)return false;viewOptions.open=false;return takePhoto();};const lookUp=document.createElement('button');lookUp.id='seatLookUp';lookUp.textContent='Look up';lookUp.onclick=()=>{if(!current||!enabled)return;onLookUp();viewOptions.open=false;};const festival=document.createElement('button');festival.id='seatRiverFestival';festival.textContent='Start lantern boats';festival.hidden=true;festival.onclick=()=>{if(!enabled||current?.kind!=='riverbend'||riverFestivalActive())return false;const started=watchRiverFestival();if(started)viewOptions.open=false;return started;};const schoolLesson=document.createElement('button');schoolLesson.id='seatSchoolLesson';schoolLesson.textContent='Open lantern lesson';schoolLesson.hidden=true;schoolLesson.onclick=()=>{if(!enabled||current?.kind!=='school')return false;const opened=openSchoolLesson();if(opened)viewOptions.open=false;return opened;};viewActions.append(face,lookUp,photo,festival,schoolLesson);viewOptions.append(viewTitle,viewActions);dock.append(viewOptions);
- const reading=document.createElement('button');reading.id='seatLibraryReading';reading.textContent='Open library readings';reading.hidden=true;reading.onclick=()=>{if(!enabled||current?.kind!=='library')return false;const opened=openLibraryReading();if(opened)viewOptions.open=false;return opened;};viewActions.append(reading);
+ const viewOptions=document.createElement('details');viewOptions.id='seatViewOptions';const viewTitle=document.createElement('summary');viewTitle.textContent='View options';const viewActions=document.createElement('div');const face=document.createElement('button');face.id='seatFaceForward';face.textContent='Face forward';face.onclick=()=>{if(!current||!enabled)return;onFace(current);viewOptions.open=false;};const photo=document.createElement('button');photo.id='seatPhoto';photo.textContent='Take photo';photo.onclick=()=>{if(!current||!enabled)return false;viewOptions.open=false;return takePhoto();};const lookUp=document.createElement('button');lookUp.id='seatLookUp';lookUp.textContent='Look up';lookUp.onclick=()=>{if(!current||!enabled)return;onLookUp();viewOptions.open=false;};const festival=document.createElement('button');festival.id='seatRiverFestival';festival.textContent='Start lantern boats';festival.hidden=true;festival.onclick=()=>{if(!enabled||current?.kind!=='riverbend'||riverFestivalActive())return false;const started=watchRiverFestival();if(started)viewOptions.open=false;return started;};const schoolLesson=document.createElement('button');schoolLesson.id='seatSchoolLesson';schoolLesson.textContent='Open lantern lesson';schoolLesson.hidden=true;schoolLesson.onclick=()=>openSeatPanel('school',schoolLesson,openSchoolLesson);viewActions.append(face,lookUp,photo,festival,schoolLesson);viewOptions.append(viewTitle,viewActions);dock.append(viewOptions);
+ const reading=document.createElement('button');reading.id='seatLibraryReading';reading.textContent='Open library readings';reading.hidden=true;reading.onclick=()=>openSeatPanel('library',reading,openLibraryReading);viewActions.append(reading);
  const style=document.createElement('link');style.rel='stylesheet';style.href='seating.css';document.head.append(style);
  let current=null,nearest=null,exit=null,enabled=false;
+ let seatPanelReturn=null;
+ function openSeatPanel(kind,trigger,open){
+  if(!enabled||current?.kind!==kind)return false;
+  const seat=current,hadFocus=document.activeElement===trigger;
+  const opened=open();
+  if(opened){
+   viewOptions.open=false;
+   seatPanelReturn=hadFocus?{seat,trigger}:null;
+  }
+  return opened;
+ }
+ function restoreSeatPanelFocus(){
+  if(!seatPanelReturn)return;
+  const {seat,trigger}=seatPanelReturn;
+  seatPanelReturn=null;
+  const focus=document.activeElement;
+  // Leave focus alone if the visitor already moved to another visible control.
+  if(current===seat&&(!focus||focus===document.body||focus===trigger||focus.closest?.('dialog:not([open])')))viewTitle.focus();
+ }
  let lastX,lastZ;
  function updateNearest(){
   const {x,z}=camera.position;
@@ -40,16 +59,16 @@ export function installSeating({camera,blocked,lounges,extraSeats=[],keyboardAva
  }
  function clearLine(a,b){const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.2);for(let i=0;i<=n;i++){const t=n?i/n:0;if(blocked(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;}return true;}
  function sit(){if(!enabled||current)return false;updateNearest();if(!nearest)return false;const s=nearest;if(blocked(camera.position.x,camera.position.z)||!clearLine(camera.position,s.approach))return false;exit={x:camera.position.x,z:camera.position.z};onSit(s);current=s;lastX=lastZ=undefined;viewOptions.open=false;button.hidden=true;dock.hidden=false;label.textContent=(s.kind==='bed'?'Resting · ':'Seated · ')+s.name;syncSeatActions();syncFestival();return true;}
- function stand(){if(!current)return;const destination=exit&&!blocked(exit.x,exit.z)?exit:current.approach;current=null;viewOptions.open=false;dock.hidden=true;syncSeatActions();onStand(destination);}
+ function stand(){if(!current)return;const destination=exit&&!blocked(exit.x,exit.z)?exit:current.approach;current=null;seatPanelReturn=null;viewOptions.open=false;dock.hidden=true;syncSeatActions();onStand(destination);}
  button.onclick=sit;leave.onclick=stand;
- const board=document.createElement('button');board.id='seatClubhouseBoard';board.textContent='Open Place Managers board';board.hidden=true;board.onclick=()=>{if(!enabled||current?.kind!=='clubhouse')return false;const opened=openClubhouseBoard();if(opened)viewOptions.open=false;return opened;};viewActions.append(board);
- const garden=document.createElement('button');garden.id='seatGardenNotes';garden.textContent='Open garden notes';garden.hidden=true;garden.onclick=()=>{if(!enabled||current?.kind!=='produce')return false;const opened=openGardenNotes();if(opened)viewOptions.open=false;return opened;};viewActions.append(garden);
- const square=document.createElement('button');square.id='seatSquareBoard';square.textContent='Open Town Square board';square.hidden=true;square.onclick=()=>{if(!enabled||current?.kind!=='square')return false;const opened=openSquareBoard();if(opened)viewOptions.open=false;return opened;};viewActions.append(square);
- const office=document.createElement('button');office.id='seatOfficeBoard';office.textContent='Open community project board';office.hidden=true;office.onclick=()=>{if(!enabled||current?.kind!=='office')return false;const opened=openOfficeBoard();if(opened)viewOptions.open=false;return opened;};viewActions.append(office);
- const bridgeStory=document.createElement('button');bridgeStory.id='seatBridgeStory';bridgeStory.textContent='Read Krown Bridge story';bridgeStory.hidden=true;bridgeStory.onclick=()=>{if(!enabled||current?.kind!=='bridge')return false;const opened=openBridgeStory();if(opened)viewOptions.open=false;return opened;};viewActions.append(bridgeStory);
- const buildersStory=document.createElement('button');buildersStory.id='seatBuildersStory';buildersStory.textContent='Read Making of Krownlandia';buildersStory.hidden=true;buildersStory.onclick=()=>{if(!enabled||current?.kind!=='builders')return false;const opened=openBuildersStory();if(opened)viewOptions.open=false;return opened;};viewActions.append(buildersStory);
- const riverStory=document.createElement('button');riverStory.id='seatRiverbendStory';riverStory.textContent='Read Riverbend stories';riverStory.hidden=true;riverStory.onclick=()=>{if(!enabled||current?.kind!=='riverbend')return false;const opened=openRiverbendStory();if(opened)viewOptions.open=false;return opened;};viewActions.append(riverStory);
- const elderStory=document.createElement('button');elderStory.id='seatEldergroveStory';elderStory.textContent='Read Eldergrove story';elderStory.hidden=true;elderStory.onclick=()=>{if(!enabled||current?.kind!=='eldergrove')return false;const opened=openEldergroveStory();if(opened)viewOptions.open=false;return opened;};viewActions.append(elderStory);
+ const board=document.createElement('button');board.id='seatClubhouseBoard';board.textContent='Open Place Managers board';board.hidden=true;board.onclick=()=>openSeatPanel('clubhouse',board,openClubhouseBoard);viewActions.append(board);
+ const garden=document.createElement('button');garden.id='seatGardenNotes';garden.textContent='Open garden notes';garden.hidden=true;garden.onclick=()=>openSeatPanel('produce',garden,openGardenNotes);viewActions.append(garden);
+ const square=document.createElement('button');square.id='seatSquareBoard';square.textContent='Open Town Square board';square.hidden=true;square.onclick=()=>openSeatPanel('square',square,openSquareBoard);viewActions.append(square);
+ const office=document.createElement('button');office.id='seatOfficeBoard';office.textContent='Open community project board';office.hidden=true;office.onclick=()=>openSeatPanel('office',office,openOfficeBoard);viewActions.append(office);
+ const bridgeStory=document.createElement('button');bridgeStory.id='seatBridgeStory';bridgeStory.textContent='Read Krown Bridge story';bridgeStory.hidden=true;bridgeStory.onclick=()=>openSeatPanel('bridge',bridgeStory,openBridgeStory);viewActions.append(bridgeStory);
+ const buildersStory=document.createElement('button');buildersStory.id='seatBuildersStory';buildersStory.textContent='Read Making of Krownlandia';buildersStory.hidden=true;buildersStory.onclick=()=>openSeatPanel('builders',buildersStory,openBuildersStory);viewActions.append(buildersStory);
+ const riverStory=document.createElement('button');riverStory.id='seatRiverbendStory';riverStory.textContent='Read Riverbend stories';riverStory.hidden=true;riverStory.onclick=()=>openSeatPanel('riverbend',riverStory,openRiverbendStory);viewActions.append(riverStory);
+ const elderStory=document.createElement('button');elderStory.id='seatEldergroveStory';elderStory.textContent='Read Eldergrove story';elderStory.hidden=true;elderStory.onclick=()=>openSeatPanel('eldergrove',elderStory,openEldergroveStory);viewActions.append(elderStory);
  const pinesStory=document.createElement('button');pinesStory.id='seatPinesStory';pinesStory.textContent='Open forest story prompts';pinesStory.hidden=true;pinesStory.onclick=()=>{if(!enabled||current?.kind!=='whispering-pines')return false;const opened=openWhisperingStory(viewTitle);if(opened)viewOptions.open=false;return opened;};viewActions.append(pinesStory);
  const studioArt=document.createElement('button');studioArt.id='seatStudioArt';studioArt.textContent='Arrange a composition';studioArt.hidden=true;studioArt.onclick=()=>{if(!enabled||current?.kind!=='composition-studio')return false;const opened=openStudio(viewTitle);if(opened)viewOptions.open=false;return opened;};viewActions.append(studioArt);
  const seatActions={circus:show,riverbend:festival,school:schoolLesson,library:reading,clubhouse:board,produce:garden,square,office,bridge:bridgeStory,builders:buildersStory,eldergrove:elderStory,'whispering-pines':pinesStory,'composition-studio':studioArt};
@@ -75,5 +94,6 @@ export function installSeating({camera,blocked,lounges,extraSeats=[],keyboardAva
   hide(button,!nearest||!!current);
   if(nearest){const text='F · '+(nearest.kind==='bed'?'Rest':'Sit')+' · '+nearest.name;if(button.textContent!==text)button.textContent=text;}
   hide(dock,!current||!available);
+  if(available)restoreSeatPanelFocus();
  }};
 }

@@ -4,10 +4,30 @@ export function installMagicSchool({scene,camera,colliders,pause,rewards,getNear
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.8}),cream=mat('#eee0c5'),purple=mat('#625078'),wood=mat('#8a694b'),gold=mat('#d9b46c');
  const part=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o;};
  const box=(x,y,z,w,h,d,m,solid=false)=>{const o=part(new T.BoxGeometry(w,h,d),m,x,y,z);if(solid)colliders.push({x,z,w:w/2+.2,d:d/2+.2});return o;};
- box(-57,.12,140,6.8,.16,9,wood);for(const x of [-60.3,-53.7])box(x,2.2,140,.24,4.4,9,cream,true);box(-57,2.2,135.5,6.8,4.4,.24,cream,true);
- for(const x of [-59.4,-54.6]){box(x,.6,144.5,1.7,1.2,.24,purple,true);const glass=part(new T.PlaneGeometry(1.5,2.5),new T.MeshStandardMaterial({color:'#dacfee',transparent:true,opacity:.25,side:T.DoubleSide,depthWrite:false}),x,2.55,144.51);glass.castShadow=false;box(x,4.1,144.5,1.7,.6,.24,purple);}
+ const pose=new T.Matrix4();
+ function classroomPair(name,xs,y,z,w,h,d,material,solid=false){
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(w,h,d),material,xs.length);
+  mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;
+  xs.forEach((x,i)=>{
+   mesh.setMatrixAt(i,pose.makeTranslation(x,y,z));
+   if(solid)colliders.push({x,z,w:w/2+.2,d:d/2+.2});
+  });
+  mesh.computeBoundingSphere();root.add(mesh);
+ }
+ box(-57,.12,140,6.8,.16,9,wood);
+ classroomPair('Magic School side walls',[-60.3,-53.7],2.2,140,.24,4.4,9,cream,true);
+ box(-57,2.2,135.5,6.8,4.4,.24,cream,true);
+ const windowXs=[-59.4,-54.6];
+ classroomPair('Magic School window bases',windowXs,.6,144.5,1.7,1.2,.24,purple,true);
+ for(const x of windowXs){const glass=part(new T.PlaneGeometry(1.5,2.5),new T.MeshStandardMaterial({color:'#dacfee',transparent:true,opacity:.25,side:T.DoubleSide,depthWrite:false}),x,2.55,144.51);glass.castShadow=false;}
+ classroomPair('Magic School window lintels',windowXs,4.1,144.5,1.7,.6,.24,purple);
  box(-57,4.5,140,7.1,.3,9.5,purple);box(-57,3.7,145.1,6.8,.15,1.4,purple);
- const seats=[];for(const x of [-58.8,-55.2]){box(x,1,138.8,1.3,.15,1,wood,true);box(x,.5,138.8,.12,1,.12,gold);box(x,.6,140.5,.85,.2,.8,purple,true);box(x,1,140.85,.85,.8,.12,wood);seats.push({name:'Magic School desk chair',x,z:140.5,y:1.5,yaw:0,approach:{x,z:141.8},kind:'school'});}
+ const deskXs=[-58.8,-55.2];
+ classroomPair('Magic School desktops',deskXs,1,138.8,1.3,.15,1,wood,true);
+ classroomPair('Magic School desk supports',deskXs,.5,138.8,.12,1,.12,gold);
+ classroomPair('Magic School chair seats',deskXs,.6,140.5,.85,.2,.8,purple,true);
+ classroomPair('Magic School chair backs',deskXs,1,140.85,.85,.8,.12,wood);
+ const seats=deskXs.map(x=>({name:'Magic School desk chair',x,z:140.5,y:1.5,yaw:0,approach:{x,z:141.8},kind:'school'}));
  box(-57,2,135.7,5.7,2.5,.1,purple);
  const colors=['#96949f','#e7bf65','#5dc6c3','#e590bc'],names=['Unlit','Gold','Teal','Rose'],target=[1,2,3],selected=[0,0,0],lanterns=[];
  const progressKey='krownlandia-school-pattern-v1';let progressSaved=true;try{storage=storage||localStorage;const value=JSON.parse(storage.getItem(progressKey)||'null');if(Array.isArray(value)&&value.length===3&&value.every(n=>Number.isInteger(n)&&n>=0&&n<=3))value.forEach((n,i)=>selected[i]=n);}catch{progressSaved=false;}

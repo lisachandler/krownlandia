@@ -31,3 +31,6 @@ assert.match(shorter,/Town Square garden bench/);
 assert(read('seating.js').includes('Open library readings'));
 assert(read('community-walk.js').includes('Rest along this walk'));
 console.log('PASS: three shorter outings use existing stops, rest locations and seated reading controls.');
+const board=page.split('<section id="pace-board"')[1].split('</section>')[0];
+assert.match(board,/<a href="architects-day\.html">Architects Day design exercise<\/a>/);
+assert.match(board,/imagined parade route/);

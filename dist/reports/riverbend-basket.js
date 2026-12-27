@@ -18,6 +18,13 @@ if (basket) {
     render();
     bands[0].focus();
   });
+  const linked = /^#riverbend-baskets-([ld]{4})-(arched|low)$/.exec(location.hash);
+  if (linked) {
+    bands.forEach((band, i) => { band.value = linked[1][i] === 'l' ? 'light' : 'dark'; });
+    handle.value = linked[2];
+    basket.open = true;
+  }
   render();
   basket.hidden = false;
+  if (linked) basket.scrollIntoView();
 }

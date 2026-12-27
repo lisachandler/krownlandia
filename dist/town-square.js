@@ -145,9 +145,15 @@ export function installTownSquare({scene,camera,colliders,pause,rewards,getCurre
  const readingLink=rhythmNode('a','squareBenchReadingLink','Open the printable story (new tab)');
  readingLink.href='/reports/bench-for-the-story.html';readingLink.target='_blank';readingLink.rel='noopener';
  reading.append(readingTitle,readingBody,retell,readingCredit,readingLink);
- const close=document.createElement('button');close.id='townSquareClose';close.textContent='Return to the square';close.onclick=()=>{pause();dialog.close();};dialog.append(title,intro,story,status,actions,directions,bulletin,rhythm,reading,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='town-square.css';document.head.append(css);
+ const architects=rhythmNode('details','squareArchitectsDay','');
+ const architectsLink=rhythmNode('a','squareArchitectsDayLink','Open the Architects Day design exercise (new tab)');
+ architectsLink.href='/reports/architects-day.html';architectsLink.target='_blank';architectsLink.rel='noopener';
+ architectsLink.onclick=e=>{if(!dialog.open||!architects.open||!canRead())e.preventDefault();};
+ architects.append(rhythmNode('summary','squareArchitectsDayTitle','Architects Day design exercise'),
+  rhythmNode('p','squareArchitectsDayIntro','Imagine a visible cue for the trumpets and a quieter place to watch the parade. Try it on paper or aloud anytime; this is a design exercise.'),architectsLink);
+ const close=document.createElement('button');close.id='townSquareClose';close.textContent='Return to the square';close.onclick=()=>{pause();dialog.close();};dialog.append(title,intro,story,status,actions,directions,bulletin,rhythm,reading,architects,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='town-square.css';document.head.append(css);
  function updateStatus(){const s=rewards.state();status.textContent=s.claims.includes('square:task')?'Welcome reward collected. Enjoy the square.':s.done.includes('square-welcome')?'Welcome explored · 20 task points are ready at the Town Square rewards station.':'Read the community welcome to unlock 20 task points.';if(!s.saved)status.textContent+=' Progress is available for this visit; browser storage is unavailable.';}
- function open(){if(podcast.near)return podcast.open();if(portals.near)return portals.open();if(!canRead()||dialog.open)return false;pause();directions.open=false;bulletin.open=false;rhythm.open=false;reading.open=false;retell.open=false;pattern=beat=0;showPattern();setStoryVisible(false);updateStatus();dialog.showModal();return true;}
+ function open(){if(podcast.near)return podcast.open();if(portals.near)return portals.open();if(!canRead()||dialog.open)return false;pause();directions.open=false;bulletin.open=false;rhythm.open=false;reading.open=false;architects.open=false;retell.open=false;pattern=beat=0;showPattern();setStoryVisible(false);updateStatus();dialog.showModal();return true;}
  return {open,seats,boardPoint,stagePoint,podcast,portalPlaces:portals.places,update:calendar.update,get interactLabel(){return podcast.near?'Visit OG Walks studio':portals.near?.name||'Town Square community board'},get near(){return near()||!!portals.near||podcast.near},get isOpen(){return dialog.open||calendar.isOpen||portals.isOpen||podcast.isOpen},get lightsOn(){return lit}};
 }
 

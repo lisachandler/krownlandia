@@ -75,3 +75,18 @@ $('#townSquareClose').onclick();
 assert(square.open());assert(!reading.open&&!retell.open);
 assert.equal(JSON.stringify(a.getState().rewards),before);
 console.log('PASS: optional seated story matches its paper edition, resets on reopening, and leaves the welcome reward untouched.');
+
+const architects=$('#squareArchitectsDay'),exercise=$('#squareArchitectsDayLink');
+const opened=()=>{let prevented=false;exercise.onclick({preventDefault(){prevented=true;}});return !prevented;};
+assert(!architects.open&&!opened());
+assert.equal(exercise.href,'/reports/architects-day.html');
+assert.equal(exercise.target,'_blank');assert.equal(exercise.rel,'noopener');
+assert.match(readFileSync(new URL('../dist'+exercise.href,import.meta.url),'utf8'),/Architects Day: Design a welcome/);
+architects.open=true;
+assert(opened(),'a seated guest can follow the open disclosure link');
+assert(a.seating.active&&a.camera.position.equals(seated));
+assert(!$('#eventCalendar').open);assert.equal(JSON.stringify(a.getState().rewards),before);
+$('#townSquareClose').onclick();
+assert(!opened(),'closed dialog cannot open the exercise');
+assert(square.open());assert(!architects.open);
+console.log('PASS: Architects Day opens as an optional reading from the square without starting an event or recording progress.');

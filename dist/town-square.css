@@ -14,7 +14,7 @@
 
 #ogRundown{margin-block:.8rem}#ogRundown summary{cursor:pointer;font-weight:700;padding:.45rem 0}#ogRundown button{margin-right:.4rem}#ogRundown small{display:block;margin-block:.5rem}
 
-#squareBenchReading{margin-block:.5rem}
-#squareBenchReading summary{cursor:pointer;min-height:44px;padding:.55rem 0}
-#squareBenchReading a{display:inline-block;min-height:44px;padding:.55rem 0;color:#b8f1e6;text-underline-offset:.2em}
-#squareBenchReading :focus-visible{outline:3px solid #ffe1a0;outline-offset:3px}
+#squareArchitectsDay,#squareBenchReading{margin-block:.5rem}
+#squareArchitectsDay summary,#squareBenchReading summary{cursor:pointer;min-height:44px;padding:.55rem 0}
+#squareArchitectsDay a,#squareBenchReading a{display:inline-block;min-height:44px;padding:.55rem 0;color:#b8f1e6;text-underline-offset:.2em}
+#squareArchitectsDay :focus-visible,#squareBenchReading :focus-visible{outline:3px solid #ffe1a0;outline-offset:3px}

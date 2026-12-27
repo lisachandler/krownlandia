@@ -132,4 +132,16 @@ node('villageMenu').close();a.camera.position.set(-28,1.75,92);a.reset();a.villa
 assert.equal(a.villages.craftPlaces.length,2);assert(a.villages.craftPlaces.every(p=>!a.blocked(p.x,p.z)));
 console.log('PASS world interaction, distance/playing guards, shared directory state, display updates and stable mesh/geometry counts.');
 
-click('enter');click('mapButton');click('mapCollectRewards');click('mapCraftActivities');const craftRows=node('mapLocations').children;assert.equal(craftRows.length,5);const names=craftRows.map(r=>r.children[0].textContent);for(const word of ['weaving','market','Riverbend','woodcraft','Stonehearth'])assert(names.some(n=>n.includes(word)));for(const row of craftRows)assert.match(row.children[1].textContent,row.children[0].textContent.includes('Riverbend')?/casting, pottery or basket practice/:/until reload/);const oldPosition=a.camera.position.clone();const rewardBefore=JSON.stringify(a.getState().rewards);craftRows[0].onclick();assert(a.camera.position.equals(oldPosition));assert.equal(JSON.stringify(a.getState().rewards),rewardBefore);assert(!node('parkMap').open);console.log('PASS five real craft map destinations, session-only descriptions, reward-filter handoff and guidance without teleporting or rewards.');
+click('enter');click('mapButton');click('mapCollectRewards');click('mapCraftActivities');const craftRows=node('mapLocations').children.map(result=>result.className==='map-reading-result'?result.children[0]:result);assert.equal(craftRows.length,5);assert(craftRows.every(row=>row.className==='map-location'&&typeof row.onclick==='function'));const names=craftRows.map(r=>r.children[0].textContent);for(const word of ['weaving','market','Riverbend','woodcraft','Stonehearth'])assert(names.some(n=>n.includes(word)));for(const row of craftRows)assert.match(row.children[1].textContent,row.children[0].textContent.includes('Riverbend')?/casting, pottery or basket practice/:/until reload/);
+const craftGuide=fs.readFileSync('dist/reports/village-craft-guide.html','utf8');
+for(const [id,section] of [['meadow-loom','meadowbrook'],['meadow-market','meadowbrook-market'],['riverbend-display','riverbend'],['eldergrove-craft','eldergrove'],['stonehearth-craft','stonehearth']]){
+ const group=node('mapLocations').children.find(result=>result.children[0]===node('mapGo-'+id));
+ assert.equal(group?.className,'map-reading-result');
+ const link=group.children.find(child=>child.href==='/reports/village-craft-guide.html#'+section);
+ assert(link&&link.target==='_blank'&&link.rel==='noopener');
+ assert.match(link.textContent,/without 3D.*new tab/);
+ assert(craftGuide.includes('id="'+section+'"'));
+ if(id==='riverbend-display')assert(group.children.some(child=>child.href==='/reports/living-water-study.html#mirror-practice'));
+}
+console.log('PASS: all five craft map results retain walking controls and link to their matching text activities.');
+const oldPosition=a.camera.position.clone();const rewardBefore=JSON.stringify(a.getState().rewards);craftRows[0].onclick();assert(a.camera.position.equals(oldPosition));assert.equal(JSON.stringify(a.getState().rewards),rewardBefore);assert(!node('parkMap').open);console.log('PASS five real craft map destinations, session-only descriptions, reward-filter handoff and guidance without teleporting or rewards.');

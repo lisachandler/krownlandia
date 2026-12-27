@@ -35,7 +35,16 @@ assert.equal(records,0);assert.equal(grove.collection().length,0);
 console.log('PASS: all three imagined bench layouts, both access points, guard and reset, unchanged discovery and keepsakes.');
 
 const clearing=scene.getObjectByName('Eldergrove · Great Elder Tree clearing');
-const batches=clearing.children.filter(mesh=>mesh.isInstancedMesh);
+const fixtures=[
+ ['Clearing lamp posts',[.09,2.2,.09],[[26,1.1,118],[42,1.1,121],[33,1.1,123]],true],
+ ['Clearing sign posts',[.12,2.6,.12],[[31,1.3,125],[39,1.3,125]],true],
+ ['Woodcraft shelter posts',[.14,3.4,.14],[[44,1.7,115.5],[44,1.7,120.5],[48,1.7,115.5],[48,1.7,120.5]],true],
+ ['Woodcraft table legs',[.12,.8,.7],[[45,.4,117],[47,.4,117]],false],
+ ['Eldergrove bench seats',[3,.2,.85],[[30,.6,111],[40,.6,111],[46,.6,123]],true],
+ ['Eldergrove bench backs',[3,.85,.13],[[30,1.05,111.4],[40,1.05,111.4],[46,1.05,123.4]],false]
+];
+const fixtureNames=new Set(fixtures.map(([name])=>name));
+const batches=clearing.children.filter(mesh=>mesh.isInstancedMesh&&!fixtureNames.has(mesh.name));
 assert.deepEqual(batches.map(mesh=>mesh.count),[4,3,7,7,3,12,6,6]);
 assert(batches.every(mesh=>mesh.castShadow&&mesh.receiveShadow&&mesh.boundingSphere));
 assert.equal(clearing.children.filter(mesh=>mesh.geometry?.type==='TubeGeometry').length,7);
@@ -51,6 +60,25 @@ for(const [batch,idx,x,y,z,h] of [
  assert(scale.distanceTo(new T.Vector3(1,h,1))<1e-5);
 }
 console.log('PASS: eight scenery batches preserve 48 pieces, representative transforms, shadows, unique branches and tree clearances.');
+for(const [name,[w,h,d],positions,solid] of fixtures){
+ const mesh=clearing.getObjectByName(name);
+ assert(mesh?.isInstancedMesh&&mesh.castShadow&&mesh.receiveShadow&&mesh.boundingSphere);
+ assert.equal(mesh.count,positions.length);
+ const {width,height,depth}=mesh.geometry.parameters;
+ assert.deepEqual([width,height,depth],[w,h,d]);
+ assert.equal(mesh.material.color.getHexString(),'755039');
+ positions.forEach(([x,y,z],i)=>{
+  mesh.getMatrixAt(i,transform);transform.decompose(position,orientation,scale);
+  assert(position.distanceTo(new T.Vector3(x,y,z))<1e-5);
+  assert(scale.distanceTo(new T.Vector3(1,1,1))<1e-5&&orientation.angleTo(new T.Quaternion())<1e-5);
+  const matching=colliders.filter(c=>c.x===x&&c.z===z&&c.w===w/2+.3&&c.d===d/2+.3);
+  assert.equal(matching.length,solid?1:0);
+ });
+ assert(!clearing.children.some(o=>!o.isInstancedMesh&&o.geometry?.parameters?.width===w&&o.geometry.parameters.height===h&&o.geometry.parameters.depth===d));
+}
+assert.deepEqual(grove.seats.map(({approach})=>approach),[{x:30,z:109.7},{x:40,z:109.7},{x:46,z:121.7}]);
+console.log('PASS: six wooden fixture batches preserve all 17 transforms, material, shadows, collision boundaries and bench approaches.');
+
 
 
 const plaqueLink=n('PlaqueGuide');

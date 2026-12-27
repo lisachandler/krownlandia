@@ -6,7 +6,18 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
  const box=(x,y,z,w,h,d,m,solid=false)=>{const o=part(new T.BoxGeometry(w,h,d),m,x,y,z);if(solid)colliders.push({x,z,w:w/2+.25,d:d/2+.25});return o;};
  const water=part(new T.PlaneGeometry(6,42),new T.MeshStandardMaterial({color:'#548e9c',roughness:.24,metalness:.25}),-49,.18,153);water.rotation.x=-Math.PI/2;water.name='Riverbend water';colliders.push({x:-49,z:151.375,w:3.25,d:19.625},{x:-49,z:174.15,w:3.25,d:.1});
  box(-43,.12,153,5,.2,44,stone);box(-33,.1,130,24,.15,3,stone);box(-36,.1,165,16,.15,3,stone);
- for(let i=0;i<22;i++){const z=132+i*2;if(z>170&&z<174)continue;box(-45.6,.55,z,.12,1.1,.12,wood,true);}box(-45.6,.95,151,.12,.12,38,wood,true);
+ // The rail posts are identical. Leave a gap at the existing bridge crossing.
+ const postZ=Array.from({length:22},(_,i)=>132+i*2).filter(z=>z!==172);
+ const postX=-45.6,postWidth=.12,postDepth=.12,postHeight=1.1;
+ const posts=new T.InstancedMesh(new T.BoxGeometry(postWidth,postHeight,postDepth),wood,postZ.length);
+ posts.name='Riverbend rail posts';posts.castShadow=posts.receiveShadow=true;
+ const postPose=new T.Matrix4();
+ postZ.forEach((z,i)=>{
+  posts.setMatrixAt(i,postPose.makeTranslation(postX,postHeight/2,z));
+  colliders.push({x:postX,z,w:postWidth/2+.25,d:postDepth/2+.25});
+ });
+ posts.computeBoundingSphere();root.add(posts);
+ box(-45.6,.95,151,.12,.12,38,wood,true);
  const rippleMat=new T.MeshStandardMaterial({color:'#a1c8ca',transparent:true,opacity:.35});for(let i=0;i<25;i++)box(-49+Math.sin(i*2)*1.6,.195,134+i*1.55,1.1,.01,.035,rippleMat);
  const boats=[];for(let i=0;i<3;i++){const boat=new T.Group();boat.name='Riverbend lantern boat '+(i+1);root.add(boat);const add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;boat.add(o);return o;};const hull=add(new T.SphereGeometry(1,12,8),wood,0,.35,0);hull.scale.set(.65,.24,1.65);add(new T.BoxGeometry(.09,.8,.09),wood,0,.6,0);const glow=new T.MeshStandardMaterial({color:'#ffdc8d',emissive:'#ffb44a',emissiveIntensity:.75});add(new T.SphereGeometry(.28,12,8),glow,0,1.1,0);const reflection=add(new T.CircleGeometry(.5,16),new T.MeshBasicMaterial({color:'#ffca73',transparent:true,opacity:.12,depthWrite:false}),0,.205,.1);reflection.rotation.x=-Math.PI/2;reflection.scale.set(.7,1.7,1);reflection.castShadow=false;boats.push({boat,glow,reflection,offset:i*Math.PI*2/3});}
  let elapsed=0,active=false,held=false,finished=false,motionHold=false,lastReduced=false;
@@ -64,7 +75,7 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
  const potteryGuide=document.createElement('a');potteryGuide.id='riverbendPotteryGuide';potteryGuide.target='_blank';potteryGuide.rel='noopener';
  const potteryGuideRow=document.createElement('p');potteryGuideRow.append(potteryGuide);
  workshop.append(craftSummary,craftNote,shapes,patterns,vessel,craftStatus,finishCraft,reviseCraft,resetCraft,potteryGuideRow);dialog.append(workshop);renderCraft();
- const basket=createBasketPractice({canUse:()=>dialog.open&&canRead()});const basketGuide=document.createElement('a');basketGuide.href='/reports/village-craft-guide.html#riverbend-baskets';basketGuide.target='_blank';basketGuide.rel='noopener';basketGuide.textContent='Plan a basket pattern without 3D (new tab)';basket.panel.append(basketGuide);dialog.append(basket.panel);
+ const basket=createBasketPractice({canUse:()=>dialog.open&&canRead()});dialog.append(basket.panel);
  const casting=createCastingPractice(()=>dialog.open&&canRead());dialog.append(casting.panel);
  const waterStudy=document.createElement('details');waterStudy.id='riverbendWaterStudy';waterStudy.open=false;
  const waterTitle=document.createElement('summary');waterTitle.textContent='A still-water study';
@@ -144,7 +155,12 @@ function createBasketPractice({canUse}) {
   const reset = button('Reset', 'Start another basket', () => {
     bands.length = 0; handle = ''; finished = false; render(); bandButtons[0].focus();
   });
+  const guide = make('a', 'Guide');
+  const guideBase = '/reports/village-craft-guide.html#riverbend-baskets';
+  guide.target = '_blank'; guide.rel = 'noopener';
   function render() {
+    guide.href = finished ? guideBase + '-' + bands.map(color => color[0]).join('') + '-' + handle : guideBase;
+    guide.textContent = finished ? 'Open this basket pattern without 3D (new tab)' : 'Plan a basket pattern without 3D (new tab)';
     bandButtons.forEach(b => { b.disabled = finished || bands.length === 4; });
     handleButtons.forEach((b, i) => { b.disabled = finished || bands.length !== 4; b.setAttribute('aria-pressed', String(handle === handles[i])); });
     undo.disabled = finished || !bands.length;
@@ -167,7 +183,7 @@ function createBasketPractice({canUse}) {
       : bands.length < 4 ? 'Bands ' + bands.length + ' of 4. Add a light or dark band.'
       : !handle ? 'Four bands woven. Choose a handle.' : 'Your basket is ready to finish with a ' + handle + ' handle.') + pattern;
   }
-  panel.append(summary, note, bandGroup, handleGroup, edits, preview, status, finish, revise, reset);
+  panel.append(summary, note, bandGroup, handleGroup, edits, preview, status, finish, revise, reset, guide);
   render(); return {panel};
 }
 
