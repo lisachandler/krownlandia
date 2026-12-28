@@ -16,8 +16,8 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 #stitch-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#stitch-practice button{font:inherit;min-height:2.75rem}#stitch-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#stitch-practice button[aria-disabled="true"]{opacity:.65}
 #guide-arch summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#guide-arch-controls{display:flex;flex-wrap:wrap;gap:.5rem}#guide-arch button{font:inherit;min-height:2.75rem}#guide-arch button[aria-disabled="true"]{opacity:.68}#guide-arch :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #plaque-practice summary{font-weight:bold;cursor:pointer;min-height:2.75rem;align-content:center}#plaque-practice label{display:block;font-weight:bold}#plaque-practice select{font:inherit;min-height:2.75rem;max-width:100%}#plaque-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#plaque-sketch{display:block;width:min(100%,10rem);height:auto;margin:.5rem 0}
-#stone-pattern summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#stone-pattern label{display:block;font-weight:bold}#stone-pattern select,#stone-pattern button{font:inherit;min-height:2.75rem;max-width:100%}#stone-pattern :focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#guide-arch,#stone-pattern,#plaque-practice,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}#sewing-paper-pattern[hidden]{display:block}}
+#stone-pattern summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#stone-pattern label{display:block;font-weight:bold}#stone-pattern select,#stone-pattern button{font:inherit;min-height:2.75rem;max-width:100%}#stone-repair-controls summary{cursor:pointer;font-weight:bold;padding:.5rem 0}#stone-repair-controls label{display:block}#stone-repair-controls select,#stone-repair-controls button{font:inherit;min-height:2.75rem;max-width:100%}#stone-pattern :focus-visible,#stone-repair-controls :focus-visible{outline:3px solid #945312;outline-offset:3px}
+@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#stone-repair-controls,#guide-arch,#stone-pattern,#plaque-practice,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}#sewing-paper-pattern[hidden]{display:block}}
 </style>
 </head>
 <body>
@@ -49,6 +49,7 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <li><a href="#stonehearth">Stonehearth pattern courtyard</a> — Name four smooth or striped tiles in reading order.</li>
 <li><a href="#whispering-pines">Whispering Pines inlay bench</a> — Choose pinewood or amber for three slots. Try matching the two ends.</li>
 </ol>
+<p><a href="village-craft-trail-card.html">Open the short print card for these five stops</a>.</p>
 <details id="market-to-loom">
 <summary>Optional Meadowbrook challenge: from market to loom</summary>
 <p>Choose three produce baskets at the <a href="#meadowbrook-market">market table</a>. Read their contents in order. Use rose for each basket of apples and gold for each basket of carrots or leafy greens. Repeat the three colors once to get six rows at the <a href="#meadowbrook">loom</a>. The optional basket controls at the market table also spell out the six rows.</p>
@@ -119,7 +120,7 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p>The recorded Eldergrove description includes woodcraft. In the park, the woodcraft shelter offers <b>Woodcraft practice</b>.</p>
 <p><b>Try it on paper:</b> Choose an oval or square plaque. Place a leaf or branch motif inside it. Describe the shape and motif so someone could imagine your design without seeing it.</p>
 <details id="plaque-practice" hidden><summary>Sketch a plaque</summary>
-<p>Choose the outline and the forest motif. The sketch and text update together. Nothing is saved.</p>
+<p>Choose the outline and the forest motif. The sketch and text update together. A link from a finished woodcraft design starts with that design. Changes here do not change your design in the park.</p>
 <p><label for="plaque-shape">Outline</label><select id="plaque-shape"><option value="oval">Oval</option><option value="square">Square</option></select></p>
 <p><label for="plaque-motif">Forest motif</label><select id="plaque-motif"><option value="leaf">Leaf</option><option value="branches">Branch</option></select></p>
 <svg id="plaque-sketch" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
@@ -172,6 +173,22 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 </tbody></table>
 <ol><li>Name a replacement for the missing middle tile and say which rule tells you its surface.</li>
 <li>The bottom row looks balanced. Explain why it still fails the design, then say what you would change so it follows both rules.</li></ol>
+<details id="stone-repair-controls" hidden><summary>Try the repair with controls</summary>
+<p>Choose the missing tile in the middle row, then repair the three bottom tiles. Each row needs matching ends and exactly one striped tile.</p>
+<form id="stone-repair-form">
+<fieldset><legend>Middle row</legend>
+<p>Both ends are smooth.</p>
+<p><label for="repair-middle">Center tile</label><select id="repair-middle" required><option value="">Choose a tile</option><option value="smooth">Smooth</option><option value="striped">Striped</option></select></p>
+</fieldset>
+<fieldset><legend>Bottom row</legend>
+<p><label for="repair-bottom-left">Left tile</label><select id="repair-bottom-left"><option value="smooth">Smooth</option><option value="striped" selected>Striped</option></select></p>
+<p><label for="repair-bottom-center">Center tile</label><select id="repair-bottom-center"><option value="smooth" selected>Smooth</option><option value="striped">Striped</option></select></p>
+<p><label for="repair-bottom-right">Right tile</label><select id="repair-bottom-right"><option value="smooth">Smooth</option><option value="striped" selected>Striped</option></select></p>
+</fieldset>
+<p><button type="submit">Check both rows</button> <button type="reset">Start the repair again</button></p>
+</form>
+<p id="stone-repair-result" role="status" aria-atomic="true"></p>
+</details>
 <details><summary>Check the repair</summary>
 <p>The missing center tile must be striped: both end tiles are smooth, so the center is the only place for the row’s one stripe. The bottom row has matching ends, but it has two striped tiles. Change both ends to smooth and the center to striped to meet both rules.</p>
 </details>
@@ -254,6 +271,12 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 </div>
 <button id="inlay-clear" type="button">Clear pattern</button>
 <p id="inlay-status" role="status" aria-atomic="true">0 of 3 slots filled.</p>
+<details id="inlay-compare">
+<summary>Compare two patterns</summary>
+<p>Fill all three slots and keep the first pattern. Change the current pieces or clear them to start a second pattern. The first pattern stays until you replace it or leave this page.</p>
+<button id="inlay-keep" type="button" disabled>Keep current as first pattern</button>
+<p id="inlay-comparison" role="status" aria-atomic="true">Fill all three slots to keep your first pattern.</p>
+</details>
 </details></section>
 <section id="sewing-club"><h2>Sewing Club: stitch sampler</h2>
 <p>The original inventory lists Sewing Club, credited to @lisachandler (page 16). In the park, the Clubhouse board offers a practice sampler. This version uses the same pattern and needs no sewing tools.</p>
@@ -281,6 +304,7 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <script type="module" src="sewing-practice.js"></script>
 <script type="module" src="stonehearth-arch.js"></script>
 <script type="module" src="stonehearth-pattern.js"></script>
+<script type="module" src="stonehearth-repair.js"></script>
 <script type="module" src="eldergrove-plaque.js"></script>
 </body>
 </html>

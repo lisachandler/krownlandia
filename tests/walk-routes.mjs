@@ -51,6 +51,14 @@ assert.deepEqual(paperStops.map(stop=>stop.name),a.communityWalk.stops.map(stop=
 assert.equal(new Set(paperStops.map(s=>s.id)).size,5);
 for(const stop of paperStops)assert(guide.includes('<section id="'+stop.id+'">'));
 assert.doesNotMatch(card,/<script|<iframe|<form/);
+assert.match(card,/href="village-craft-trail-card.html"/);
+const printCard=readFileSync(new URL('../dist/reports/village-craft-trail-card.html',import.meta.url),'utf8');
+const stopsWithPrompts=[...card.matchAll(/<li><a href="#([^"]+)">([^<]+)<\/a> — ([^<]+)<\/li>/g)].map(m=>m.slice(1));
+const printedStops=[...printCard.matchAll(/<h2><a href="village-craft-guide.html#([^"]+)">([^<]+)<\/a><\/h2><p>([^<]+)<\/p>/g)].map(m=>m.slice(1));
+assert.deepEqual(printedStops,stopsWithPrompts);
+assert.equal(printedStops.length,5);
+assert.equal([...printCard.matchAll(/class="note" aria-hidden="true"/g)].length,5);
+assert.doesNotMatch(printCard,/<(?:script|canvas|iframe|form)\b/);
 craftReading.open=true;
 assert.deepEqual(a.communityWalk.stops.map(s=>s.id),['meadowbrook-crafts','riverbend-crafts','eldergrove-crafts','stonehearth-crafts','pines-crafts']);
 assert.deepEqual(a.communityWalk.stops[0].point,a.villages.craftPlaces.find(p=>p.id==='meadow-loom'));

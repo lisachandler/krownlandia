@@ -107,8 +107,10 @@ export function createEldergroveCraft(canUse){
   for(const id of ['oval','square']){buttons[id].disabled=finished;buttons[id].setAttribute('aria-pressed',String(shape===id));}
   for(const id of ['leaf','branches']){buttons[id].disabled=finished||!shape;buttons[id].setAttribute('aria-pressed',String(motif===id));}
   buttons.finish.disabled=finished||!shape||!motif;buttons.reset.disabled=!shape;
+  plaqueGuide.href='/reports/village-craft-guide.html#eldergrove'+(finished?'-plaque-'+shape+'-'+motif:'');
+  plaqueGuide.textContent=finished?'Open this plaque without 3D (new tab)':'Try a plaque without 3D (new tab)';
  }
- const plaqueGuide=document.createElement('a');plaqueGuide.id='eldergrovePlaqueGuide';plaqueGuide.href='/reports/village-craft-guide.html#eldergrove';plaqueGuide.target='_blank';plaqueGuide.rel='noopener';plaqueGuide.textContent='Try a plaque without 3D (new tab)';
+ const plaqueGuide=document.createElement('a');plaqueGuide.id='eldergrovePlaqueGuide';plaqueGuide.target='_blank';plaqueGuide.rel='noopener';
  const plaqueGuideRow=document.createElement('p');plaqueGuideRow.append(plaqueGuide);
  const benchGuide=document.createElement('a');benchGuide.id='eldergroveBenchPlan';benchGuide.href='/reports/village-craft-guide.html#eldergrove-bench-plan';benchGuide.target='_blank';benchGuide.rel='noopener';benchGuide.textContent='Plan a bench gathering on paper (new tab)';
  const benchGuideRow=document.createElement('p');benchGuideRow.append(benchGuide);

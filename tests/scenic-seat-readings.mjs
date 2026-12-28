@@ -13,7 +13,7 @@ for (const [, file, anchor] of guide.matchAll(/href="([^"#]+)(?:#([^"]+))?"/g)) 
 const cases = [
   ['scenic-0', 'alexandria readings', 'seatLibraryReading', 'alexandria-readings.html'],
   ['scenic-1', 'eldergrove stories', 'seatEldergroveStory', 'village-craft-guide.html#eldergrove-story'],
-  ['scenic-2', 'krownlandia history reading', 'seatBuildersStory'],
+  ['scenic-2', 'krownlandia history reading', 'seatBuildersStory', 'making-of-krownlandia.html'],
   ['bridge-bench', 'krown bridge story', 'seatBridgeStory', 'riverbend-discovery-walk.html#bridge-reading'],
 ];
 const initial = JSON.stringify(a.getState().rewards);
@@ -56,7 +56,7 @@ for (const [key, query, control, reading] of cases) {
   assert.ok($('guide').textContent.includes(result.children[0].textContent), 'Directions name the same seat');
 }
 assert.equal(JSON.stringify(a.getState().rewards), initial);
-console.log('PASS: four scenic seat readings remain discoverable and searchable, keep their walking targets; the three corresponding text links are independent and result focus still works.');
+console.log('PASS: four scenic seat readings remain discoverable and searchable, keep their walking targets; the four corresponding text links are independent and result focus still works.');
 
 a.camera.position.set(0,1.75,30);frame();
 $('mapButton').onclick();

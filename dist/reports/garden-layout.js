@@ -2,17 +2,20 @@ const board = document.getElementById('crop-board');
 const start = Array.from(document.querySelectorAll('[data-start-crop]'), item => item.textContent.trim());
 if (board && start.length === 3) {
   const get = id => document.getElementById('crop-' + id);
-  let order = [...start];
+  let order = [...start], swaps = 0, rotations = 0;
   function show() {
     const matched = order[0] === start[1] && order[1] === start[0] && order[2] === start[2];
+    const moves = swaps + rotations;
+    const count = (value, singular, plural) => value + ' ' + (value === 1 ? singular : plural);
     get('layout').textContent = order.map((crop, i) => 'Bed ' + (i + 1) + ': ' + crop + '.').join(' ') +
-      (matched ? ' This matches the target layout.' : '');
+      ' ' + count(moves, 'move', 'moves') + ': ' + count(swaps, 'swap', 'swaps') + ', ' +
+      count(rotations, 'rotation', 'rotations') + '.' + (matched ? ' This matches the target layout.' : '');
   }
-  function reset() { order = [...start]; show(); }
-  function swap(i) { [order[i], order[i + 1]] = [order[i + 1], order[i]]; }
+  function reset() { order = [...start]; swaps = rotations = 0; }
+  function swap(i) { [order[i], order[i + 1]] = [order[i + 1], order[i]]; swaps++; }
   for (const [id, action] of [
-    ['left', () => swap(0)], ['right', () => swap(1)], ['rotate', () => order.unshift(order.pop())],
-    ['reset', () => { order = [...start]; get('left').focus(); }]
+    ['left', () => swap(0)], ['right', () => swap(1)], ['rotate', () => { order.unshift(order.pop()); rotations++; }],
+    ['reset', () => { reset(); get('left').focus(); }]
   ]) {
     get(id).addEventListener('click', () => {
       if (!board.open) return;
@@ -20,7 +23,7 @@ if (board && start.length === 3) {
       show();
     });
   }
-  board.addEventListener('toggle', () => { if (!board.open) reset(); });
+  board.addEventListener('toggle', () => { if (!board.open) { reset(); show(); } });
   show();
   board.hidden = false;
 }

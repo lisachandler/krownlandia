@@ -82,9 +82,22 @@ console.log('PASS: six wooden fixture batches preserve all 17 transforms, materi
 
 
 const plaqueLink=n('PlaqueGuide');
+n('Craft').open=true;n('Craft-reset').onclick();
 assert(n('Craft').children.some(row=>row.children.includes(plaqueLink)));
 assert.equal(plaqueLink.href,'/reports/village-craft-guide.html#eldergrove');
 assert.equal(plaqueLink.target,'_blank');assert.equal(plaqueLink.rel,'noopener');
+const plaqueBase='/reports/village-craft-guide.html#eldergrove';
+for(const outline of ['oval','square'])for(const motif of ['leaf','branches']){
+ n('Craft-'+outline).onclick();
+ n('Craft-'+motif).onclick();
+ assert.equal(plaqueLink.href,plaqueBase);
+ n('Craft-finish').onclick();
+ assert.equal(plaqueLink.href,plaqueBase+'-plaque-'+outline+'-'+motif);
+ assert.match(plaqueLink.textContent,/Open this plaque/);
+ n('Craft-reset').onclick();
+ assert.equal(plaqueLink.href,plaqueBase);
+}
+assert.equal(records,0);assert.equal(grove.collection().length,0);
 const guide=readFileSync(new URL('../dist/reports/village-craft-guide.html',import.meta.url),'utf8');
 const plaque=guide.split('<section id="eldergrove">')[1].split('</section>')[0];
 assert.match(plaque,/Try it on paper:[\s\S]+<details id="plaque-practice" hidden>/);
@@ -97,6 +110,9 @@ document.getElementById=id=>ui[id];
 Object.defineProperty(globalThis,'localStorage',{get(){throw Error('plaque used storage');}});
 const [previewPanel,shape,motif,outline,mark,description]=ids.map(id=>ui['plaque-'+id]);
 shape.value='oval';motif.value='leaf';
+globalThis.location={hash:'#eldergrove'};
+let scrolled=0;
+previewPanel.scrollIntoView=()=>{assert(!previewPanel.hidden&&previewPanel.open);scrolled++;};
 await import('../dist/reports/eldergrove-plaque.js');
 assert(!previewPanel.hidden&&!previewPanel.open);
 const ovalLeaf=[outline.attrs.d,mark.attrs.d];
@@ -111,7 +127,22 @@ assert.notEqual(square,ovalLeaf[0]);assert.equal(mark.attrs.d,branch);assert.mat
 motif.value='leaf';motif.events.change();
 assert.equal(outline.attrs.d,square);assert.equal(mark.attrs.d,ovalLeaf[1]);assert.match(description.textContent,/Square.*single leaf/);
 previewPanel.open=true;previewPanel.events.toggle();assert.match(description.textContent,/Square.*single leaf/);
-console.log('PASS optional plaque sketch: all four designs, matching text, paper fallback and no storage.');
+assert.equal(scrolled,0);
+for(const outline of ['oval','square'])for(const forest of ['leaf','branches']){
+ globalThis.location.hash='#eldergrove-plaque-'+outline+'-'+forest;
+ previewPanel.open=false;previewPanel.hidden=true;
+ await import('../dist/reports/eldergrove-plaque.js?design='+outline+forest);
+ assert.equal(shape.value,outline);assert.equal(motif.value,forest);
+ assert(previewPanel.open&&!previewPanel.hidden);
+ assert.match(description.textContent,new RegExp(outline+'.*'+(forest==='leaf'?'single leaf':'forked branch'),'i'));
+}
+assert.equal(scrolled,4);
+globalThis.location.hash='#eldergrove-plaque-square-invalid';
+previewPanel.open=false;
+shape.value='oval';motif.value='leaf';
+await import('../dist/reports/eldergrove-plaque.js?design=invalid');
+assert(!previewPanel.open);assert.equal(shape.value,'oval');assert.equal(motif.value,'leaf');assert.equal(scrolled,4);
+console.log('PASS: all four finished designs carry into the sketch, reset and invalid links use the ordinary panel, and there are no reward or storage writes.');
 
 const forestPage=readFileSync(new URL('../dist/reports/eldergrove-discovery-walk.html',import.meta.url),'utf8');
 n('Close').onclick();seat=null;

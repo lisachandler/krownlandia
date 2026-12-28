@@ -8,8 +8,19 @@ export function installBuilders({scene,camera,colliders,pause,rewards,getCurrent
  box(-26,.7,28,4,1.4,.8,navy,true);box(-26,1.5,28,4.4,.18,1,gold);
  const plaque=document.createElement('canvas');plaque.width=1024;plaque.height=512;const ctx=plaque.getContext('2d');ctx.fillStyle='#163c61';ctx.fillRect(0,0,1024,512);ctx.strokeStyle='#e9bd59';ctx.lineWidth=8;ctx.strokeRect(12,12,1000,488);ctx.textAlign='center';ctx.fillStyle='#f8e5af';ctx.font='bold 54px Georgia';ctx.fillText('MAKING OF KROWNLANDIA',512,96);ctx.font='34px Georgia';ctx.fillText('Imagination & Collaboration',512,167);ctx.font='29px sans-serif';ctx.fillText('Community origins · January 22, 2020',512,252);ctx.fillText('Named by @gorayii · Designer @lisachandler',512,308);ctx.fillText('3D prototype assisted by ChatGPT',512,394);
  const texture=new T.CanvasTexture(plaque);texture.colorSpace=T.SRGBColorSpace;part(new T.PlaneGeometry(5,2.5),new T.MeshStandardMaterial({map:texture}),-26,2.6,28.45);
- const crown=new T.Group();crown.name='Builders garden Krown';crown.position.set(-26,4.25,28);group.add(crown);const ring=new T.Mesh(new T.TorusGeometry(.67,.1,8,24),gold);ring.rotation.x=Math.PI/2;crown.add(ring);for(let i=0;i<5;i++){const a=i*Math.PI*2/5,o=new T.Mesh(new T.ConeGeometry(.15,.8,6),gold);o.position.set(Math.sin(a)*.62,.3,Math.cos(a)*.62);crown.add(o);}
- for(const x of [-31,-21]){box(x,.26,29.5,1.5,.52,4,navy,true);box(x,.54,29.5,1.3,.07,3.8,green);for(let i=0;i<12;i++)part(new T.SphereGeometry(.16,7,5),i%2?pink:gold,x+Math.sin(i*2.4)*.43,.78,28+i*.27);}
+ const pose=new T.Matrix4();
+ function repeat(parent,name,geometry,material,positions,shadow=false){
+  const batch=new T.InstancedMesh(geometry,material,positions.length);batch.name=name;batch.castShadow=batch.receiveShadow=shadow;
+  positions.forEach(([x,y,z],i)=>batch.setMatrixAt(i,pose.makeTranslation(x,y,z)));
+  batch.instanceMatrix.needsUpdate=true;batch.computeBoundingBox();batch.computeBoundingSphere();parent.add(batch);
+ }
+ const crown=new T.Group();crown.name='Builders garden Krown';crown.position.set(-26,4.25,28);group.add(crown);const ring=new T.Mesh(new T.TorusGeometry(.67,.1,8,24),gold);ring.rotation.x=Math.PI/2;crown.add(ring);
+ repeat(crown,'History garden Krown tips',new T.ConeGeometry(.15,.8,6),gold,Array.from({length:5},(_,i)=>{const a=i*Math.PI*2/5;return [Math.sin(a)*.62,.3,Math.cos(a)*.62];}));
+ const flowers=[[],[]];
+ for(const x of [-31,-21]){box(x,.26,29.5,1.5,.52,4,navy,true);box(x,.54,29.5,1.3,.07,3.8,green);for(let i=0;i<12;i++)flowers[i%2].push([x+Math.sin(i*2.4)*.43,.78,28+i*.27]);}
+ const flowerGeometry=new T.SphereGeometry(.16,7,5);
+ repeat(group,'History garden gold flowers',flowerGeometry,gold,flowers[0],true);
+ repeat(group,'History garden pink flowers',flowerGeometry,pink,flowers[1],true);
  box(-26,.6,36,3.2,.2,.9,navy,true);box(-26,1.05,36.4,3.2,.85,.12,navy);for(const x of [-27.25,-24.75])box(x,.28,36,.14,.55,.65,gold);
  const seats=[{name:'Making of Krownlandia bench',x:-26,z:36,y:1.4,yaw:0,approach:{x:-26,z:34.7},kind:'builders'}];
  const near=()=>Math.hypot(camera.position.x+26,camera.position.z-30)<2.1;

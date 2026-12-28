@@ -20,16 +20,16 @@ a:focus-visible,summary:focus-visible{outline:3px solid #945312;outline-offset:3
 <p>Inspired by Community Produce Garden (@lisachandler, historical inventory page 15) and Gardening (@josefan12, page 16). These are fictional practice beds based on the park prototype. Nothing here waters the garden or earns points.</p>
 <section aria-labelledby="layout"><h2 id="layout">Move the crops</h2>
 <p>On paper or aloud, start with three beds, from left to right: <b data-start-crop>Carrots</b>, <b data-start-crop>Tomatoes</b>, <b data-start-crop>Leafy greens</b>. In one rotation, each crop moves one bed to the right. The last crop wraps around to the first bed.</p>
-<p>How many rotations put Tomatoes in the first bed? Then, without rotating again, swap two neighboring beds to move Carrots into the middle.</p>
+<p>How many rotations put Tomatoes in the first bed? Then, without rotating again, swap two neighboring beds to move Carrots into the middle. Can you reach the same layout with fewer moves if you can swap first?</p>
 <details id="crop-board" hidden><summary>Try the crop buttons</summary>
-<p>Swap neighboring beds or rotate all three. Aim for Tomatoes, Carrots, Leafy greens in that order.</p>
+<p>Aim for Tomatoes, Carrots, Leafy greens. Try the rotation route first, then reset and see how many moves you can save by swapping first. Each swap or rotation counts as one move.</p>
 <button type="button" id="crop-left">Swap beds 1 and 2</button>
 <button type="button" id="crop-right">Swap beds 2 and 3</button>
 <button type="button" id="crop-rotate">Rotate crops right</button>
 <button type="button" id="crop-reset">Reset layout</button>
 <p role="status" aria-atomic="true" id="crop-layout"></p>
 </details>
-<details><summary>Check the layout</summary><p>After two rotations the order is Tomatoes, Leafy greens, Carrots. Swap the second and third beds to get Tomatoes, Carrots, Leafy greens.</p></details>
+<details><summary>Check the layout</summary><p>After two rotations the order is Tomatoes, Leafy greens, Carrots. Swap the second and third beds to get Tomatoes, Carrots, Leafy greens in three moves. If you start over and swap beds 1 and 2 first, you reach the same layout in one move.</p></details>
 </section>
 <section aria-labelledby="care"><h2 id="care">Match each action to a clue</h2>
 <p>Choose one action for each imaginary bed: water the practice bed, check the support, or look without changing the bed. Name the clue that helped you choose.</p>

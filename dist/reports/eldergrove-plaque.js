@@ -18,5 +18,12 @@ function update() {
 shape.addEventListener('change', update);
 motif.addEventListener('change', update);
 panel.addEventListener('toggle', () => { if (panel.open) update(); });
+const incoming = /^#eldergrove-plaque-(oval|square)-(leaf|branches)$/.exec(location.hash);
+if (incoming) {
+  shape.value = incoming[1];
+  motif.value = incoming[2];
+  panel.open = true;
+}
 update();
 panel.hidden = false;
+if (incoming) panel.scrollIntoView();

@@ -300,3 +300,21 @@ current.disabled=true;current.onclick();noRoute();assert(map.isOpen);
 current.disabled=false;current.onclick();assert.equal(guided,STATIONS[0].id);assert(!map.isOpen);
 map.open();$('#mapViewsafari').onclick();$('#mapSafariEntrance').onclick();assert.equal(guided,'safari');assert(!map.isOpen);
 console.log('PASS: replaced, closed and disabled map actions are inert; current routes and Safari directions still work.');
+
+const mapDialog=$('#parkMap'),menuButton=$('#parkMenuToggle'),launcher=$('#mapButton'),closeButton=$('#mapClose');
+mapDialog.contains=node=>node===closeButton;
+for(const former of [document.body,launcher,closeButton]){
+ map.open();former.focus();
+ closeButton.onclick();mapDialog.onclose();
+ assert.equal(document.activeElement,menuButton);
+}
+const unrelated=$('#night');
+map.open();closeButton.onclick();unrelated.focus();mapDialog.onclose();
+assert.equal(document.activeElement,unrelated,'Keep focus that has already moved somewhere useful');
+map.open();closeButton.onclick();map.open();unrelated.focus();mapDialog.onclose();
+assert.equal(document.activeElement,unrelated,'Ignore a delayed close when the map has reopened');
+closeButton.onclick();
+const otherDialog=$('dialog[open]');otherDialog.open=true;document.body.focus();mapDialog.onclose();
+assert.equal(document.activeElement,document.body,'Leave a newly opened dialog alone');
+otherDialog.open=false;
+console.log('PASS: keyboard focus returns to the visible menu after map dismissal without overriding new focus or another dialog.');

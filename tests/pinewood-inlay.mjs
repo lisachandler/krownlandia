@@ -16,7 +16,7 @@ const make = () => ({
   focus() { this.focused = true; },
 });
 const names = ['left', 'center', 'right'];
-const lookup = Object.fromEntries(['practice', ...names, 'clear', 'status'].map(name => ['inlay-' + name, make()]));
+const lookup = Object.fromEntries(['practice', ...names, 'clear', 'status', 'keep', 'comparison'].map(name => ['inlay-' + name, make()]));
 globalThis.document = {getElementById: id => lookup[id]};
 const [left, center, right] = names.map(name => lookup['inlay-' + name]);
 for (const name of names) {
@@ -48,4 +48,21 @@ lookup['inlay-clear'].events.click();
 assert.deepEqual([left.value, center.value, right.value], ['', '', '']);
 assert.equal(status.textContent, '0 of 3 slots filled.');
 assert.equal(left.focused, true);
-console.log('PASS: paper fallback, discoverability, eight complete patterns, partial state, reopening, and clear/focus.');
+const keep = lookup['inlay-keep'], comparison = lookup['inlay-comparison'];
+assert.match(craft, /<details id="inlay-compare">\s*<summary>Compare two patterns<\/summary>/);
+assert.equal(keep.disabled, true);
+keep.events.click();
+assert.equal(comparison.textContent, 'Fill all three slots to keep your first pattern.');
+[left.value, center.value, right.value] = ['pine', 'amber', 'pine'];
+center.events.change();
+assert.equal(keep.disabled, false);
+keep.events.click();
+assert.match(comparison.textContent, /Left: pinewood; Center: amber inlay; Right: pinewood\. All three slots match\./);
+lookup['inlay-clear'].events.click();
+assert.match(comparison.textContent, /Right: pinewood\. Fill all three current slots to compare\./);
+[left.value, center.value, right.value] = ['amber', 'amber', 'amber'];
+right.events.change();
+assert.match(comparison.textContent, /Different slots: Left, Right\./);
+keep.events.click();
+assert.match(comparison.textContent, /Left: amber inlay; Center: amber inlay; Right: amber inlay\. All three slots match\./);
+console.log('PASS: paper fallback, discoverability, eight complete patterns, partial state, reopening, clear/focus, and first/second pattern comparison.');

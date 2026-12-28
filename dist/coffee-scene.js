@@ -8,14 +8,28 @@ export function installCoffeeScene({scene,camera,nameSign=null,slogan=null}){
  const machine=new T.Group();machine.name='Cafe espresso machine';machine.position.set(25.4,1.4,-20);scene.add(machine);
  part(new T.BoxGeometry(.95,.6,.5),black,0,.4,0,machine);part(new T.BoxGeometry(.88,.36,.025),steel,0,.48,.263,machine);
  part(new T.BoxGeometry(.98,.045,.55),steel,0,.722,0,machine);part(new T.BoxGeometry(.92,.035,.3),steel,0,.075,.33,machine);
- for(let i=0;i<8;i++)part(new T.BoxGeometry(.025,.006,.25),black,-.35+i*.1,.096,.33,machine);
- for(const x of [-.22,.22]){part(new T.CylinderGeometry(.1,.08,.1,16),steel,x,.265,.3,machine);const handle=part(new T.CylinderGeometry(.027,.027,.23,12),black,x,.26,.43,machine);handle.rotation.x=Math.PI/2;part(new T.CylinderGeometry(.018,.018,.07,10),steel,x,.19,.32,machine);const button=part(new T.CylinderGeometry(.037,.037,.015,16),pink,x,.55,.287,machine);button.rotation.x=Math.PI/2;}
+ const counterPose=new T.Object3D();
+ function repeatCounterPart(group,name,geometry,material,positions,rx=0,ry=0){
+  const batch=new T.InstancedMesh(geometry,material,positions.length);batch.name=name;batch.castShadow=batch.receiveShadow=true;
+  counterPose.rotation.set(rx,ry,0);
+  positions.forEach(([x,y,z],i)=>{counterPose.position.set(x,y,z);counterPose.updateMatrix();batch.setMatrixAt(i,counterPose.matrix);});
+  batch.instanceMatrix.needsUpdate=true;batch.computeBoundingBox();batch.computeBoundingSphere();group.add(batch);
+ }
+ const pair=(offset,y,z,dx=0)=>[-offset,offset].map(x=>[x+dx,y,z]);
+ repeatCounterPart(machine,'Drip tray slots',new T.BoxGeometry(.025,.006,.25),black,Array.from({length:8},(_,i)=>[-.35+i*.1,.096,.33]));
+ repeatCounterPart(machine,'Brew heads',new T.CylinderGeometry(.1,.08,.1,16),steel,pair(.22,.265,.3));
+ repeatCounterPart(machine,'Brew handles',new T.CylinderGeometry(.027,.027,.23,12),black,pair(.22,.26,.43),Math.PI/2);
+ repeatCounterPart(machine,'Brew spouts',new T.CylinderGeometry(.018,.018,.07,10),steel,pair(.22,.19,.32));
+ repeatCounterPart(machine,'Brew buttons',new T.CylinderGeometry(.037,.037,.015,16),pink,pair(.22,.55,.287),Math.PI/2);
  const gauge=part(new T.CylinderGeometry(.067,.067,.02,20),cream,0,.55,.29,machine);gauge.rotation.x=Math.PI/2;const needle=part(new T.BoxGeometry(.008,.07,.006),black,0,.55,.304,machine);needle.rotation.z=-.5;
- for(const x of [-.37,.37])part(new T.CylinderGeometry(.04,.04,.1,12),black,x,.05,0,machine);
+ repeatCounterPart(machine,'Machine feet',new T.CylinderGeometry(.04,.04,.1,12),black,pair(.37,.05,0));
  const wand=part(new T.CylinderGeometry(.012,.012,.28,10),steel,.46,.29,.31,machine);wand.rotation.z=.2;
  const cupTray=new T.Group();cupTray.name='Cafe cup and saucer tray';cupTray.position.set(26.65,1.4,-20);scene.add(cupTray);
  part(new T.BoxGeometry(.95,.035,.65),black,0,.02,0,cupTray);
- for(const x of [-.23,.23]){part(new T.CylinderGeometry(.19,.19,.025,24),cream,x,.052,0,cupTray);part(new T.CylinderGeometry(.12,.09,.19,24,1,true),pink,x,.16,0,cupTray);part(new T.CylinderGeometry(.107,.107,.008,24),coffee,x,.246,0,cupTray);const handle=part(new T.TorusGeometry(.06,.014,8,16),pink,x+.13,.16,0,cupTray);handle.rotation.y=Math.PI/2;}
+ repeatCounterPart(cupTray,'Tray saucers',new T.CylinderGeometry(.19,.19,.025,24),cream,pair(.23,.052,0));
+ repeatCounterPart(cupTray,'Tray cups',new T.CylinderGeometry(.12,.09,.19,24,1,true),pink,pair(.23,.16,0));
+ repeatCounterPart(cupTray,'Tray coffee',new T.CylinderGeometry(.107,.107,.008,24),coffee,pair(.23,.246,0));
+ repeatCounterPart(cupTray,'Tray cup handles',new T.TorusGeometry(.06,.014,8,16),pink,pair(.23,.16,0,.13),0,Math.PI/2);
  part(new T.CylinderGeometry(.34,.29,.8,16),black,0,1.18,0,barista);
  part(new T.BoxGeometry(.44,.62,.08),pink,0,1.21,.29,barista);
  part(new T.SphereGeometry(.28,18,12),skin,0,1.89,0,barista);

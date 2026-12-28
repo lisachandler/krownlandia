@@ -29,24 +29,26 @@ Object.defineProperty(globalThis,'localStorage',{get(){assert.fail('practice doe
 await import('../dist/reports/garden-layout.js');
 const get=id=>nodes.get('crop-'+id), run=(...ops)=>ops.forEach(op=>get(op).click());
 const board=get('board'), status=get('layout');
-const check=(order,success=false)=>{
-  assert.equal(status.textContent,order.map((n,i)=>'Bed '+(i+1)+': '+start[n]+'.').join(' ')+(success?' This matches the target layout.':''));
+const check=(order,moves,success=false)=>{
+  assert.equal(status.textContent,order.map((n,i)=>'Bed '+(i+1)+': '+start[n]+'.').join(' ')+
+    ' '+moves+'.'+(success?' This matches the target layout.':''));
 };
 assert(!board.hidden&&!board.open);
-run('left','right','rotate','reset');check([0,1,2]);
+run('left','right','rotate','reset');check([0,1,2],'0 moves: 0 swaps, 0 rotations');
 board.open=true;
-run('rotate');check([2,0,1]);
-run('rotate');check([1,2,0]);
-run('right');check([1,0,2],true);
-run('rotate');check([2,1,0]);
-run('left');check([1,2,0]);
-run('left');check([2,1,0]);
-run('right');check([2,0,1]);
-run('left');check([0,2,1]);
-run('reset');assert.equal(focus,'crop-left');check([0,1,2]);
-run('left');check([1,0,2],true);
-board.open=false;board.toggle();check([0,1,2]);
-console.log('PASS: six layouts, both swaps, rotation, printed solution, optional reset and no storage.');
+run('rotate');check([2,0,1],'1 move: 0 swaps, 1 rotation');
+run('rotate');check([1,2,0],'2 moves: 0 swaps, 2 rotations');
+run('right');check([1,0,2],'3 moves: 1 swap, 2 rotations',true);
+run('rotate');check([2,1,0],'4 moves: 1 swap, 3 rotations');
+run('left');check([1,2,0],'5 moves: 2 swaps, 3 rotations');
+run('left');check([2,1,0],'6 moves: 3 swaps, 3 rotations');
+run('right');check([2,0,1],'7 moves: 4 swaps, 3 rotations');
+run('left');check([0,2,1],'8 moves: 5 swaps, 3 rotations');
+run('reset');assert.equal(focus,'crop-left');check([0,1,2],'0 moves: 0 swaps, 0 rotations');
+run('left');check([1,0,2],'1 move: 1 swap, 0 rotations',true);
+board.open=false;board.toggle();check([0,1,2],'0 moves: 0 swaps, 0 rotations');
+assert.match(page,/three moves[\s\S]*same layout in one move/);
+console.log('PASS: six layouts, two routes to the goal, move counts, paper solution, reset and no storage.');
 
 const care=nodes.get('care-board'), result=nodes.get('care-result');
 assert(!care.hidden&&!care.open);

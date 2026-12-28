@@ -198,5 +198,11 @@ export function installParkMap({pause,guideTo,rewards,guideToPoint=()=>{},destin
  }
  function update(state){snapshot=state;if(dialog.open)drawVisitor();}
  button.onclick=open;$('#mapClose').onclick=()=>dialog.close();
+ dialog.onclose=()=>{
+  if(dialog.open||$('dialog[open]')?.open)return;
+  // The map opens from a menu item which is hidden once the dialog appears.
+  const active=document.activeElement;
+  if(!active||active===document.body||active===button||dialog.contains(active))$('#parkMenuToggle')?.focus();
+ };
  return {open,update,get isOpen(){return dialog.open},get selected(){return selected}};
 }
