@@ -46,5 +46,14 @@ clear.addEventListener('click', () => {
 practice.addEventListener('toggle', () => {
   if (practice.open) update();
 });
+const linked = /^#pines-inlay-([pa]{3})$/.exec(window.location.hash);
+if (linked) {
+  slots.forEach((slot, index) => { slot.value = linked[1][index] === 'p' ? 'pine' : 'amber'; });
+  practice.open = true;
+}
 update();
 practice.hidden = false;
+if (linked) {
+  practice.scrollIntoView();
+  practice.querySelector('summary')?.focus({preventScroll:true});
+}

@@ -50,8 +50,24 @@ export function installClubhouse({scene,camera,colliders,pause,rewards,getCurren
  }
  mesh(new T.CylinderGeometry(6.9,8.05,.45,40),wood,-30,6.45,151);
  mesh(new T.CylinderGeometry(4.2,7.7,5.3,32),bark,-30,9.25,151);
- for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const branch=mesh(new T.CylinderGeometry(.5,1,7,9),bark,-30+Math.sin(a)*4,10.7,151+Math.cos(a)*4);branch.rotation.z=Math.sin(a)*-.65;branch.rotation.x=Math.cos(a)*.65;const crown=mesh(new T.IcosahedronGeometry(5.6,2),green,-30+Math.sin(a)*4.2,14.3+(i%3)*.8,151+Math.cos(a)*4.2);crown.scale.y=.62;}
- for(const x of [-32.4,-27.6]){mesh(new T.CylinderGeometry(.28,.4,4,12),gold,x,2,158.4);}
+ // Static exterior decorations share geometry and materials without changing their poses.
+ const branches=new T.InstancedMesh(new T.CylinderGeometry(.5,1,7,9),bark,7);
+ const crowns=new T.InstancedMesh(new T.IcosahedronGeometry(5.6,2),green,7);
+ const posts=new T.InstancedMesh(new T.CylinderGeometry(.28,.4,4,12),gold,2);
+ branches.name='Clubhouse canopy branches';crowns.name='Clubhouse canopy crowns';posts.name='Clubhouse entrance posts';
+ const pose=new T.Object3D();
+ for(let i=0;i<7;i++){
+  const a=i*Math.PI*2/7,sin=Math.sin(a),cos=Math.cos(a);
+  pose.position.set(-30+sin*4,10.7,151+cos*4);pose.rotation.set(cos*.65,0,sin*-.65);
+  pose.updateMatrix();branches.setMatrixAt(i,pose.matrix);
+  pose.position.set(-30+sin*4.2,14.3+(i%3)*.8,151+cos*4.2);pose.rotation.set(0,0,0);pose.scale.set(1,.62,1);
+  pose.updateMatrix();crowns.setMatrixAt(i,pose.matrix);pose.scale.set(1,1,1);
+ }
+ [-32.4,-27.6].forEach((x,i)=>posts.setMatrixAt(i,trunkPose.makeTranslation(x,2,158.4)));
+ for(const batch of [branches,crowns,posts]){
+  batch.castShadow=batch.receiveShadow=true;batch.instanceMatrix.needsUpdate=true;
+  batch.computeBoundingBox();batch.computeBoundingSphere();root.add(batch);
+ }
  function sign(text,x,y,z,w,h){const canvas=document.createElement('canvas');canvas.width=Math.round(w*160);canvas.height=Math.round(h*160);const c=canvas.getContext('2d');c.fillStyle='#203e32';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#ffe8af';c.textAlign='center';c.textBaseline='middle';let size=Math.round(canvas.height*.48);c.font=size+'px Georgia';const width=c.measureText(text).width;if(width>canvas.width*.92){size=Math.floor(size*canvas.width*.92/width);c.font=size+'px Georgia';}c.fillText(text,canvas.width/2,canvas.height/2);const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;return mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide,emissive:'#ffffff',emissiveMap:texture,emissiveIntensity:.15}),x,y,z);}
  sign('KROWNLANDIA CLUBHOUSE',-30,4.2,159,6.7,.9);sign('A gathering place for Place Managers',-30,3.45,159,5.6,.45);
  const table=mesh(new T.CylinderGeometry(1.8,1.8,.2,32),wood,-30,1.05,152);table.name='Clubhouse round meeting table';mesh(new T.CylinderGeometry(.35,.55,1,16),bark,-30,.5,152);colliders.push({x:-30,z:152,r:2.1});

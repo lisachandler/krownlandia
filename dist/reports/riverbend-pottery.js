@@ -30,3 +30,8 @@ if (linkedDesign) {
 }
 update();
 panel.hidden = false;
+if (linkedDesign) {
+  // The static fragment still points to the paper exercise without JavaScript.
+  panel.scrollIntoView();
+  panel.querySelector('summary')?.focus({preventScroll:true});
+}

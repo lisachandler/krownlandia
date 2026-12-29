@@ -4,6 +4,43 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  const stone=new T.MeshStandardMaterial({color:'#a49b88',roughness:.95}),dark=new T.MeshStandardMaterial({color:'#655f55',roughness:.9}),path=new T.MeshStandardMaterial({color:'#c3b89e',roughness:1}),bounds=[];
  function box(x,y,z,w,h,d,material,solid=false){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);if(solid){const c={x,z,w:w/2+.3,d:d/2+.3};colliders.push(c);bounds.push(c);}return mesh;}
  box(-15,.06,140,8,.12,6,path);box(-15,.07,134,3,.12,8,path);box(-15,.9,140,3,.25,1.2,stone,true);for(const x of [-16,-14])box(x,.4,140,.35,.8,.8,dark);box(-15,.45,142.4,5.4,.9,.4,stone,true);box(-18,.9,138,.2,1.8,.2,dark,true);
+ // A decorative tabletop mock-up, separate from the actual courtyard collision geometry.
+ const model=new T.Group();model.name='Stonehearth tabletop arch';model.position.set(-15,1.025,140);root.add(model);
+ const timber=new T.MeshStandardMaterial({color:'#8a603c',roughness:.86});
+ const keyStone=new T.MeshStandardMaterial({color:'#d5bc85',roughness:.85});
+ function modelPiece(parent,geometry,material,x,y,z){
+  const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh;
+ }
+ modelPiece(model,new T.BoxGeometry(1.48,.06,.65),dark,0,.03,0);
+ const parts={};
+ for(const id of ['stand','left','right','key']){
+  const group=new T.Group();group.name='Stonehearth arch '+id;model.add(group);parts[id]=group;
+ }
+ // Stacked stone blocks and simple ring sectors are miniature puzzle pieces, not a structural design.
+ for(const [side,x] of [['left',-.485],['right',.485]]){
+  for(let i=0;i<2;i++)modelPiece(parts[side],new T.BoxGeometry(.23,.195,.25),stone,x,.06+.1+i*.205,0);
+ }
+ function wedge(parent,from,to,material){
+  const center=.48,outer=.60,inner=.37,shape=new T.Shape();
+  for(let i=0;i<=6;i++){
+   const a=from+(to-from)*i/6,x=outer*Math.cos(a),y=center+outer*Math.sin(a);
+   if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y);
+  }
+  for(let i=6;i>=0;i--){const a=from+(to-from)*i/6;shape.lineTo(inner*Math.cos(a),center+inner*Math.sin(a));}
+  shape.closePath();
+  modelPiece(parent,new T.ExtrudeGeometry(shape,{depth:.25,bevelEnabled:false}),material,0,0,-.125);
+ }
+ const deg=Math.PI/180;
+ for(const [side,start] of [['right',0],['left',108]]){
+  for(let i=0;i<3;i++)wedge(parts[side],(start+i*24+.5)*deg,(start+(i+1)*24-.5)*deg,stone);
+ }
+ wedge(parts.key,72.5*deg,107.5*deg,keyStone);
+ modelPiece(parts.stand,new T.BoxGeometry(.14,.72,.24),timber,0,.42,0);
+ modelPiece(parts.stand,new T.BoxGeometry(.34,.06,.25),timber,0,.81,0);
+ function updateModel(placed){
+  parts.stand.visible=placed.has('stand')&&!placed.has('lift');
+  for(const id of ['left','right','key'])parts[id].visible=placed.has(id);
+ }
  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;const ctx=canvas.getContext('2d');ctx.fillStyle='#302f2b';ctx.fillRect(0,0,768,192);ctx.fillStyle='#fff3ce';ctx.textAlign='center';ctx.font='46px Georgia';ctx.fillText('STONEHEARTH',384,78);ctx.font='30px sans-serif';ctx.fillText('Masonry courtyard',384,137);
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;const sign=new T.Mesh(new T.PlaneGeometry(1.8,.7),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide}));sign.position.set(-18,1.8,138);root.add(sign);
  const point={x:-15,z:138,name:'Stonehearth masonry workbench'},near=()=>Math.hypot(camera.position.x-point.x,camera.position.z-point.z)<1.65;
@@ -32,7 +69,7 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  // The tabletop exercise stays separate from the existing surface pattern.
  const arch=document.createElement('details');arch.id='stonehearthArch';
  const archTitle=document.createElement('summary');archTitle.textContent='Assemble a model arch';
- const archHelp=document.createElement('p');archHelp.textContent='Fit the paper pieces in order. Set a stand, place both sides in either order, add the keystone, then remove the stand. This is an imaginary model, not building instructions.';
+ const archHelp=document.createElement('p');archHelp.textContent='Assemble the small model on the workbench: set a stand, place both sides in either order, add the keystone, then remove the stand. Close this panel to see your current model. It is a decorative puzzle, not building instructions.';
  const archStatus=document.createElement('p');archStatus.id='stonehearthArchStatus';archStatus.setAttribute('role','status');archStatus.setAttribute('aria-atomic','true');
  const archControls=document.createElement('div');
  const steps=[
@@ -45,6 +82,7 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  const placed=new Set(),archButtons=[];
  const archActive=()=>dialog.open&&arch.open&&near()&&canUse();
  function showArch(note=''){
+  updateModel(placed);
   for(const [i,step] of steps.entries())archButtons[i].setAttribute('aria-disabled',String(placed.has(step.id)));
   for(const control of [archUndo,archReset])control.setAttribute('aria-disabled',String(!placed.size));
   const remaining=steps.filter(step=>!placed.has(step.id)&&step.needs.every(id=>placed.has(id))).map(step=>step.label);

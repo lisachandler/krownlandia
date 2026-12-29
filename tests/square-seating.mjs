@@ -41,3 +41,28 @@ for(const [name,color,positions] of [
 for(const [x,z] of planters)assert(a.blocked(x,z));
 for(let z=40;z<=60;z+=.25)assert(!a.blocked(0,z),'clear central aisle');
 console.log('PASS: five Town Square batches preserve all 37 placements, material colors, shadow flags, planter obstacles and central aisle.');
+
+const solidChecks=[];
+for(const [name,color,size,positions,solid] of [
+ ['long paving borders','dcb55d',[.2,.1,20],[[-11,.19,50],[11,.19,50]],false],
+ ['end paving borders','dcb55d',[22,.1,.2],[[0,.19,40],[0,.19,60]],false],
+ ['aisle strips','254668',[.15,.08,20],[[-2.5,.19,50],[2.5,.19,50]],false],
+ ['stage posts','dcb55d',[.14,3.7,.14],[[-5.2,1.9,47.5],[-10.8,1.9,47.5],[-5.2,1.9,52.5],[-10.8,1.9,52.5]],true],
+ ['side bench seats','80583e',[.9,.2,3],[[-3.8,.62,46.5],[-3.8,.62,54],[8,.62,52]],true],
+ ['side bench backs','254668',[.12,.8,3],[[-3.4,1.08,46.5],[-3.4,1.08,54],[8.4,1.08,52]],false]
+]){
+ const mesh=root.getObjectByName('Town Square '+name);
+ assert(mesh?.isInstancedMesh&&mesh.boundingSphere&&mesh.castShadow&&mesh.receiveShadow,name);
+ assert.equal(mesh.count,positions.length,name);
+ const {width,height,depth}=mesh.geometry.parameters;
+ assert.deepEqual([width,height,depth],size,name);
+ assert.equal(mesh.material.color.getHexString(),color,name);
+ positions.forEach(([x,y,z],i)=>{
+  mesh.getMatrixAt(i,matrix);point.setFromMatrixPosition(matrix);
+  assert(point.distanceTo(new T.Vector3(x,y,z))<1e-5,name);
+  if(solid)solidChecks.push([x,z]);
+ });
+}
+for(const [x,z] of solidChecks)assert(a.blocked(x,z));
+for(const seat of square.seats)assert(!a.blocked(seat.approach.x,seat.approach.z));
+console.log('PASS: six batches preserve sixteen paving, stage and bench pieces, their shadows, and the solid boundaries and approaches.');

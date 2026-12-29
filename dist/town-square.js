@@ -54,17 +54,29 @@ export function installTownSquare({scene,camera,colliders,pause,rewards,getCurre
   positions.forEach(([x,y,z],i)=>batch.setMatrixAt(i,transform.makeTranslation(x,y,z)));
   batch.computeBoundingSphere();root.add(batch);
  }
- box(0,.09,50,23,.16,20,stone);for(const x of [-11,11])box(x,.19,50,.2,.1,20,gold);for(const z of [40,60])box(0,.19,z,22,.1,.2,gold);
+ box(0,.09,50,23,.16,20,stone);
+ repeatSquare('Town Square long paving borders',new T.BoxGeometry(.2,.1,20),gold,[-11,11].map(x=>[x,.19,50]));
+ repeatSquare('Town Square end paving borders',new T.BoxGeometry(22,.1,.2),gold,[40,60].map(z=>[0,.19,z]));
  // A broad central aisle preserves the existing walking and tram route.
- for(const x of [-2.5,2.5])box(x,.19,50,.15,.08,20,navy);
+ repeatSquare('Town Square aisle strips',new T.BoxGeometry(.15,.08,20),navy,[-2.5,2.5].map(x=>[x,.19,50]));
  box(-8,.18,50,6,.25,5,wood);box(-11,1.9,50,.18,3.5,5,navy,true);box(-8,3.7,50,6.3,.18,5.4,navy);
- for(const z of [47.5,52.5]){box(-5.2,1.9,z,.14,3.7,.14,gold,true);box(-10.8,1.9,z,.14,3.7,.14,gold,true);}
+ const stagePosts=[47.5,52.5].flatMap(z=>[[-5.2,1.9,z],[-10.8,1.9,z]]);
+ for(const [x,,z] of stagePosts)colliders.push({x,z,w:.14/2+.3,d:.14/2+.3});
+ repeatSquare('Town Square stage posts',new T.BoxGeometry(.14,3.7,.14),gold,stagePosts);
  function sign(lines,x,y,z,w,h,rotation=0){const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=384;const c=canvas.getContext('2d');c.fillStyle='#254668';c.fillRect(0,0,1024,384);c.fillStyle='#fff0c7';c.textAlign='center';lines.forEach((line,i)=>{c.font=(i===0?'bold 48px':'32px')+' Georgia';c.fillText(line,512,95+i*100);});const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;const o=add(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide}),x,y,z);o.rotation.y=rotation;return o;}
  sign(['KROWNLANDIA TOWN SQUARE','A place to gather and imagine','Community idea: @lisachandler'],-10.87,2.5,50,4.7,1.75,Math.PI/2);
  box(-9.7,.7,50,.5,1.2,.8,wood,true);box(-9.6,1.4,50,.65,.13,1,stone); // Stage lectern.
  const glow=new T.MeshStandardMaterial({color:'#ffe1a0',emissive:'#ffc575',emissiveIntensity:.15});repeatSquare('Town Square stage globes',new T.SphereGeometry(.12,10,7),glow,Array.from({length:5},(_,i)=>[-5.05,3.5,48+i]));const light=new T.PointLight('#ffe0a0',0,13,1.5);light.position.set(-7,3.3,50);root.add(light);let lit=false;
- const seats=[];function bench(name,x,z,side){box(x,.62,z,side?.9:3,.2,side?3:.9,wood,true);box(x+(side?.4:0),1.08,z+(side?0:.4),side?.12:3,.8,side?3:.12,navy);seats.push({name,x,z,y:1.45,yaw:side?Math.PI/2:0,approach:{x:x+(side?-1.25:0),z:z+(side?0:-1.25)},kind:'square'});}
+ const seats=[],sideSeats=[],sideBacks=[];
+ function bench(name,x,z,side){
+  if(side){
+   sideSeats.push([x,.62,z]);sideBacks.push([x+.4,1.08,z]);colliders.push({x,z,w:.9/2+.3,d:3/2+.3});
+  }else{box(x,.62,z,3,.2,.9,wood,true);box(x,1.08,z+.4,3,.8,.12,navy);}
+  seats.push({name,x,z,y:1.45,yaw:side?Math.PI/2:0,approach:{x:x+(side?-1.25:0),z:z+(side?0:-1.25)},kind:'square'});
+ }
  bench('Town Square stage bench',-3.8,46.5,true);bench('Town Square stage bench',-3.8,54,true);bench('Town Square garden bench',8,52,true);bench('Town Square arrival bench',5,59,false);
+ repeatSquare('Town Square side bench seats',new T.BoxGeometry(.9,.2,3),wood,sideSeats);
+ repeatSquare('Town Square side bench backs',new T.BoxGeometry(.12,.8,3),navy,sideBacks);
  // Fasten the marker inside the garden bench backrest footprint.
  const hydrationSign=sign(['HYDRATION STATION','A place to pause','Community idea: @cocovinny'],8.333,1.08,52,2.3,.68,-Math.PI/2);
  hydrationSign.name='Hydration Station sign';hydrationSign.castShadow=false;

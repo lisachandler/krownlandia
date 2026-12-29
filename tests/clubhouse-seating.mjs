@@ -38,3 +38,29 @@ for(let step=0;step<32;step++){
 }
 assert(!a.blocked(-30,158.6),'main trunk opening is still walkable');
 console.log('PASS: all 58 trunk parts keep their exact placements, shadows and walkable entrance in two shared meshes.');
+
+const {Object3D}=await import('../dist/vendor/three.module.js');
+const branch=tree.getObjectByName('Clubhouse canopy branches'),crown=tree.getObjectByName('Clubhouse canopy crowns'),posts=tree.getObjectByName('Clubhouse entrance posts');
+assert.deepEqual([branch.count,crown.count,posts.count],[7,7,2]);
+assert.deepEqual([branch.geometry.parameters.radiusTop,branch.geometry.parameters.radiusBottom,branch.geometry.parameters.height,branch.geometry.parameters.radialSegments],[.5,1,7,9]);
+assert.deepEqual([crown.geometry.parameters.radius,crown.geometry.parameters.detail],[5.6,2]);
+assert.deepEqual([posts.geometry.parameters.radiusTop,posts.geometry.parameters.radiusBottom,posts.geometry.parameters.height,posts.geometry.parameters.radialSegments],[.28,.4,4,12]);
+assert.equal(branch.material,wall.material);
+assert([branch,crown,posts].every(mesh=>mesh.isInstancedMesh&&mesh.castShadow&&mesh.receiveShadow&&mesh.boundingBox&&mesh.boundingSphere));
+const originalPose=new Object3D();
+function assertPose(batch,index){
+ originalPose.updateMatrix();
+ batch.getMatrixAt(index,matrix);
+ assert.deepEqual(matrix.elements,originalPose.matrix.elements.map(Math.fround));
+ assert(batch.boundingSphere.containsPoint(point.setFromMatrixPosition(matrix)));
+}
+for(let j=0;j<7;j++){
+ const angle=j*Math.PI*2/7;
+ originalPose.position.set(-30+Math.sin(angle)*4,10.7,151+Math.cos(angle)*4);
+ originalPose.rotation.set(Math.cos(angle)*.65,0,Math.sin(angle)*-.65);originalPose.scale.set(1,1,1);assertPose(branch,j);
+ originalPose.position.set(-30+Math.sin(angle)*4.2,14.3+(j%3)*.8,151+Math.cos(angle)*4.2);
+ originalPose.rotation.set(0,0,0);originalPose.scale.set(1,.62,1);assertPose(crown,j);
+}
+originalPose.scale.set(1,1,1);
+for(const [j,x] of [-32.4,-27.6].entries()){originalPose.position.set(x,2,158.4);assertPose(posts,j);}
+console.log('PASS: all 16 canopy and entrance decorations retain geometry, poses, shadows and bounds in three shared meshes.');

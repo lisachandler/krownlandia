@@ -6,12 +6,12 @@ import './school-seating.mjs';
 
 const $=id=>document.querySelector('#'+id);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(66);
-let exits=0, rewardData=null;
+let exits=0, rewardData=null,reduced=false,allowed=true;
 const rewards=createRewards({getItem:()=>rewardData,setItem:(_,value)=>{rewardData=value;}});
 const ride=installSafari({
  scene,camera,pause(){},onExit(){exits++;},getProgress:rewards.state,
  recordSighting:slug=>rewards.mark('safari-sighting-'+slug),
- rewardClaimed:()=>rewards.status('safari').claimed,
+ rewardClaimed:()=>rewards.status('safari').claimed,reduceMotion:()=>reduced,canSkip:()=>allowed,
 });
 const skip=$('safariSkip'),next=$('safariNext'),field=$('safariFieldGuide'),pause=$('safariPause'),paper=$('safariFieldPaper');
 const slugs=['giraffe','elephant','zebra','lion','hippo','flamingo'];
@@ -61,3 +61,33 @@ assert.equal(ride.state().stop,0);
 ride.exit();assert.equal(exits,2);assert(skip.hidden);
 assert.equal(rewards.state().points,60);
 console.log('PASS: Safari skips only the current leg, snaps to all six original viewpoints, preserves station claim and sightings, handles focus and replays normally.');
+
+const still=$('safariStill');
+assert(still.hidden);still.onclick();assert(still.hidden);
+reduced=true;
+const savedBefore=rewards.state();
+ride.board();assert.deepEqual([ride.state().phase,ride.state().stop],['stop',0]);
+assert.equal(still.getAttribute('aria-pressed'),'true');
+for(const [i,[x,z]] of habitats.entries()){
+ assert.deepEqual([ride.state().phase,ride.state().stop,ride.state().progress],['stop',i,1]);
+ assert(camera.position.distanceTo(new T.Vector3(x,2.05,z))<1e-9);
+ assert.equal(paper.href,'/reports/safari-field-guide.html#'+slugs[i]);
+ assert(skip.hidden&&pause.hidden);
+ ride.update(.1,false,900,true);assert(camera.position.distanceTo(new T.Vector3(x,2.05,z))<1e-9);
+ next.focus();next.onclick();
+ if(i<5)assert.equal(document.activeElement,next);
+}
+assert.equal(ride.state().phase,'idle');assert.equal(exits,3);assert(still.hidden);
+assert.equal(document.activeElement,$('safariExit'),'claimed reward does not leave focus on a hidden button');
+assert.deepEqual(rewards.state(),savedBefore,'no automatic sightings or reward changes');
+ride.exit();ride.board();field.open=true;
+still.onclick();assert.equal(still.getAttribute('aria-pressed'),'false');assert(field.open,'changing mode at a stop keeps the field note open');
+next.onclick();assert.equal(ride.state().phase,'travel');ride.update(.1,false,1000,true);
+assert(ride.state().progress>0&&ride.state().progress<1);
+allowed=false;still.onclick();assert.equal(still.getAttribute('aria-pressed'),'false');skip.onclick();assert.equal(ride.state().phase,'travel');
+allowed=true;pause.onclick();still.onclick();assert.equal(ride.state().phase,'stop');assert.equal(ride.state().stop,1);
+assert(!ride.state().paused);assert.equal(still.getAttribute('aria-pressed'),'true');next.onclick();
+assert.deepEqual([ride.state().phase,ride.state().stop],['stop',2]);
+ride.exit();reduced=false;ride.board();assert.equal(still.getAttribute('aria-pressed'),'false');assert.equal(ride.state().phase,'travel');ride.exit();
+assert.deepEqual(rewards.state(),savedBefore);
+console.log('PASS: habitat-only default and manual override, six stationary stops with field notes, return, focus, blocked controls and replay; no additional sightings or rewards.');

@@ -25,9 +25,15 @@ globalThis.location={hash:'#riverbend-pottery'};
 Object.defineProperty(globalThis,'localStorage',{get(){throw Error('preview used storage')}});
 globalThis.fetch=()=>{throw Error('preview used network')};
 const [panel,shape,pattern,profile,band,description]=names.map(n=>els['pottery-'+n]);
+const handoffs=[];
+panel.scrollIntoView=()=>{assert(panel.open&&!panel.hidden);handoffs.push(description.textContent);};
+panel.querySelector=tag=>{
+ assert.equal(tag,'summary');
+ return {focus(options){assert.deepEqual(options,{preventScroll:true});assert.equal(handoffs.at(-1),description.textContent);handoffs.push('focused');}};
+};
 shape.value='bowl';pattern.value='waves';
 await import('../dist/reports/riverbend-pottery.js');
-assert(!panel.hidden&&!panel.open);
+assert(!panel.hidden&&!panel.open);assert.deepEqual(handoffs,[]);
 const bowl=profile.attrs.d,waves=band.attrs.d;
 assert.match(description.textContent,/Wide, shallow bowl with a band of river waves/);
 pattern.value='dots';pattern.events.change();
@@ -53,6 +59,7 @@ for(const pickedShape of ['bowl','vase'])for(const pickedPattern of ['waves','do
  location.hash='#'+id;panel.open=false;shape.value='bowl';pattern.value='waves';
  await import('../dist/reports/riverbend-pottery.js?'+id);
  assert(panel.open&&!panel.hidden);
+ assert.deepEqual(handoffs.slice(-2),[description.textContent,'focused']);
  assert.equal(shape.value,pickedShape);assert.equal(pattern.value,pickedPattern);
  assert.equal(profile.attrs.d,pickedShape==='bowl'?bowl:vase);
  assert.equal(band.attrs.d,pickedPattern==='waves'?waves:dots);
@@ -60,4 +67,5 @@ for(const pickedShape of ['bowl','vase'])for(const pickedPattern of ['waves','do
 location.hash='#riverbend-pottery-vase-unknown';panel.open=false;shape.value='bowl';pattern.value='waves';
 await import('../dist/reports/riverbend-pottery.js?invalid-link');
 assert(!panel.open);assert.equal(shape.value,'bowl');assert.equal(pattern.value,'waves');
-console.log('PASS: each park design opens the matching guide preview; plain or invalid links do not open it.');
+assert.equal(handoffs.length,8,'Only four valid links move the preview and focus');
+console.log('PASS: each park design opens, reveals and focuses the matching guide preview; plain or invalid links do not interrupt reading.');

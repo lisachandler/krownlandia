@@ -60,6 +60,9 @@ export function installWhisperingPines({scene,camera,colliders,pause,canUse=()=>
   const count=slots.filter(v=>v!==null).length;
   const feedback=count<3?count+' of 3 slots filled.':slots[0]!==slots[2]?'The ends differ.':slots[0]===slots[1]?'The ends match; try a different center for contrast.':'The ends match and the center contrasts.';
   craftStatus.textContent=feedback;
+  const complete=count===slots.length;
+  craftLink.href=craftGuide+(complete?'#pines-inlay-'+slots.map(piece=>['p','a'][piece]).join(''):'#whispering-pines');
+  craftLink.textContent=complete?'Continue this pattern without 3D (new tab)':'Practice inlay without 3D (new tab)';
   keep.disabled=count!==3;
   keep.textContent=reference?'Replace first pattern':'Keep as first pattern';
   let message='';
@@ -73,7 +76,8 @@ export function installWhisperingPines({scene,camera,colliders,pause,canUse=()=>
  }
  const craftMaterials=document.createElement('div');craftMaterials.setAttribute('role','group');craftMaterials.setAttribute('aria-label','Choose an inlay piece');craftMaterials.append(...selectors);
  const craftSlots=document.createElement('div');craftSlots.setAttribute('role','group');craftSlots.setAttribute('aria-label','Place the chosen piece');craftSlots.append(...positions);
- const craftLink=document.createElement('a');craftLink.href='/reports/village-craft-guide.html#whispering-pines';craftLink.target='_blank';craftLink.rel='noopener';craftLink.textContent='Practice inlay without 3D (new tab)';
+ const craftGuide='/reports/village-craft-guide.html';
+ const craftLink=document.createElement('a');craftLink.id='pinesInlayGuide';craftLink.target='_blank';craftLink.rel='noopener';
  const craftLinkRow=document.createElement('p');craftLinkRow.append(craftLink);
  craft.append(craftSummary,craftNote,craftMaterials,craftSlots,reset,craftStatus,compare,craftLinkRow);renderCraft();
  const workshop=document.createElement('details');workshop.id='pinesWorkshop';

@@ -68,6 +68,10 @@ export function installBuilders({scene,camera,colliders,pause,rewards,getCurrent
  paper.href='/reports/house-museum-labels.html';paper.target='_blank';paper.rel='noopener';
  labelLab.append(labNode('p','buildersLabelCredit','Inspired by Blee Old House Museum, credited to @ajayblee (historical inventory, page 13). The object is fictional.'),paper);
  dialog.append(labelLab);
- function open(){if(!canRead()||dialog.open)return false;pause();labelLab.open=false;for(const status of labStatuses)status.textContent='';const unread=[0,1,2].find(i=>!seen().has(i));if(!owned()&&unread!==undefined)page=unread;rewards.recordBuildersPage(page);render();dialog.showModal();return true;}
+ const textEdition=labNode('details','buildersTextEdition','');
+ const textLink=labNode('a','buildersTextLink','Read all three chapters without 3D (new tab)');
+ textLink.href='/reports/making-of-krownlandia.html';textLink.target='_blank';textLink.rel='noopener';
+ textEdition.append(labNode('summary','buildersTextSummary','Read without 3D'),textLink);dialog.append(textEdition);
+ function open(){if(!canRead()||dialog.open)return false;pause();labelLab.open=false;textEdition.open=false;for(const status of labStatuses)status.textContent='';const unread=[0,1,2].find(i=>!seen().has(i));if(!owned()&&unread!==undefined)page=unread;rewards.recordBuildersPage(page);render();dialog.showModal();return true;}
  return {open,seats,collection:()=>owned()?[souvenir]:[],get near(){return near()},get isOpen(){return dialog.open}};
 }

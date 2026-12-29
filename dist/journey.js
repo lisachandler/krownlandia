@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import {CHAPTERS,createJourney} from './journey-core.js';
-export function installJourney({scene,camera,colliders,pause,onExit,guideTo=()=>{},guideToPoint=()=>{},getLounge=()=>null,rewardClaimed=()=>false,canSkip=()=>true}){
+export function installJourney({scene,camera,colliders,pause,onExit,guideTo=()=>{},guideToPoint=()=>{},getLounge=()=>null,rewardClaimed=()=>false,canSkip=()=>true,reduceMotion=()=>false}){
  const model=createJourney(),group=new T.Group();scene.add(group);
  const navy=new T.MeshStandardMaterial({color:'#123b67'}),gold=new T.MeshStandardMaterial({color:'#efbe51',metalness:.7,roughness:.28}),stone=new T.MeshStandardMaterial({color:'#ebdfc6'});
  const points=[[-32,-36],[-43,-42],[-45,-54],[-40,-65],[-29,-67],[-22,-57],[-24,-44],[-32,-36]].map(([x,z])=>new T.Vector3(x,.35,z));
@@ -30,8 +30,8 @@ export function installJourney({scene,camera,colliders,pause,onExit,guideTo=()=>
   display.scale.setScalar(.55);label(String(i+1).padStart(2,'0')+' · '+CHAPTERS[i].title,pos.x,3.8,pos.z,6);
  }
  const car=new T.Group();group.add(car);part(new T.BoxGeometry(1.7,.55,2.3),navy,0,.25,0,car);part(new T.BoxGeometry(1.8,.1,2.4),gold,0,.55,0,car);part(new T.BoxGeometry(1.5,.8,.2),navy,0,1.05,.75,car);car.position.copy(points[0]);
- const panel=document.createElement('section');panel.id='journey';panel.tabIndex=0;panel.hidden=true;panel.setAttribute('aria-label','The Great Journey ride');panel.innerHTML='<span class="label">THE GREAT JOURNEY</span><h2 id="journeyTitle"></h2><p id="journeyText" role="status" aria-live="polite"></p><button id="journeyAction"></button><button id="journeyMotion" type="button" hidden>Pause ride</button><button id="journeySkip" type="button" hidden>Skip to chapter</button><button id="journeyExit">Leave ride</button>';document.body.append(panel);
- const $=s=>document.querySelector(s),action=$('#journeyAction'),motion=$('#journeyMotion'),skip=$('#journeySkip');let signature='',wasActive=false,finished=false,minimized=false,manualPause=false;
+ const panel=document.createElement('section');panel.id='journey';panel.tabIndex=0;panel.hidden=true;panel.setAttribute('aria-label','The Great Journey ride');panel.innerHTML='<span class="label">THE GREAT JOURNEY</span><h2 id="journeyTitle"></h2><p id="journeyText" role="status" aria-live="polite"></p><button id="journeyAction"></button><button id="journeyMotion" type="button" hidden>Pause ride</button><button id="journeySkip" type="button" hidden>Skip to chapter</button><button id="journeyStill" type="button" aria-pressed="false">Chapter-only travel</button><button id="journeyExit">Leave ride</button>';document.body.append(panel);
+ const $=s=>document.querySelector(s),action=$('#journeyAction'),motion=$('#journeyMotion'),skip=$('#journeySkip'),still=$('#journeyStill');let signature='',wasActive=false,finished=false,minimized=false,manualPause=false,chapterOnly=false;
  const motionStatus=document.createElement('p');motionStatus.id='journeyMotionStatus';motionStatus.setAttribute('role','status');motionStatus.setAttribute('aria-atomic','true');document.body.append(motionStatus);
  const moving=s=>s.active&&(s.phase==='travel'||s.phase==='return');
  motion.onclick=()=>{
@@ -47,27 +47,38 @@ export function installJourney({scene,camera,colliders,pause,onExit,guideTo=()=>
  }
  const compact=document.createElement('button');compact.id='journeyCompact';compact.textContent='Hide details';compact.setAttribute('aria-expanded','true');compact.setAttribute('aria-controls','journeyText journeyChapterLink');compact.onclick=()=>{minimized=!minimized;panel.classList.toggle('journey-minimized',minimized);compact.textContent=minimized?'Show details':'Hide details';compact.setAttribute('aria-expanded',String(!minimized));updateChapterLink(model.state());};panel.append(compact,chapterLink);
  const after=document.createElement('details');after.id='journeyAfterRide';after.hidden=true;const afterTitle=document.createElement('summary');afterTitle.textContent='After the journey';const loungeInfo=document.createElement('p');loungeInfo.id='journeyLoungeInfo';const loungeButton=document.createElement('button');loungeButton.id='journeyLounge';loungeButton.onclick=()=>{if(!finished)return;const lounge=getLounge();if(!lounge)return;guideToPoint({x:lounge.x,z:lounge.z+1.3,name:lounge.name});finished=false;render();};after.append(afterTitle,loungeInfo,loungeButton);panel.append(after);
- function render(){const s=model.state(),claimed=finished&&rewardClaimed(),sig=s.phase+':'+s.stop+':'+finished+':'+claimed+':'+manualPause;if(sig===signature)return;signature=sig;updateChapterLink(s);const moveFocus=document.activeElement===motion||document.activeElement===skip;
+ function render(){const s=model.state(),claimed=finished&&rewardClaimed(),sig=s.phase+':'+s.stop+':'+finished+':'+claimed+':'+manualPause+':'+chapterOnly;if(sig===signature)return;signature=sig;updateChapterLink(s);const moveFocus=document.activeElement===motion||document.activeElement===skip;
+ still.hidden=!s.active;still.setAttribute('aria-pressed',String(chapterOnly));
  motion.hidden=skip.hidden=!moving(s);motion.textContent=manualPause?'Resume ride':'Pause ride';skip.textContent=s.phase==='return'?'Skip return travel':'Skip to chapter';
- const lounge=finished?getLounge():null;after.hidden=!lounge;if(!finished)after.open=false;if(lounge){loungeInfo.textContent=lounge.name+' · Virtual snack: '+lounge.snack+'. Souvenir: '+lounge.souvenir+'. Collect it from the lounge menu when you arrive.';loungeButton.textContent='Walk to '+lounge.name;}panel.hidden=!s.active&&!finished;panel.classList.toggle('ride-finished',finished);compact.hidden=finished;$('#journeyExit').textContent=finished?'Close':'Leave ride';if(finished){$('#journeyTitle').textContent='Journey complete';$('#journeyText').textContent=claimed?'Your 75-point reward and Great Journey pin are already collected.':'75 points and the Great Journey pin are ready at the ride’s rewards station.';action.hidden=claimed;action.textContent='Find my reward';if(moveFocus)(action.hidden?$('#journeyExit'):action).focus();return;}if(!s.active)return;
+ const lounge=finished?getLounge():null;after.hidden=!lounge;if(!finished)after.open=false;if(lounge){loungeInfo.textContent=lounge.name+' · Virtual snack: '+lounge.snack+'. Souvenir: '+lounge.souvenir+'. Collect it from the lounge menu when you arrive.';loungeButton.textContent='Walk to '+lounge.name;}panel.hidden=!s.active&&!finished;panel.classList.toggle('ride-finished',finished);compact.hidden=finished;$('#journeyExit').textContent=finished?'Close':'Leave ride';if(finished){$('#journeyTitle').textContent='Journey complete';$('#journeyText').textContent=claimed?'Your 75-point reward and Great Journey pin are already collected.':'75 points and the Great Journey pin are ready at the ride’s rewards station.';action.hidden=claimed;action.textContent='Find my reward';if(moveFocus||document.activeElement===still||document.activeElement===action&&chapterOnly)(action.hidden?$('#journeyExit'):action).focus();return;}if(!s.active)return;
   $('#journeyTitle').textContent=s.phase==='return'?'Your light travels onward':(s.stop+1)+' / 6 · '+CHAPTERS[s.stop].title;
   $('#journeyText').textContent=s.phase==='return'?'Returning to the entrance. Claim your completion reward at the station.':s.phase==='travel'?'Enjoy the journey to your next stop.':CHAPTERS[s.stop].text;
   action.hidden=s.phase!=='stop';action.textContent=CHAPTERS[s.stop]?.action||'';
   if(moveFocus&&!action.hidden&&motion.hidden)action.focus();
  }
- action.onclick=()=>{if(finished){guideTo('journey');finished=false;render();return;}const s=model.state();if(model.act()){exhibits[s.stop].userData.activated=true;const follow=document.activeElement===action;render();if(follow)skip.focus();}};
- skip.onclick=()=>{
+ // All skipped travel uses the same arrival path and still requires every chapter action.
+ function skipLeg(){
   const s=model.state();
-  if(panel.hidden||skip.hidden||!moving(s)||!canSkip()||!model.arrive())return;
+  if(!moving(s)||!canSkip()||!model.arrive())return false;
   manualPause=false;pause();
   update(0,false);
   motionStatus.textContent=s.phase==='return'?'Returned to the Great Journey entrance.':'Arrived at chapter '+(s.stop+1)+': '+CHAPTERS[s.stop].title+'.';
+  return true;
+ }
+ action.onclick=()=>{if(finished){guideTo('journey');finished=false;render();return;}const s=model.state();if(!canSkip())return;if(model.act()){exhibits[s.stop].userData.activated=true;const follow=document.activeElement===action;if(chapterOnly&&skipLeg())return;render();if(follow)skip.focus();}};
+ skip.onclick=()=>{if(!panel.hidden&&!skip.hidden)skipLeg();};
+ still.onclick=()=>{
+  if(panel.hidden||still.hidden||!model.state().active||!canSkip())return;
+  chapterOnly=!chapterOnly;pause();
+  if(chapterOnly&&skipLeg())return;
+  render();
+  motionStatus.textContent=chapterOnly?'Chapter-only travel on. The next chapter opens without moving travel.':'Moving travel on. The next leg plays normally.';
  };
  function exit(){if(finished){finished=false;render();return;}if(!model.state().active)return;model.cancel();finish();render();}
  function finish(completed=false){manualPause=false;motionStatus.textContent='';finished=completed;wasActive=false;camera.position.set(-29,1.75,-33);onExit();car.position.copy(points[0]);car.rotation.set(0,0,0);}
  $('#journeyExit').onclick=exit;
- function board(){if(model.start()){manualPause=false;finished=false;pause();wasActive=true;signature='';for(const e of exhibits)e.userData.activated=false;render();return true;}return false;}
- function update(dt,paused){if(finished&&Math.hypot(camera.position.x+29,camera.position.z+33)>8)finished=false;if(!paused&&!manualPause)model.tick(dt);const s=model.state();if(wasActive&&!s.active)finish(true);
+ function board(){if(model.start()){manualPause=false;chapterOnly=reduceMotion();finished=false;pause();wasActive=true;signature='';for(const e of exhibits)e.userData.activated=false;if(!chapterOnly||!skipLeg())render();return true;}return false;}
+ function update(dt,paused){if(chapterOnly&&!paused&&moving(model.state())&&skipLeg())return;if(finished&&Math.hypot(camera.position.x+29,camera.position.z+33)>8)finished=false;if(!paused&&!manualPause&&!chapterOnly)model.tick(dt);const s=model.state();if(wasActive&&!s.active)finish(true);
   if(s.active){const returning=s.phase==='return',index=returning?6:s.stop,t=s.phase==='stop'?1:s.progress,smooth=t*t*(3-2*t);const curvePosition=(index+smooth)/7;
    if(curvePosition!==lastCurvePosition){
     curve.getPoint(curvePosition,ridePosition);ridePosition.y=1.8;lastCurvePosition=curvePosition;

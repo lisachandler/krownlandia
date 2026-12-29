@@ -85,3 +85,14 @@ assert.equal(modelCrown.children.length,2);
 assert.equal(garden.children.filter(mesh=>mesh.geometry?.type==='SphereGeometry').length,2);
 assert.deepEqual(colliders,[{x:-26,z:28,w:2+.35,d:.4+.35},{x:-31,z:29.5,w:.75+.35,d:2+.35},{x:-21,z:29.5,w:.75+.35,d:2+.35},{x:-26,z:36,w:1.6+.35,d:.45+.35}]);
 console.log('PASS: all 29 decorations keep their dimensions, positions, colors and shadows; planter and bench collision shapes are unchanged.');
+
+const edition=nodes.get('buildersTextEdition'),editionLink=nodes.get('buildersTextLink');
+assert(edition.children.includes(editionLink));assert(!edition.open);
+assert.equal(editionLink.href,'/reports/making-of-krownlandia.html');
+assert.equal(editionLink.target,'_blank');assert.equal(editionLink.rel,'noopener');
+assert.equal(editionLink.onclick,undefined);
+const beforeEdition=JSON.stringify(model.state());
+edition.open=true;
+assert(exhibit.isOpen);assert.equal(JSON.stringify(model.state()),beforeEdition);
+nodes.get('buildersClose').onclick();assert(exhibit.open());assert(!edition.open);
+console.log('PASS: the text edition is a separate, optional link that cannot record progress.');
