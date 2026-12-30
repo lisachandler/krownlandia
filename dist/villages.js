@@ -100,6 +100,22 @@ export function installVillages({scene,camera,colliders,pause,guideTo,getSouveni
  sign('MEADOWBROOK · WEAVING & MARKET',-26,2.4,89.8,6);
  const staticMaterials=new Set(root.children.filter(o=>o.isMesh&&!o.material.map&&!homes.some(h=>h.furniture===o.material||h.porchGlow===o.material||h.interiorGlow===o.material)).map(o=>o.material));
  const geometryStats=batchStatic(root,staticMaterials);
+ // The colored box furnishings never move; only each home's material changes.
+ // A shared unit box and separate local batch per home retain independent palettes
+ // and keep culling local. Collision fixtures and the named pendant stay intact.
+ const furnishingGeometry=new T.BoxGeometry(1,1,1),furnishingPose=new T.Object3D();
+ for(const h of homes){
+  const pieces=root.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&o.material===h.furniture&&o.geometry.type==='BoxGeometry');
+  const batch=new T.InstancedMesh(furnishingGeometry,h.furniture,pieces.length);batch.name='Home colored furnishings · '+h.id;batch.castShadow=batch.receiveShadow=true;
+  pieces.forEach((o,i)=>{
+   const {width,height,depth}=o.geometry.parameters;
+   furnishingPose.position.copy(o.position);furnishingPose.quaternion.copy(o.quaternion);
+   furnishingPose.scale.copy(o.scale).multiply(new T.Vector3(width,height,depth));furnishingPose.updateMatrix();
+   batch.setMatrixAt(i,furnishingPose.matrix);root.remove(o);o.geometry.dispose();
+  });
+  batch.instanceMatrix.needsUpdate=true;batch.computeBoundingBox();batch.computeBoundingSphere();root.add(batch);
+ }
+
  // Mutable displays are created after batching. Reuse geometry/materials on every action.
  const craftPlaces=[{id:'meadow-loom',name:'Meadowbrook weaving table',x:-28,z:92,kind:'Craft activity',keywords:'Meadowbrook textile loom weaving',detail:'Open weaving practice at the table · Sampler lasts until reload; no points or keepsakes'},{id:'meadow-market',name:'Meadowbrook market table',x:-24,z:92,kind:'Craft activity',keywords:'Meadowbrook produce market baskets',detail:'Open market practice at the table · Arrangement lasts until reload; no purchases, points or keepsakes'}];
  const threadColors={cream:cream.color,rose:new T.Color('#a94c75'),gold:new T.Color('#b48222')};

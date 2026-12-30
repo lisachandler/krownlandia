@@ -33,7 +33,54 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
  }
  pose();
 
- box(-41,1,131.7,3,1.8,1,wood,true);for(const x of [-41.8,-40.2]){part(new T.CylinderGeometry(.22,.35,.55,16),clay,x,2.15,131.7);}part(new T.CylinderGeometry(.4,.3,.38,16),reed,-41,2.05,131.7);
+ box(-41,1,131.7,3,1.8,1,wood,true);
+ part(new T.CylinderGeometry(.22,.35,.55,16),clay,-41.8,2.15,131.7);
+ const sample=part(new T.CylinderGeometry(.22,.35,.55,16),clay,-40.2,2.15,131.7);sample.name='Riverbend pottery display sample';
+ const basketSample=part(new T.CylinderGeometry(.4,.3,.38,16),reed,-41,2.05,131.7);
+ basketSample.name='Riverbend basket display sample';
+ const basketModel=new T.Group();basketModel.name='Riverbend practice basket';basketModel.position.set(-41,1.9,131.7);root.add(basketModel);
+ const basketColors={light:mat('#d8b77a'),dark:mat('#805032')};
+ const basketPiece=(name,g,y)=>{const mesh=new T.Mesh(g,basketColors.light);mesh.name=name;mesh.position.y=y;mesh.castShadow=mesh.receiveShadow=true;basketModel.add(mesh);return mesh;};
+ const basketBase=basketPiece('Riverbend basket base',new T.CylinderGeometry(.23,.23,.045,24),.0225);
+ const basketBands=Array.from({length:4},(_,i)=>{
+  const r=.23+i*.027,top=r+.027;
+  return basketPiece('Riverbend basket band '+(i+1),new T.LatheGeometry([[r,.0],[top,.08],[top-.025,.08],[r-.025,0],[r,0]].map(([x,y])=>new T.Vector2(x,y)),32),.04+i*.08);
+ });
+ const basketHandles=Object.fromEntries([['arched',.25],['low',.10]].map(([name,height])=>{
+  const points=Array.from({length:25},(_,i)=>{const a=Math.PI*i/24;return new T.Vector3(.325*Math.cos(a),height*Math.sin(a),0);});
+  return [name,basketPiece('Riverbend basket '+name+' handle',new T.TubeGeometry(new T.CatmullRomCurve3(points),24,.025,8,false),.36)];
+ }));
+ function showBasket(bands,handle){
+  basketSample.visible=!bands.length;basketModel.visible=Boolean(bands.length);
+  basketBase.visible=Boolean(bands.length);
+  basketBands.forEach((mesh,i)=>{mesh.visible=Boolean(bands[i]);if(bands[i])mesh.material=basketColors[bands[i]];});
+  for(const [name,mesh] of Object.entries(basketHandles))mesh.visible=bands.length===4&&handle===name;
+ }
+ // Replace only the right-hand display sample while practicing. Prebuild the four
+ // possible combinations; the furniture footprint and its collider do not change.
+ const potteryModel=new T.Group();potteryModel.name='Riverbend practice pottery';potteryModel.position.set(-40.2,1.9,131.7);root.add(potteryModel);
+ const glaze=mat('#603528'),dotGeometry=new T.SphereGeometry(.025,8,6);
+ const potteryShapes={};
+ for(const [id,profile,bandRadius,bandHeight] of [
+  ['bowl',[[0,0],[.13,0],[.20,.055],[.29,.14],[.30,.19],[.30,.29],[.27,.29],[.27,.20],[.19,.09],[.12,.04],[0,.04]],.30,.24],
+  ['vase',[[0,0],[.14,0],[.21,.08],[.24,.18],[.24,.36],[.20,.43],[.13,.49],[.15,.61],[.12,.61],[.10,.49],[.17,.41],[.21,.34],[.21,.19],[.16,.07],[0,.04]],.24,.27],
+ ]){
+  const group=new T.Group();group.name='Riverbend practice '+id;potteryModel.add(group);
+  function piece(parent,geometry,material){const mesh=new T.Mesh(geometry,material);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+  piece(group,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),32),clay);
+  const waves=new T.Group();waves.name='Riverbend '+id+' waves';group.add(waves);
+  const points=Array.from({length:64},(_,i)=>{const a=i*Math.PI*2/64,r=bandRadius+.012;return new T.Vector3(r*Math.sin(a),bandHeight+.025*Math.sin(6*a),r*Math.cos(a));});
+  piece(waves,new T.TubeGeometry(new T.CatmullRomCurve3(points,true),96,.012,6,true),glaze);
+  const dots=new T.Group();dots.name='Riverbend '+id+' dots';group.add(dots);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6,r=bandRadius+.012;piece(dots,dotGeometry,glaze).position.set(r*Math.sin(a),bandHeight,r*Math.cos(a));}
+  potteryShapes[id]={group,waves,dots};
+ }
+ function showPottery(shape,pattern){
+  sample.visible=!shape;potteryModel.visible=Boolean(shape);
+  for(const [id,{group,waves,dots}] of Object.entries(potteryShapes)){
+   group.visible=id===shape;waves.visible=id===shape&&pattern==='waves';dots.visible=id===shape&&pattern==='dots';
+  }
+ }
  box(-43,.6,143,.8,.2,2.8,wood,true);box(-42.65,1.05,143,.12,.9,2.8,wood);const seats=[{name:'Riverbend lantern-boat viewing bench',x:-43,z:143,y:1.5,yaw:Math.PI/2,approach:{x:-41.5,z:143},kind:'riverbend'}];
  function sign(text,x,y,z,w,h){const c=document.createElement('canvas');c.width=Math.round(w*160);c.height=Math.round(h*160);const ctx=c.getContext('2d');ctx.fillStyle='#315a4a';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#fff0c8';ctx.textAlign='center';ctx.textBaseline='middle';let size=c.height*.5;ctx.font=size+'px Georgia';size*=Math.min(1,c.width*.92/ctx.measureText(text).width);ctx.font=size+'px Georgia';ctx.fillText(text,c.width/2,c.height/2);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;part(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide}),x,y,z);}
  sign('RIVERBEND RIVERSIDE',-41,3.1,131.9,6,.8);
@@ -43,7 +90,7 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
  // Practice craft: session-only, separate from discovery and reward eligibility.
  const workshop=document.createElement('details');workshop.id='riverbendCraft';
  const craftSummary=document.createElement('summary');craftSummary.textContent='Try pottery · optional';
- const craftNote=document.createElement('p');craftNote.textContent='A playful interpretation of Riverbend’s pottery tradition (historical description, page 3). Choose a shape and decoration, then finish your practice piece. No timer, points or purchases. Your design lasts until this page reloads; it is not a saved keepsake.';
+ const craftNote=document.createElement('p');craftNote.textContent='A playful interpretation of Riverbend’s pottery tradition (historical description, page 3). Choose a shape and decoration, then finish your practice piece. No timer, points or purchases. Close this panel to see your design on the riverside display. Your design lasts until this page reloads; it is not a saved keepsake.';
  const vessel=document.createElement('div');vessel.id='riverbendVessel';vessel.setAttribute('aria-hidden','true');
  const craftStatus=document.createElement('p');craftStatus.id='riverbendCraftStatus';craftStatus.setAttribute('role','status');craftStatus.setAttribute('aria-atomic','true');
  let craftShape='',craftPattern='',craftFinished=false;
@@ -65,6 +112,7 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
   finishCraft.disabled=!craftShape||!craftPattern||craftFinished;
   reviseCraft.hidden=!craftFinished;resetCraft.disabled=!craftShape;
   vessel.className='craft-vessel '+craftShape+' '+craftPattern;vessel.hidden=!craftShape;
+  showPottery(craftShape,craftPattern);
   const hasDesign=Boolean(craftShape&&craftPattern);
   potteryGuide.href=potteryGuideBase+(hasDesign?'-'+craftShape+'-'+craftPattern:'');
   potteryGuide.textContent=hasDesign?'Preview this design without 3D (new tab)':'Preview a pottery design without 3D (new tab)';
@@ -75,7 +123,7 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
  const potteryGuide=document.createElement('a');potteryGuide.id='riverbendPotteryGuide';potteryGuide.target='_blank';potteryGuide.rel='noopener';
  const potteryGuideRow=document.createElement('p');potteryGuideRow.append(potteryGuide);
  workshop.append(craftSummary,craftNote,shapes,patterns,vessel,craftStatus,finishCraft,reviseCraft,resetCraft,potteryGuideRow);dialog.append(workshop);renderCraft();
- const basket=createBasketPractice({canUse:()=>dialog.open&&canRead()});dialog.append(basket.panel);
+ const basket=createBasketPractice({canUse:()=>dialog.open&&canRead(),showBasket});dialog.append(basket.panel);
  const casting=createCastingPractice(()=>dialog.open&&canRead());dialog.append(casting.panel);
  const waterStudy=document.createElement('details');waterStudy.id='riverbendWaterStudy';waterStudy.open=false;
  const waterTitle=document.createElement('summary');waterTitle.textContent='A still-water study';
@@ -101,7 +149,7 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
 }
 
 // Local practice only: no storage, rewards, timers or network calls.
-function createBasketPractice({canUse}) {
+function createBasketPractice({canUse,showBasket}) {
   const make = (tag, id, text) => {
     const node = document.createElement(tag);
     if (id) node.id = 'riverbendBasket' + id;
@@ -111,7 +159,7 @@ function createBasketPractice({canUse}) {
   const panel = make('details', '');
   panel.id = 'riverbendBasket'; panel.open = false;
   const summary = make('summary', 'Summary', 'Try basket weaving · optional');
-  const note = make('p', 'Note', 'Inspired by Riverbend’s woven baskets (historical description, page 3). Add four bands, then choose a handle. These colors and steps are a playful prototype, not real basket-making instructions. No timer, points or purchases. Your design lasts until reload; it is not a saved keepsake.');
+  const note = make('p', 'Note', 'Inspired by Riverbend’s woven baskets (historical description, page 3). Add four bands, then choose a handle. These colors and steps are a playful prototype, not real basket-making instructions. No timer, points or purchases. Close this panel to see your basket on the riverside display. Your design lasts until reload; it is not a saved keepsake.');
   const preview = make('div', 'Preview'); preview.setAttribute('aria-hidden', 'true');
   const status = make('p', 'Status'); status.setAttribute('role', 'status'); status.setAttribute('aria-atomic', 'true');
   const bands = [], colors = ['light', 'dark'];
@@ -174,6 +222,7 @@ function createBasketPractice({canUse}) {
     });
     finish.disabled = finished || bands.length !== 4 || !handle;
     reset.disabled = !bands.length;
+    showBasket(bands,handle);
     preview.className = 'basket-preview ' + handle; preview.hidden = !bands.length;
     preview.replaceChildren(...bands.map((color, i) => {
       const row = make('div'); row.className = 'basket-band ' + color + (i % 2 ? ' offset' : ''); return row;

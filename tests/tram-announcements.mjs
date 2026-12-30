@@ -12,8 +12,8 @@ function element(){
 }
 globalThis.document={createElement:element,querySelector(s){if(!nodes.has(s))nodes.set(s,element());return nodes.get(s)},head:element(),body:element()};
 const camera=new T.PerspectiveCamera(),scene=new T.Scene(),at=(x,z)=>camera.position.set(x,1.75,z);
-let guide=null,allowed=true,canSkip=true,starts=0;
-const tram=installTram({scene,camera,beforeBoard(){starts++;},pause(){},guideTo(point){guide=point;},canBoard:()=>allowed,canSkip:()=>canSkip,onExit:({x,z})=>at(x,z)});
+let guide=null,allowed=true,canSkip=true,starts=0,reduceMotion=false;
+const tram=installTram({scene,camera,beforeBoard(){starts++;},pause(){},guideTo(point){guide=point;},canBoard:()=>allowed,canSkip:()=>canSkip,reduceMotion:()=>reduceMotion,onExit:({x,z})=>at(x,z)});
 const $=s=>document.querySelector(s);
 const pause=$('#tramPause'),cancel=$('#tramCancel'),dock=$('#tramRide'),world=$('#world');
 assert.equal($('#tramAnnouncement').attrs.role,'status');
@@ -226,3 +226,15 @@ const signMeshes=scene.children.filter(o=>o.isMesh&&o.material.map);
 assert.equal(signMeshes.length,tram.stops.length);
 assert.equal(new Set(signMeshes.map(o=>o.material.map)).size,tram.stops.length);
 console.log('PASS: tram batches preserve platform and car placements, wheel orientation, shadows and individual signs.');
+
+$('#tramClose').onclick();at(2.2,36);reduceMotion=true;tram.open();
+const direct=$('#tramSkipAnimation');assert.equal(direct.checked,true);
+direct.checked=false;tram.open();assert.equal(direct.checked,false,'reopening an active dialog preserves override');
+$('#tramTo-meadow').onclick();assert(tram.active,'unchecked preference preserves animation');
+tram.update(30,false);assert(!tram.active);
+tram.open();assert.equal($('#tramSkipAnimation').checked,true,'each fresh trip follows device preference');
+$('#tramTo-park').onclick();assert(!tram.active);assert.equal(camera.position.z,36);assert.equal(camera.position.x,2.2);
+assert.equal(messages.at(-1),'Arrived at Park entrance.');assert.equal(document.activeElement,world);
+reduceMotion=false;tram.open();assert.equal($('#tramSkipAnimation').checked,false);$('#tramClose').onclick();
+assert.match(page,/device requests reduced motion/);
+console.log('PASS: device reduced-motion default, deliberate animated override, fresh trip preference, direct platform arrival and focus.');

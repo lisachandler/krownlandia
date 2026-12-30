@@ -29,6 +29,10 @@ assert(footprint.min.y>=1.0249&&footprint.max.y<2.12);
 const modelResources=model.children.map(p=>p.children.length);
 assert.deepEqual(modelResources,[0,2,5,5,1]);
 const archStep=id=>n('stonehearthArch-'+id);
+const paperLink=()=>n('stonehearthArchPaper').href;
+const paperBase='reports/village-craft-guide.html#stonehearth-arch';
+const linkFor=prefix=>paperBase+(prefix.length?'-'+prefix.join('-'):'');
+const validPrefixes=[['stand']];
 const {readFileSync}=await import('node:fs');
 const guide=readFileSync(new URL('../dist/reports/village-craft-guide.html',import.meta.url),'utf8');
 const paper=guide.match(/<ol id="stonehearthArchSequence">(.+?)<\/ol>/)[1];
@@ -46,25 +50,27 @@ archStep('key').onclick();assert.match(archStatus.textContent,/Place both sides 
 archStep('lift').onclick();assert.match(archStatus.textContent,/Add the keystone before/);
 archStep('left').onclick();assert.match(archStatus.textContent,/Set the model stand first/);
 for(const sides of [['left','right'],['right','left']]){
- archStep('stand').onclick();assert.deepEqual(visible(),['stand']);assert.match(archStatus.textContent,/Next: Place the left side or Place the right side/);
- archStep(sides[0]).onclick();assert.deepEqual(visible(),[sides[0],'stand'].sort());
- archStep('key').onclick();assert.match(archStatus.textContent,/Place both sides before/);
+ const sequence=['stand',...sides,'key','lift'];
+ for(let i=2;i<=5;i++)validPrefixes.push(sequence.slice(0,i));
+ archStep('stand').onclick();assert.equal(paperLink(),linkFor(sequence.slice(0,1)));assert.deepEqual(visible(),['stand']);assert.match(archStatus.textContent,/Next: Place the left side or Place the right side/);
+ archStep(sides[0]).onclick();assert.equal(paperLink(),linkFor(sequence.slice(0,2)));assert.deepEqual(visible(),[sides[0],'stand'].sort());
+ archStep('key').onclick();assert.match(archStatus.textContent,/Place both sides before/);assert.equal(paperLink(),linkFor(sequence.slice(0,2)));
  const held=archStatus.textContent;archStep(sides[0]).onclick();assert.equal(archStatus.textContent,held);
  n('stonehearthClose').onclick();archStep(sides[1]).onclick();assert.equal(archStatus.textContent,held);
  assert(a.open());assert(!arch.open);assert.deepEqual(visible(),[sides[0],'stand'].sort());arch.open=true;
  camera.position.set(0,1.75,0);archStep(sides[1]).onclick();assert.equal(archStatus.textContent,held);
  camera.position.set(-15,1.75,138);allowed=false;archStep(sides[1]).onclick();assert.equal(archStatus.textContent,held);allowed=true;
- archStep(sides[1]).onclick();assert.deepEqual(visible(),['left','right','stand']);assert.match(archStatus.textContent,/Next: Add the keystone/);
- archStep('key').onclick();assert.deepEqual(visible(),['key','left','right','stand']);assert.match(archStatus.textContent,/Next: Remove the stand/);
- archStep('lift').onclick();assert.deepEqual(visible(),['key','left','right']);assert.match(archStatus.textContent,/^Model arch complete/);
+ archStep(sides[1]).onclick();assert.equal(paperLink(),linkFor(sequence.slice(0,3)));assert.deepEqual(visible(),['left','right','stand']);assert.match(archStatus.textContent,/Next: Add the keystone/);
+ archStep('key').onclick();assert.equal(paperLink(),linkFor(sequence.slice(0,4)));assert.deepEqual(visible(),['key','left','right','stand']);assert.match(archStatus.textContent,/Next: Remove the stand/);
+ archStep('lift').onclick();assert.equal(paperLink(),linkFor(sequence));assert.deepEqual(visible(),['key','left','right']);assert.match(archStatus.textContent,/^Model arch complete/);
  assert(ids.every(id=>archStep(id).attrs['aria-disabled']==='true'));
- archStep('undo').onclick();assert.deepEqual(visible(),['key','left','right','stand']);assert.match(archStatus.textContent,/Last step undone: Remove the stand.*Next: Remove the stand/);
- archStep('undo').onclick();assert.deepEqual(visible(),['left','right','stand']);assert.match(archStatus.textContent,/Next: Add the keystone/);
- archStep('undo').onclick();assert.equal(archStep(sides[0]).attrs['aria-disabled'],'true');
+ archStep('undo').onclick();assert.equal(paperLink(),linkFor(sequence.slice(0,4)));assert.deepEqual(visible(),['key','left','right','stand']);assert.match(archStatus.textContent,/Last step undone: Remove the stand.*Next: Remove the stand/);
+ archStep('undo').onclick();assert.equal(paperLink(),linkFor(sequence.slice(0,3)));assert.deepEqual(visible(),['left','right','stand']);assert.match(archStatus.textContent,/Next: Add the keystone/);
+ archStep('undo').onclick();assert.equal(paperLink(),linkFor(sequence.slice(0,2)));assert.equal(archStep(sides[0]).attrs['aria-disabled'],'true');
  assert.equal(archStep(sides[1]).attrs['aria-disabled'],'false');
  assert.equal(archStep('stand').attrs['aria-disabled'],'true');
 
- archStep('reset').onclick();assert.deepEqual(visible(),[]);assert.deepEqual(model.children.map(p=>p.children.length),modelResources);assert.equal(archStatus.textContent,startMessage);assert.equal(document.activeElement,archStep('stand'));
+ archStep('reset').onclick();assert.equal(paperLink(),paperBase);assert.deepEqual(visible(),[]);assert.deepEqual(model.children.map(p=>p.children.length),modelResources);assert.equal(archStatus.textContent,startMessage);assert.equal(document.activeElement,archStep('stand'));
 }
 assert.equal(status(),before);assert.equal(a.root.children.length,meshes);assert.equal(colliders.length,3);
 console.log('PASS: both model arch orders, rejected steps, optional controls, stable scene, and paper sequence parity.');
@@ -81,6 +87,7 @@ disclosure.hidden=true;disclosure.open=false;
 const pageNodes={'guide-arch':disclosure,'guide-arch-controls':controls,'guide-arch-status':message,'guide-arch-reset':restart,'guide-arch-undo':undo,
  stonehearthArchSequence:{children:ordered.map(textContent=>({textContent}))}};
 globalThis.document={getElementById:id=>pageNodes[id],createElement:local};
+globalThis.window={location:{hash:'#stonehearth-arch'}};
 await import('../dist/reports/stonehearth-arch.js');
 assert(!disclosure.hidden);assert(!disclosure.open);
 const steps=controls.children;
@@ -115,6 +122,26 @@ for(const pair of [[1,2],[2,1]]){
 choose(0);choose(1);disclosure.open=false;disclosure.fire('toggle');assert.equal(message.textContent,empty);
 disclosure.open=true;choose(2);assert.match(message.textContent,/Set the model stand first/);
 console.log('PASS: non-3D arch uses the same five moves, rejects premature moves, accepts both orders and clears on close.');
+
+// Every valid ordered prefix links to a real fallback anchor and restores the corresponding buttons.
+const cases=[...validPrefixes.map(prefix=>({hash:linkFor(prefix).split('#')[1],prefix})),
+ ...['stonehearth-arch','stonehearth-arch-left','stonehearth-arch-stand-key','stonehearth-arch-stand-stand','stonehearth-arch-stand-right-lift','stonehearth-arch-stand-left-right-key-lift-left','stonehearth-arch-stand-unknown','stonehearth-arch-stand-','other'].map(hash=>({hash,prefix:[]}))];
+for(const [i,{hash,prefix}] of cases.entries()){
+ const panel=local(),controls=local(),status=local(),undo=local(),reset=local(),summary=local();
+ let scrolls=0;panel.hidden=true;panel.open=false;panel.scrollIntoView=()=>{scrolls++};panel.querySelector=sel=>sel==='summary'?summary:null;
+ const nodes={'guide-arch':panel,'guide-arch-controls':controls,'guide-arch-status':status,'guide-arch-undo':undo,'guide-arch-reset':reset,stonehearthArchSequence:{children:ordered.map(textContent=>({textContent}))}};
+ document.getElementById=id=>nodes[id];document.activeElement=null;window.location.hash='#'+hash;
+ await import('../dist/reports/stonehearth-arch.js?case='+i);
+ assert.equal(panel.hidden,false);assert.equal(panel.open,Boolean(prefix.length));
+ assert.equal(scrolls,prefix.length?1:0);assert.equal(document.activeElement,prefix.length?summary:null);
+ assert.deepEqual(controls.children.map((step,j)=>step.attrs['aria-disabled']),ids.map(id=>String(prefix.includes(id))));
+ if(prefix.length){assert(guide.includes('id="'+hash+'"'));assert.match(status.textContent,/Continued from your workbench model/);assert(status.textContent.includes(prefix.map(id=>ordered[ids.indexOf(id)]).join('; ')));
+  undo.fire('click');assert.equal(controls.children[ids.indexOf(prefix.at(-1))].attrs['aria-disabled'],'false');
+  panel.open=false;panel.fire('toggle');assert(controls.children.every(step=>step.attrs['aria-disabled']==='false'));
+ }else assert.equal(status.textContent,'Next: Set the model stand.');
+}
+console.log('PASS: all nine valid model-prefix links, exact undo order, fallback anchors, focus, close reset, and malformed links.');
+
 
 const patternGuide=readFileSync(new URL('../dist/reports/village-craft-guide.html',import.meta.url),'utf8');
 assert.match(patternGuide,/<details id="stone-pattern" hidden>/);

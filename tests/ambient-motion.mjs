@@ -69,6 +69,22 @@ assert(cup.visible&&!steam.visible);assert.equal(cup.position.z,-19.5);
 assert.equal(JSON.stringify(park.getState().rewards),before,'a repeat order preserves existing reward state');
 console.log('PASS: cafe reduced motion delivers drinks immediately, suppresses steam and gestures, and never rewinds an interrupted handoff.');
 
+const hostMeshes=park.residents.people.map(p=>{
+ const meshes=[];p.root.traverse(o=>{if(o.isMesh)meshes.push(o);});return meshes;
+});
+assert(hostMeshes.every(meshes=>meshes.length===12));
+assert.equal(new Set(hostMeshes.flat().map(m=>m.geometry)).size,10);
+assert.equal(new Set(hostMeshes.flat()).size,36,'individual host meshes and transforms remain independent');
+for(const meshes of hostMeshes.slice(1)){
+ assert.deepEqual(meshes.map(m=>m.geometry),hostMeshes[0].map(m=>m.geometry));
+ assert.deepEqual(meshes.map(m=>m.position.toArray()),hostMeshes[0].map(m=>m.position.toArray()));
+}
+assert.equal(new Set(hostMeshes.map(meshes=>meshes[0].material)).size,3,'outfits remain distinct');
+assert.equal(new Set(hostMeshes.map(meshes=>meshes[1].material)).size,3,'skin materials remain distinct');
+assert.equal(new Set(hostMeshes.map(meshes=>meshes[11].material.map)).size,3,'name signs retain separate textures');
+assert(hostMeshes.flat().every(m=>m.castShadow));
+console.log('PASS: three village hosts share ten geometries while preserving independent meshes, poses, materials and name textures.');
+
 const host=park.residents.people[0];
 preference.matches=false;camera.position.set(host.x+1,1.75,host.z+1);frame(20);
 assert.notEqual(host.arm.rotation.z,.08);assert.notEqual(host.root.position.y,0);

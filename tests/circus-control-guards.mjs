@@ -76,3 +76,24 @@ for(let i=0;i<12;i++){
 assert.equal(tent.children.filter(o=>o.isInstancedMesh).length,5);
 assert.equal(colliders.filter(o=>o.r===.55).length,45);
 console.log('PASS: all tent stripe vertices, colors and entrance gap match the original; twelve support positions and 45 shell colliders are preserved.');
+
+// A fresh performance: still presentation changes the pose clock, never the reward clock.
+let reduced=true;
+const stillScene=new T.Scene();
+const quiet=installCircus({scene:stillScene,camera:a.camera,colliders:[],guideTo:()=>{},rewardClaimed:()=>false,reduceMotion:()=>reduced});
+const stillButton=$('#circusStill'),stillChoice=$('#circusProgramStill'),stillProgress=$('#circusProgress');
+const stillJuggler=stillScene.getObjectByName('Circus juggler'),stillHoop=stillScene.getObjectByName('Circus aerial hoop'),stillLight=stillScene.getObjectByName('Circus performance light');
+const pose=()=>[...stillJuggler.rotation.toArray(),...stillJuggler.children.at(-1).position.toArray(),...stillHoop.rotation.toArray(),...stillLight.position.toArray(),...stillLight.color.toArray()];
+a.camera.position.set(39,1.75,-57);open();assert(stillChoice.checked&&!stillChoice.disabled);click('circusProgramWatch');assert(quiet.active&&!quiet.completed);assert.equal(stillButton.getAttribute('aria-pressed'),'true');
+quiet.update(1,false);const first=pose();quiet.update(10,false);assert.deepEqual(pose(),first);assert.equal(stillProgress.value,11);assert(!quiet.completed);
+quiet.update(1,false);const second=pose();assert.notDeepEqual(second,first);assert.equal(stillProgress.value,12);quiet.update(6,false);assert.deepEqual(pose(),second);
+click('circusPause');quiet.update(10,false);assert.equal(stillProgress.value,18);assert.deepEqual(pose(),second);click('circusPause');
+open();assert(stillChoice.checked&&stillChoice.disabled);click('circusStill');assert.equal(stillButton.getAttribute('aria-pressed'),'true');quiet.update(20,true);assert.equal(stillProgress.value,18);click('circusProgramClose');
+quiet.update(6,false);const third=pose();assert.notDeepEqual(third,second);quiet.update(11,false);assert.deepEqual(pose(),third);assert.equal(stillProgress.value,35);assert(!quiet.completed);
+quiet.update(1,false);assert(quiet.completed&&!quiet.active);assert(stillButton.hidden);assert(stillJuggler.rotation.x>0);assert(!$('#circusReward').hidden);
+reduced=false;assert(click('circusReplay'));assert.equal(stillButton.getAttribute('aria-pressed'),'false');quiet.update(1,false);const movingPose=pose();quiet.update(1,false);assert.notDeepEqual(pose(),movingPose);
+click('circusStill');quiet.update(0,false);const manualStill=pose();quiet.update(2,false);assert.deepEqual(pose(),manualStill);assert.equal(stillProgress.value,4);click('circusStill');quiet.update(1,false);assert.notDeepEqual(pose(),manualStill);
+click('circusStop');quiet.update(0,false);assert(!quiet.active);assert(stillButton.hidden);
+reduced=true;open();assert(stillChoice.checked);stillChoice.checked=false;click('circusProgramWatch');assert.equal(stillButton.getAttribute('aria-pressed'),'false');a.camera.position.set(0,1.75,0);quiet.update(0,false);assert(!quiet.active&&stillButton.hidden);
+a.camera.position.set(39,1.75,-57);assert(quiet.start());assert.equal(stillButton.getAttribute('aria-pressed'),'true');click('circusStop');
+console.log('PASS: still-act device default, program override, three fixed poses, manual toggle, pause, modal and departure guards, 36-second completion and replay.');

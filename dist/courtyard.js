@@ -49,15 +49,26 @@ export function enrichCourtyard({scene,stone,trim,gold,navy,colliders}){
  });
  leafData.forEach((l,i)=>{object.position.set(l.x,l.y,l.z);object.rotation.set(.35,l.a,.4);object.scale.set(.15,.025,.065);object.updateMatrix();leaves.setMatrixAt(i,object.matrix);});
  for(const mesh of [petalMesh,stems,leaves]){mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere();root.add(mesh);}
+ // Keep each side in its own culling bounds, sharing immutable geometry.
+ function repeated(name,geometry,material,positions){
+  const mesh=new T.InstancedMesh(geometry,material,positions.length);mesh.name=name;
+  mesh.castShadow=mesh.receiveShadow=true;
+  object.rotation.set(0,0,0);object.scale.setScalar(1);
+  positions.forEach((position,i)=>{object.position.set(...position);object.updateMatrix();mesh.setMatrixAt(i,object.matrix);});
+  mesh.computeBoundingSphere();root.add(mesh);
+ }
+ const balusterGeometry=new T.CylinderGeometry(.09,.13,1.1,10),finialGeometry=new T.SphereGeometry(.14,10,8),fluteGeometry=new T.BoxGeometry(.045,6,.055);
  // A pair of balustrades finishes the outer edges of the gate conservatories.
  for(const side of [-1,1]){
   const x=side*21.5;
   for(const y of [.3,1.5])block(x,y,14,.48,.2,12.5,stone);
-  for(let z=8;z<=20;z+=1){add(new T.CylinderGeometry(.09,.13,1.1,10),stone,x,.92,z);add(new T.SphereGeometry(.14,10,8),trim,x,1.02,z);}
+  const railPositions=Array.from({length:13},(_,i)=>8+i);
+  repeated(`Gate balusters ${side}`,balusterGeometry,stone,railPositions.map(z=>[x,.92,z]));
+  repeated(`Gate railing finials ${side}`,finialGeometry,trim,railPositions.map(z=>[x,1.02,z]));
   colliders.push({x,z:14,w:.65,d:6.5});
   for(const z of [8,20]){block(x,.85,z,.7,1.7,.7,stone);add(new T.SphereGeometry(.28,12,10),gold,x,1.92,z);}
   // Fluted pier faces and inset lighting emphasize the original crown arch.
-  for(let i=-3;i<=3;i++)block(side*8+i*.22,4.7,15.66,.045,6,.055,trim);
+  repeated(`Gate pier flutes ${side}`,fluteGeometry,trim,Array.from({length:7},(_,i)=>[side*8+(i-3)*.22,4.7,15.66]));
   for(const z of [12.2,15.8]){const l=add(new T.BoxGeometry(1.7,.09,.18),waterLight,side*8,.8,z);lit.push(l);}
   const spot=new T.SpotLight('#ffcd83',0,22,.48,.7,1.5);spot.position.set(side*8,.65,18);spot.target.position.set(side*8,8,14);root.add(spot,spot.target);lit.push(spot);
  }

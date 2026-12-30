@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBoard,canSkip=()=>true,getOnwardPlace=()=>null}){
+export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBoard,canSkip=()=>true,getOnwardPlace=()=>null,reduceMotion=()=>false}){
  const rideSpeed=7;
  const stops=[{id:'park',name:'Park entrance',x:0,z:36},{id:'meadow',name:'Meadow Village',x:-29,z:76},{id:'harbor',name:'Bluewater Village',x:29,z:76},{id:'woodland',name:'Woodland Village',x:0,z:116},{id:'eldergrove',name:'Eldergrove homes',x:0,z:161}];
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.65}),green=mat('#244f46'),gold=mat('#deb45c'),cream=mat('#f5e5be'),dark=mat('#242a2b'),path=mat('#d8c9a4');
@@ -58,7 +58,7 @@ export function installTram({scene,camera,beforeBoard,onExit,pause,guideTo,canBo
   p.textContent=ride?'A trip is in progress.':here?'Board at '+here.name+'. Choose your destination.':'Choose a stop for walking directions. Board when you arrive.';body.append(p);
   let skip=null;
   if(here&&!ride){
-   skip=document.createElement('input');skip.id='tramSkipAnimation';skip.type='checkbox';skip.checked=false;
+   skip=document.createElement('input');skip.id='tramSkipAnimation';skip.type='checkbox';skip.checked=reduceMotion()===true;
    const label=document.createElement('label');label.id='tramSkipLabel';label.htmlFor='tramSkipAnimation';
    const text=document.createElement('span');text.textContent='Skip the ride animation for this trip';
    label.append(skip,text);body.append(label);

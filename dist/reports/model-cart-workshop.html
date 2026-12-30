@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krownlandia · Build a model delivery cart</title>
+<style>
+:root{color-scheme:light;background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
+body{margin:0}main{max-width:44rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.25}
+section{border-block-start:1px solid #a7a394;padding-block:.65rem}dl{margin-block:1rem}dt{font-weight:700}dd{margin:0 0 .8rem}
+summary{cursor:pointer;font-weight:700;padding:.5rem 0}a{color:#055576;text-underline-offset:.2em}
+label{display:block;font-weight:600;margin-top:.7rem}select,button{font:inherit;min-block-size:2.75rem;max-inline-size:100%}
+button{margin-block:.75rem}a:focus-visible,summary:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #945312;outline-offset:3px}
+.notice{background:#e6eee1;padding:.8rem 1rem;border-left:4px solid #476848}
+@media print{#cart-builder{display:none}:root{background:white;color:black}main{padding:0}footer{display:none}dt{break-after:avoid}}
+</style></head>
+<body><main>
+<h1>Build a model delivery cart</h1>
+<p>Imagine a tiny tabletop cart delivering three blocks through a model arch. Select a base and a wheel set that together meet all three rules.</p>
+<p>Inspired by Transformer’s Car Shop, credited to @Jauregui9821 in the historical community inventory (page 9). The model parts, loads and route are invented for this practice puzzle. They are not instructions for real vehicle construction or repair. No standalone car shop is built.</p>
+<section aria-labelledby="brief"><h2 id="brief">Three rules for the model</h2>
+<ol><li>The base must hold all the cargo blocks.</li><li>The base width plus the wheel set’s extra width must fit the model arch.</li><li>The wheel set must support the base weight plus the cargo weight. Each cargo block weighs one game unit.</li></ol>
+<p class="notice">Delivery A: 3 cargo blocks and an arch 4 units wide. Delivery B: 2 cargo blocks and an arch 3 units wide. All values are imaginary game units.</p>
+</section>
+<section aria-labelledby="parts"><h2 id="parts">Choose the model parts</h2>
+<h3>Bases</h3><dl>
+<dt>Small base</dt><dd data-base="small" data-width="2" data-weight="2" data-limit="2">Width 2; weight 2; cargo limit 2 blocks.</dd>
+<dt>Medium base</dt><dd data-base="medium" data-width="3" data-weight="3" data-limit="4">Width 3; weight 3; cargo limit 4 blocks.</dd>
+<dt>Large base</dt><dd data-base="large" data-width="4" data-weight="4" data-limit="6">Width 4; weight 4; cargo limit 6 blocks.</dd>
+</dl><h3>Wheel sets</h3><dl>
+<dt>Narrow set</dt><dd data-wheel="narrow" data-width="1" data-limit="5">Adds 1 unit to the width; supports 5 units of total weight.</dd>
+<dt>Wide set</dt><dd data-wheel="wide" data-width="2" data-limit="8">Adds 2 units to the width; supports 8 units of total weight.</dd>
+<dt>Compact reinforced set</dt><dd data-wheel="compact" data-width="1" data-limit="7">Adds 1 unit to the width; supports 7 units of total weight.</dd>
+</dl></section>
+<section aria-labelledby="challenge"><h2 id="challenge">Try both deliveries</h2>
+<p>On paper or aloud, choose one base and one wheel set for Delivery A. Calculate the full width and weight. Explain why choosing only the strongest wheel set might fail.</p>
+<p>Now consider Delivery B. Find all the combinations that meet the rules and pick the one you would use.</p>
+<details><summary>Read the worked solutions</summary>
+<p>Delivery A has one solution: the medium base plus the compact reinforced set. The base holds 4 blocks, the width is 3 + 1 = 4, and the weight is 3 + 3 = 6, within the wheel limit of 7. The wide set can carry the weight but makes the cart 5 units wide.</p>
+<p>Delivery B has two solutions: the small base with either the narrow or the compact reinforced set. The width is 2 + 1 = 3 and the weight is 2 + 2 = 4. Both meet the cargo limit and their wheel weight limit. A wider base cannot fit the arch.</p></details>
+</section>
+<details id="cart-builder" hidden><summary>Try the model cart builder</summary>
+<p>Choose parts, then check all three rules. Try a different delivery or a different combination.</p>
+<label for="cart-delivery">Delivery</label><select id="cart-delivery"><option value="A">A · 3 blocks, width 4</option><option value="B">B · 2 blocks, width 3</option></select>
+<label for="cart-base">Base</label><select id="cart-base"><option value="small">Small base</option><option value="medium">Medium base</option><option value="large">Large base</option></select>
+<label for="cart-wheels">Wheel set</label><select id="cart-wheels"><option value="narrow">Narrow set</option><option value="wide">Wide set</option><option value="compact">Compact reinforced set</option></select>
+<div><button id="cart-check" type="button">Check my model</button> <button id="cart-reset" type="button">Start over</button></div>
+<p id="cart-result" role="status" aria-atomic="true"></p>
+</details>
+<p>This is optional practice without 3D. It records no answers, creates no keepsakes, and awards no points.</p>
+<footer><p><a href="reading-shelf.html">Return to the Reading Shelf</a> · <a href="../">Return to Krownlandia Gateway</a></p></footer>
+</main><script type="module" src="model-cart-workshop.js"></script></body></html>

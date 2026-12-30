@@ -21,7 +21,61 @@ const instrument=(...args)=>{
  model.state=()=>{reads++;return read();};return model;
 };
 const install=new Function('T','STATIONS','createRewards',source+';return installRewards;')(T,STATIONS,instrument);
-const rewards=install({scene:new T.Scene(),colliders:[],pause(){}});
+const scene=new T.Scene(),colliders=[];
+const rewards=install({scene,colliders,pause(){}});
+const frames=scene.getObjectByName('Rewards kiosk frames'),cells=new Map(),geometry=new Map(),signs=[];
+const shapeSpecs=[
+ ['base',.12,{radiusTop:.65,radiusBottom:.75,height:.15,radialSegments:20},0xe6c36d,0xb89259],
+ ['stem',.78,{radiusTop:.24,radiusBottom:.36,height:1.3,radialSegments:12},0x123c59,0x211b23],
+ ['case',1.54,{width:.95,height:.68,depth:.2},0xe6c36d,0xb89259],
+ ['screen',1.54,{width:.78,height:.5,depth:.23},0x75dce3,0xffd3e4]
+];
+const checkPart=(mesh,name,parameters,color)=>{
+ assert(mesh.castShadow&&mesh.receiveShadow);
+ for(const [key,value] of Object.entries(parameters))assert.equal(mesh.geometry.parameters[key],value);
+ assert.equal(mesh.material.color.getHex(),color);
+ if(geometry.has(name))assert.equal(mesh.geometry,geometry.get(name));else geometry.set(name,mesh.geometry);
+};
+for(const station of STATIONS){
+ const kiosk=scene.getObjectByName('Rewards kiosk · '+station.id),sign=scene.getObjectByName('Rewards sign · '+station.id),cafe=station.id==='cafe';
+ assert.deepEqual(kiosk.position.toArray(),[station.x,0,station.z]);assert.equal(sign.parent,kiosk);
+ assert.deepEqual(sign.position.toArray(),[0,cafe?2.14:2.35,0]);assert(sign.castShadow&&sign.receiveShadow);
+ assert.equal(sign.geometry.parameters.width,cafe?1.35:3.4);assert.equal(sign.geometry.parameters.height,cafe?.38:.7);
+ assert.equal(sign.material.side,T.DoubleSide);assert.equal(sign.material.map.colorSpace,T.SRGBColorSpace);
+ signs.push(sign);
+ if(cafe){
+  assert.equal(kiosk.children.length,5);
+  shapeSpecs.forEach(([name,y,parameters,,color],i)=>{const mesh=kiosk.children[i];checkPart(mesh,name,parameters,color);assert.deepEqual(mesh.position.toArray(),[0,y,0]);});
+ }else{
+  assert.equal(kiosk.children.length,1);
+  const cell=Math.floor((station.x+20)/40)+','+Math.floor((station.z+20)/40);
+  if(!cells.has(cell))cells.set(cell,[]);cells.get(cell).push(station);
+ }
+}
+const matrix=new T.Matrix4();
+for(const [cell,stations] of cells){
+ for(const [name,y,parameters,color] of shapeSpecs){
+  const mesh=frames.getObjectByName('Rewards frame '+cell+' '+name);
+  assert(mesh?.isInstancedMesh);assert.equal(mesh.count,stations.length);
+  checkPart(mesh,name,parameters,color);
+  stations.forEach((station,i)=>{
+   mesh.getMatrixAt(i,matrix);
+   const expected=new T.Matrix4().makeTranslation(station.x,y,station.z);
+   assert.deepEqual(matrix.elements,expected.elements.map(Math.fround));
+   const center=new T.Vector3(station.x,y,station.z);
+   assert(mesh.boundingSphere.containsPoint(center));assert(mesh.boundingBox.containsPoint(center));
+  });
+  assert(mesh.boundingBox.max.x-mesh.boundingBox.min.x<42&&mesh.boundingBox.max.z-mesh.boundingBox.min.z<42,'culling stays local');
+ }
+}
+assert.equal(frames.children.length,cells.size*4);
+assert.equal(new Set(signs.map(s=>s.geometry)).size,2);
+assert.equal(new Set(signs.map(s=>s.material.map)).size,STATIONS.length);
+assert.equal(new Set([...geometry.values(),...signs.map(s=>s.geometry)]).size,6);
+assert.deepEqual(colliders,STATIONS.map(s=>({x:s.x,z:s.z,r:.65})));
+assert.equal(frames.children.length+4+signs.length,97);
+console.log('PASS: 112 standard frame instances, unique sign textures, cafe appearance, local culling and unchanged 29 collision fixtures; six shared geometries.');
+
 const ref=(x,z)=>STATIONS.reduce((best,s)=>{
  const d=Math.hypot(x-s.x,z-s.z);return d<best.d?{id:s.id,d}:best;
 },{id:null,d:2.8}).id;

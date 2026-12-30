@@ -26,6 +26,25 @@ for(const [name,count,r,y,material,parameters,yaw] of [
   assert(mesh.boundingSphere.containsPoint(expected.position));
  }
 }
+for(const [name,count,material,parameters,position] of [
+ ['Gate balusters',13,stone,{radiusTop:.09,radiusBottom:.13,height:1.1,radialSegments:10},(side,i)=>[side*21.5,.92,8+i]],
+ ['Gate railing finials',13,trim,{radius:.14,widthSegments:10,heightSegments:8},(side,i)=>[side*21.5,1.02,8+i]],
+ ['Gate pier flutes',7,trim,{width:.045,height:6,depth:.055},(side,i)=>[side*8+(i-3)*.22,4.7,15.66]],
+]){
+ const west=root.getObjectByName(name+' -1'),east=root.getObjectByName(name+' 1');
+ assert.equal(west.geometry,east.geometry);
+ assert(west.boundingSphere.center.x<0&&east.boundingSphere.center.x>0);
+ for(const [side,mesh] of [[-1,west],[1,east]]){
+  assert(mesh.isInstancedMesh&&mesh.castShadow&&mesh.receiveShadow);
+  assert.equal(mesh.count,count);assert.equal(mesh.material,material);
+  for(const [key,value] of Object.entries(parameters))assert.equal(mesh.geometry.parameters[key],value);
+  for(let i=0;i<count;i++){
+   expected.position.set(...position(side,i));expected.rotation.set(0,0,0);expected.updateMatrix();
+   mesh.getMatrixAt(i,actual);assert.deepEqual(actual.elements,expected.matrix.elements.map(Math.fround),name+' '+side+' '+i);
+   assert(mesh.boundingSphere.containsPoint(expected.position));
+  }
+ }
+}
 const light=root.getObjectByName('Recessed fountain lights').material;
 tick(0,false);assert.equal(light.emissiveIntensity,.1);
 tick(1,true);assert.equal(light.emissiveIntensity,3);
@@ -34,4 +53,4 @@ assert.deepEqual(colliders,[
  {x:-5.7,z:21,r:.95},{x:-5.7,z:-20,r:.95},{x:5.7,z:21,r:.95},{x:5.7,z:-20,r:.95},
  {x:-21.5,z:14,w:.65,d:6.5},{x:21.5,z:14,w:.65,d:6.5},
 ]);
-console.log('PASS: all 92 transforms, shared bounds, appearance settings, night transitions and courtyard collision fixtures.');
+console.log('PASS: all 158 transforms, shared bounds, appearance settings, night transitions and courtyard collision fixtures.');

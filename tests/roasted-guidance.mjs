@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as T from '../dist/vendor/three.module.js';
 import {installRewards} from '../dist/rewards.js';
 const nodes=new Map(),saved=new Map();
@@ -86,3 +87,28 @@ fresh.open();filter('all').onclick();const passportSearch=document.querySelector
 console.log('PASS: passport search normalization, multiword matching, combined filters, detail-return retention, input identity, empty/clear states and unchanged rewards.');
 for(const [page,x,z] of [['library',30,40],['builders',-26,30],['eldergrove',46,119]]){saved.clear();const next=installRewards({scene:new T.Scene(),colliders:[],pause(){}});if(page==='library')next.recordLibraryPage(0);else if(page==='builders')next.recordBuildersPage(0);else next.recordEldergrove('tree');next.open();const dialog=document.body.children.at(-1);const continueButton=dialog.children.find(b=>b.id==='nextReward');assert.equal(continueButton.textContent,'Continue my discovery');const before=JSON.stringify(next.state());continueButton.onclick();assert.equal(next.target.x,x);assert.equal(next.target.z,z);assert(!next.isOpen);assert.equal(JSON.stringify(next.state()),before);}
 console.log('PASS: continuing discoveries guides directly to the reading desk, history exhibit or next unrecorded forest stop without awarding progress.');
+
+// The printable guide is a read-only companion to the same reward definitions.
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const page=readFileSync('dist/reports/reward-passport-guide.html','utf8');
+const ids=[...page.matchAll(/<tr id="station-([^"]+)">/g)].map(m=>m[1]);
+assert.deepEqual(ids.slice().sort(),STATIONS.map(s=>s.id).sort());
+for(const station of STATIONS){
+ const row=page.split('<tr id="station-'+station.id+'">')[1].split('</tr>')[0];
+ assert(row.includes('<th scope="row">'+esc(station.name)+'</th>'));
+ assert(row.includes('<td>'+station.arrival+' points</td>'));
+ assert(row.includes(esc(station.task.label)+' <strong>· '+station.task.points+' points</strong>'));
+}
+assert.doesNotMatch(page,/<(?:script|form|iframe)\b/);
+assert.match(page,/@media print/);
+assert.match(readFileSync('dist/reports/first-visit.html','utf8'),/href="reward-passport-guide.html"/);
+fresh.open();const beforeGuide=JSON.stringify(fresh.state());
+const paper=body().children.find(child=>child.id==='passportPaperGuide');
+assert(paper&&!paper.open);
+const link=paper.children.find(child=>child.id==='passportPaperGuideLink');
+assert.equal(link.href,'/reports/reward-passport-guide.html');assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');
+paper.open=true;
+assert.equal(JSON.stringify(fresh.state()),beforeGuide);
+fresh.open('gate');assert(!body().children.some(child=>child.id==='passportPaperGuide'));
+assert.equal(JSON.stringify(fresh.state()),beforeGuide);
+console.log('PASS: all 29 printable station rows match the live definitions, guide is script-free, and optional passport link does not change progress.');

@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 
-export function installCircus({scene,camera,colliders,guideTo,rewardClaimed,rewardCompleted=()=>false,pause=()=>{},guideToPoint=()=>{},getSeats=()=>[],getLounge=()=>null}){
+export function installCircus({scene,camera,colliders,guideTo,rewardClaimed,rewardCompleted=()=>false,pause=()=>{},guideToPoint=()=>{},getSeats=()=>[],getLounge=()=>null,reduceMotion=()=>false}){
  const root=new T.Group();root.name='Krown Circus Tent';root.position.set(39,0,-62);scene.add(root);
  const material=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.75,...extra});
  const red=material('#ae2442',{side:T.DoubleSide}),cream=material('#fff0cf',{side:T.DoubleSide}),gold=material('#e5b553',{metalness:.55}),navy=material('#182947'),skin=material('#ba7957'),pink=material('#ec6fbd'),floor=material('#bd966a');
@@ -47,25 +47,31 @@ export function installCircus({scene,camera,colliders,guideTo,rewardClaimed,rewa
  const panel=document.createElement('section');panel.id='circusShow';panel.hidden=true;panel.setAttribute('aria-label','Circus performance');
  const title=document.createElement('span');title.id='circusAct';title.setAttribute('aria-live','polite');const stop=document.createElement('button');stop.id='circusStop';stop.textContent='Leave show';panel.append(title,stop);document.body.append(panel);
  const toggle=document.createElement('button');toggle.id='circusPause';toggle.textContent='Pause';
+ const still=document.createElement('button');still.id='circusStill';still.type='button';still.textContent='Still acts';
  const replay=document.createElement('button');replay.id='circusReplay';replay.textContent='Watch again';
  const reward=document.createElement('button');reward.id='circusReward';reward.textContent='Guide me to rewards';
  const time=document.createElement('small');time.id='circusTime';
  const progress=document.createElement('progress');progress.id='circusProgress';progress.max=36;progress.value=0;progress.setAttribute('aria-label','Circus show progress');
- panel.append(toggle,replay,reward,time,progress);
- let active=false,elapsed=0,completed=false,act=-1,manualPause=false,finished=false,posedTime;
- function controls(){toggle.hidden=!active;replay.hidden=!finished;reward.hidden=!finished||rewardClaimed();time.hidden=!active;progress.hidden=!active;stop.textContent=finished?'Close':'Leave show';toggle.textContent=manualPause?'Resume':'Pause';toggle.setAttribute('aria-pressed',String(manualPause));}
+ panel.append(toggle,still,replay,reward,time,progress);
+ let active=false,elapsed=0,completed=false,act=-1,manualPause=false,finished=false,stillMode=false,posedTime;
+ function controls(){toggle.hidden=still.hidden=!active;still.setAttribute('aria-pressed',String(stillMode));replay.hidden=!finished;reward.hidden=!finished||rewardClaimed();time.hidden=!active;progress.hidden=!active;stop.textContent=finished?'Close':'Leave show';toggle.textContent=manualPause?'Resume':'Pause';toggle.setAttribute('aria-pressed',String(manualPause));}
  function leave(){active=false;finished=false;manualPause=false;elapsed=0;panel.hidden=true;controls();}
- function start(){if(!inside()||active)return false;active=true;finished=false;manualPause=false;elapsed=0;act=-1;panel.hidden=false;controls();return true;}
+ function start(preferStill=reduceMotion()){if(!inside()||active)return false;stillMode=Boolean(preferStill);active=true;finished=false;manualPause=false;elapsed=0;act=-1;panel.hidden=false;controls();return true;}
  toggle.onclick=()=>{if(active){manualPause=!manualPause;controls();}};
+ still.onclick=()=>{if(active&&!program.open){stillMode=!stillMode;controls();}};
  replay.onclick=()=>{if(panel.hidden||!finished||program.open)return false;return start();};
  reward.onclick=()=>{if(panel.hidden||!finished||program.open||rewardClaimed())return;guideTo('circus');leave();};
  stop.onclick=leave;
  const inside=()=>Math.hypot(camera.position.x-39,camera.position.z+62)<8.3;
- const program=document.createElement('dialog');program.id='circusProgram';program.setAttribute('aria-labelledby','circusProgramTitle');const programTitle=document.createElement('h2');programTitle.id='circusProgramTitle';programTitle.textContent='Krown Circus · Show program';const introduction=document.createElement('p');introduction.textContent='A 36-second performance in three acts. Start when you are ready inside the tent; you can pause or replay the show.';const acts=document.createElement('ol');acts.id='circusProgramActs';for(const text of ['Golden juggling · A three-ball opening act.','Aerial hoop · A turning hoop routine above the ring.','Grand finale · Both performers join in, then take a bow.']){const item=document.createElement('li');item.textContent=text;acts.append(item);}program.append(programTitle,introduction,acts);
+ const program=document.createElement('dialog');program.id='circusProgram';program.setAttribute('aria-labelledby','circusProgramTitle');const programTitle=document.createElement('h2');programTitle.id='circusProgramTitle';programTitle.textContent='Krown Circus · Show program';const introduction=document.createElement('p');introduction.textContent='A 36-second performance in three acts. Start when you are ready inside the tent; you can pause, choose still acts or replay the show.';const acts=document.createElement('ol');acts.id='circusProgramActs';for(const text of ['Golden juggling · A three-ball opening act.','Aerial hoop · A turning hoop routine above the ring.','Grand finale · Both performers join in, then take a bow.']){const item=document.createElement('li');item.textContent=text;acts.append(item);}program.append(programTitle,introduction,acts);
  function programButton(id,label,action){const b=document.createElement('button');b.id=id;b.textContent=label;b.onclick=()=>{if(!program.open||b.disabled)return false;return action();};program.append(b);return b;}
  const programStatus=document.createElement('p');programStatus.id='circusProgramStatus';programStatus.setAttribute('role','status');program.append(programStatus);
  const programReward=programButton('circusProgramReward','Find circus rewards',()=>{if(!program.open)return;pause();guideTo('circus');program.close();});
- const programWatch=programButton('circusProgramWatch','Start the show',()=>{if(start()){pause();program.close();}});
+ const stillLabel=document.createElement('label');stillLabel.id='circusProgramStillLabel';
+ const programStill=document.createElement('input');programStill.id='circusProgramStill';programStill.type='checkbox';
+ const stillText=document.createElement('span');stillText.textContent='Use still poses for each act (same show length)';
+ stillLabel.append(programStill,stillText);program.append(stillLabel);
+ const programWatch=programButton('circusProgramWatch','Start the show',()=>{if(start(programStill.checked)){pause();program.close();}});
  const walk=p=>{pause();guideToPoint(p);program.close();};
  programButton('circusProgramEntrance','Walk to the circus entrance',()=>walk({x:39,z:-51,name:'Krown Circus entrance'}));
  const programSeat=programButton('circusProgramSeat','Find an audience bench',()=>{const seat=[...getSeats()].sort((a,b)=>Math.hypot(camera.position.x-a.approach.x,camera.position.z-a.approach.z)-Math.hypot(camera.position.x-b.approach.x,camera.position.z-b.approach.z))[0];if(seat)walk({...seat.approach,name:seat.name});});
@@ -77,7 +83,7 @@ export function installCircus({scene,camera,colliders,guideTo,rewardClaimed,rewa
  const readingLink=document.createElement('a');readingLink.id='circusTextGuide';readingLink.href='/reports/circus-program.html';readingLink.target='_blank';readingLink.rel='noopener';readingLink.textContent='Open the text program (new tab)';
  reading.append(readingTitle,readingLink);program.append(reading);
  programButton('circusProgramClose','Back to the world',()=>{pause();program.close();});document.body.append(program);
- const programNav=document.createElement('button');programNav.id='circusProgramButton';programNav.textContent='Circus program';programNav.onclick=()=>{if(program.open)return;pause();const claimed=rewardClaimed(),ready=completed||rewardCompleted();programStatus.textContent=claimed?'Your 30-point circus task reward is collected. Enjoy another performance anytime.':ready?'Performance complete · Your 30-point task reward is ready at the circus rewards station.':'Watch the complete performance to unlock 30 task points at the circus rewards station.';programReward.textContent=ready&&!claimed?'Find my 30-point circus reward':'Find circus rewards';programWatch.disabled=!inside()||active;programWatch.textContent=active?'Show in progress':inside()?'Start the show':'Enter the tent to start';programSeat.disabled=!getSeats().length;const lounge=getLounge();after.open=false;reading.open=false;after.hidden=!lounge;loungeButton.disabled=!lounge;if(lounge){loungeInfo.textContent=lounge.name+' · Virtual snack: '+lounge.snack+'. Souvenir: '+lounge.souvenir+'. Follow directions, then open the lounge menu to enjoy a snack or collect the keepsake.';loungeButton.textContent='Walk to '+lounge.name;}program.showModal();};document.querySelector('nav').append(programNav);
+ const programNav=document.createElement('button');programNav.id='circusProgramButton';programNav.textContent='Circus program';programNav.onclick=()=>{if(program.open)return;pause();const claimed=rewardClaimed(),ready=completed||rewardCompleted();programStatus.textContent=claimed?'Your 30-point circus task reward is collected. Enjoy another performance anytime.':ready?'Performance complete · Your 30-point task reward is ready at the circus rewards station.':'Watch the complete performance to unlock 30 task points at the circus rewards station.';programReward.textContent=ready&&!claimed?'Find my 30-point circus reward':'Find circus rewards';programWatch.disabled=programStill.disabled=!inside()||active;programStill.checked=active?stillMode:Boolean(reduceMotion());programWatch.textContent=active?'Show in progress':inside()?'Start the show':'Enter the tent to start';programSeat.disabled=!getSeats().length;const lounge=getLounge();after.open=false;reading.open=false;after.hidden=!lounge;loungeButton.disabled=!lounge;if(lounge){loungeInfo.textContent=lounge.name+' · Virtual snack: '+lounge.snack+'. Souvenir: '+lounge.souvenir+'. Follow directions, then open the lounge menu to enjoy a snack or collect the keepsake.';loungeButton.textContent='Walk to '+lounge.name;}program.showModal();};document.querySelector('nav').append(programNav);
  return {
   get isOpen(){return program.open},near:()=>inside(),get active(){return active},get completed(){return completed},
   start,
@@ -86,8 +92,10 @@ export function installCircus({scene,camera,colliders,guideTo,rewardClaimed,rewa
    if((active||finished)&&!inside())leave();
    if(active&&!paused&&!manualPause){elapsed+=dt;if(elapsed>=36){elapsed=36;completed=true;active=false;finished=true;title.textContent=rewardClaimed()?'Bravo! Circus reward already collected.':'Bravo! Your 30-point reward is ready at the circus station.';controls();}}
    const next=Math.min(2,Math.floor(elapsed/12));if(active&&act!==next){act=next;title.textContent=['Krown Circus · Golden juggling','Krown Circus · Aerial hoop','Krown Circus · Grand finale'][act];}
-   const t=active||finished?elapsed:0;
-   if(active){if(progress.value!==t)progress.value=t;const label=(manualPause||paused?'Paused · ':'')+'Act '+(next+1)+' / 3 · '+Math.ceil(36-t)+'s left';if(time.textContent!==label)time.textContent=label;}
+   const clock=active||finished?elapsed:0;
+   // Still mode keeps the clock and completion unchanged, sampling a fixed pose per act.
+   const t=active&&stillMode?6+next*12:clock;
+   if(active){if(progress.value!==clock)progress.value=clock;const label=(manualPause||paused?'Paused · ':'')+'Act '+(next+1)+' / 3 · '+Math.ceil(36-clock)+'s left';if(time.textContent!==label)time.textContent=label;}
    if(t===posedTime)return;
    posedTime=t;
    // Each solo has its own clock; both performers join the finale, then hold a bow.

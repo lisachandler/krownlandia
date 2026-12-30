@@ -83,6 +83,8 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  const archActive=()=>dialog.open&&arch.open&&near()&&canUse();
  function showArch(note=''){
   updateModel(placed);
+  paper.href='reports/village-craft-guide.html#stonehearth-arch'+(placed.size?'-'+[...placed].join('-'):'');
+  paper.textContent=placed.size?'Continue this model without 3D (new tab)':'Try the paper or spoken model (new tab)';
   for(const [i,step] of steps.entries())archButtons[i].setAttribute('aria-disabled',String(placed.has(step.id)));
   for(const control of [archUndo,archReset])control.setAttribute('aria-disabled',String(!placed.size));
   const remaining=steps.filter(step=>!placed.has(step.id)&&step.needs.every(id=>placed.has(id))).map(step=>step.label);
@@ -107,7 +109,7 @@ export function installStonehearth({scene,camera,colliders,pause,canUse=()=>fals
  };
  const archReset=document.createElement('button');archReset.id='stonehearthArch-reset';archReset.type='button';archReset.textContent='Start the model again';
  archReset.onclick=()=>{if(!archActive()||!placed.size)return;placed.clear();showArch();archButtons[0].focus();};
- const paper=document.createElement('a');paper.id='stonehearthArchPaper';paper.href='reports/village-craft-guide.html#stonehearth-arch';paper.target='_blank';paper.rel='noopener';paper.textContent='Try the paper or spoken model (new tab)';
+ const paper=document.createElement('a');paper.id='stonehearthArchPaper';paper.target='_blank';paper.rel='noopener';
  arch.append(archTitle,archHelp,archControls,archStatus,archUndo,archReset,paper);showArch();
  const close=document.createElement('button');close.id='stonehearthClose';close.textContent='Return to the courtyard';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{pause();document.querySelector('#interact')?.focus();});
  const patternGuide=document.createElement('a');patternGuide.href='/reports/village-craft-guide.html#stonehearth';patternGuide.target='_blank';patternGuide.rel='noopener';patternGuide.textContent='Arrange a stone pattern without 3D (new tab)';

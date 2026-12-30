@@ -53,5 +53,23 @@ panel.addEventListener('toggle', () => {
   placed.clear();
   render();
 });
-render();
+// Restore only complete, ordered prefixes of the five model moves. No saved data.
+const ids = ['stand', 'left', 'right', 'key', 'lift'];
+const linked = /^#stonehearth-arch-([a-z-]{1,25})$/.exec(window.location.hash);
+const prefix = new Set();
+let valid = Boolean(linked);
+if (linked) for (const id of linked[1].split('-')) {
+  const i = ids.indexOf(id);
+  if (i < 0 || prefix.has(i) || !needs[i].every(n => prefix.has(n))) { valid = false; break; }
+  prefix.add(i);
+}
+if (valid) {
+  for (const i of prefix) placed.add(i);
+  panel.open = true;
+}
+render(valid ? 'Continued from your workbench model.' : '');
 panel.hidden = false;
+if (valid) {
+  panel.scrollIntoView();
+  panel.querySelector('summary')?.focus({preventScroll:true});
+}

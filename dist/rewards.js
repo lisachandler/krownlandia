@@ -49,8 +49,30 @@ export function installRewards({scene,colliders,pause,stillWater=()=>false,getHo
  function part(g,m,x,y,z,parent){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
  const gold=new T.MeshStandardMaterial({color:'#e6c36d',metalness:.7,roughness:.3}),navy=new T.MeshStandardMaterial({color:'#123c59'}),screen=new T.MeshStandardMaterial({color:'#75dce3',emissive:'#3ca3b5',emissiveIntensity:.4});
  const cafeBody=new T.MeshStandardMaterial({color:'#211b23',roughness:.6}),cafeTrim=new T.MeshStandardMaterial({color:'#b89259',metalness:.65,roughness:.35}),cafeScreen=new T.MeshStandardMaterial({color:'#ffd3e4',emissive:'#ed80b1',emissiveIntensity:.18,roughness:.4});
- for(const s of STATIONS){const g=new T.Group();g.name='Rewards kiosk · '+s.id;g.position.set(s.x,0,s.z);scene.add(g);const cafe=s.id==='cafe';part(new T.CylinderGeometry(.65,.75,.15,20),cafe?cafeTrim:gold,0,.12,0,g);part(new T.CylinderGeometry(.24,.36,1.3,12),cafe?cafeBody:navy,0,.78,0,g);part(new T.BoxGeometry(.95,.68,.2),cafe?cafeTrim:gold,0,1.54,0,g);part(new T.BoxGeometry(.78,.5,.23),cafe?cafeScreen:screen,0,1.54,0,g);
-   const c=document.createElement('canvas');c.width=768;c.height=160;const x=c.getContext('2d');x.fillStyle=s.id==='cafe'?'#211b23':'#123c59';x.fillRect(0,0,768,160);x.textAlign='center';x.fillStyle=s.id==='cafe'?'#ffb7d8':'#f9db87';x.font='bold 34px sans-serif';x.fillText('REWARDS STATION',384,60);x.fillStyle='#fff';x.font='30px sans-serif';x.fillText(s.name,384,115);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const board=part(new T.PlaneGeometry(s.id==='cafe'?1.35:3.4,s.id==='cafe'?.38:.7),new T.MeshStandardMaterial({map:tex,side:T.DoubleSide}),0,s.id==='cafe'?2.14:2.35,0,g);board.name='Rewards sign · '+s.id;colliders.push({x:s.x,z:s.z,r:.65});}
+ // Standard kiosks share four immutable frame shapes; local 40 m cells keep
+ // instance culling spatially bounded rather than grouping the entire park.
+ const frame=[
+  ['base',new T.CylinderGeometry(.65,.75,.15,20),gold,cafeTrim,.12],
+  ['stem',new T.CylinderGeometry(.24,.36,1.3,12),navy,cafeBody,.78],
+  ['case',new T.BoxGeometry(.95,.68,.2),gold,cafeTrim,1.54],
+  ['screen',new T.BoxGeometry(.78,.5,.23),screen,cafeScreen,1.54]
+ ];
+ const normalSign=new T.PlaneGeometry(3.4,.7),coffeeSign=new T.PlaneGeometry(1.35,.38);
+ const cells=new Map();
+ for(const s of STATIONS){const g=new T.Group();g.name='Rewards kiosk · '+s.id;g.position.set(s.x,0,s.z);scene.add(g);const cafe=s.id==='cafe';
+   if(cafe)for(const [,geometry,,material,y] of frame)part(geometry,material,0,y,0,g);
+   else{const cell=Math.floor((s.x+20)/40)+','+Math.floor((s.z+20)/40);if(!cells.has(cell))cells.set(cell,[]);cells.get(cell).push(s);}
+   const c=document.createElement('canvas');c.width=768;c.height=160;const x=c.getContext('2d');x.fillStyle=s.id==='cafe'?'#211b23':'#123c59';x.fillRect(0,0,768,160);x.textAlign='center';x.fillStyle=s.id==='cafe'?'#ffb7d8':'#f9db87';x.font='bold 34px sans-serif';x.fillText('REWARDS STATION',384,60);x.fillStyle='#fff';x.font='30px sans-serif';x.fillText(s.name,384,115);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const board=part(cafe?coffeeSign:normalSign,new T.MeshStandardMaterial({map:tex,side:T.DoubleSide}),0,s.id==='cafe'?2.14:2.35,0,g);board.name='Rewards sign · '+s.id;colliders.push({x:s.x,z:s.z,r:.65});}
+ const kioskFrames=new T.Group();kioskFrames.name='Rewards kiosk frames';scene.add(kioskFrames);
+ const transform=new T.Matrix4();
+ for(const [cell,stations] of cells){
+  for(const [name,geometry,material,,y] of frame){
+   const mesh=new T.InstancedMesh(geometry,material,stations.length);
+   mesh.name='Rewards frame '+cell+' '+name;mesh.castShadow=mesh.receiveShadow=true;
+   stations.forEach((s,i)=>mesh.setMatrixAt(i,transform.makeTranslation(s.x,y,s.z)));
+   mesh.computeBoundingBox();mesh.computeBoundingSphere();kioskFrames.add(mesh);
+  }
+ }
  function appendMealGuide(meal,body){
   const go=document.createElement('button');go.id='roastedMealGuide';const carried=meal.status==='carried';go.textContent=carried?'Find the container return':'Find my bowl at Roasted';go.onclick=()=>{target=carried?roastedReturnPoint():{x:0,z:-88,name:'Roasted food counter'};dialog.close();};body.append(go);
  }
@@ -141,6 +163,11 @@ export function installRewards({scene,colliders,pause,stillWater=()=>false,getHo
    $('#rewardTitle').textContent='Your park passport';
    const ready=STATIONS.filter(s=>{const status=model.status(s.id);return status.ready&&!status.claimed;});
    const total=document.createElement('p');total.id='readyTaskSummary';total.textContent=ready.length?ready.length+' task rewards ready · '+ready.reduce((sum,s)=>sum+s.task.points,0)+' points to collect at their stations':'No task rewards waiting. Explore a station’s task to earn your next reward.';body.append(total);
+   const paper=document.createElement('details');paper.id='passportPaperGuide';
+   const paperTitle=document.createElement('summary');paperTitle.textContent='Plan or print a passport';
+   const paperText=document.createElement('p');paperText.textContent='Review station tasks without 3D or changing your progress.';
+   const paperLink=document.createElement('a');paperLink.id='passportPaperGuideLink';paperLink.href='/reports/reward-passport-guide.html';paperLink.target='_blank';paperLink.rel='noopener';paperLink.textContent='Open the printable reward guide (new tab)';
+   paper.append(paperTitle,paperText,paperLink);body.append(paper);
    const filters=document.createElement('div');filters.className='passport-filters';filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter reward stations');
    for(const [value,label] of [['all','All stations'],['ready','Ready tasks'],['unvisited','Not visited']]){const filter=document.createElement('button');filter.id='passportFilter-'+value;filter.textContent=label;filter.setAttribute('aria-pressed',String(passportFilter===value));filter.onclick=()=>{passportFilter=value;render();document.querySelector('#passportFilter-'+value)?.focus();};filters.append(filter);}body.append(filters);
    const terms=normalizeSearch(search.value).split(' ').filter(Boolean);const stations=STATIONS.filter(s=>terms.every(term=>normalizeSearch(s.name+' '+s.task.label+' '+s.id).includes(term))).filter(s=>{const status=model.status(s.id);return passportFilter==='ready'?status.ready&&!status.claimed:passportFilter==='unvisited'?!status.arrived:true;});

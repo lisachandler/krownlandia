@@ -9,8 +9,21 @@ let seat=null,records=0;const camera=new T.PerspectiveCamera();camera.position.s
 const scene=new T.Scene(),colliders=[];
 const grove=installEldergrove({scene,camera,colliders,pause(){},getCurrentSeat:()=>seat,rewards:{state:()=>({done:[],claims:[],saved:true}),recordEldergrove(){records++}}});
 const n=id=>nodes.get('eldergrove'+id),click=id=>n('Craft-'+id).onclick();
+const model=scene.getObjectByName('Eldergrove practice plaque');
+const parts=['oval plaque','square plaque','leaf motif','branch motif'].map(name=>model.getObjectByName('Eldergrove '+name));
+const geometryIds=[];model.traverse(o=>{if(o.geometry)geometryIds.push(o.geometry.uuid)});
+const modelBounds=new T.Box3().setFromObject(model);
+assert(modelBounds.min.x>46.35&&modelBounds.max.x<47.25&&modelBounds.min.y>=.99-1e-5&&modelBounds.max.y<1.65&&modelBounds.min.z>116.45&&modelBounds.max.z<117.55);
+assert(!model.visible);
+const initialColliders=JSON.stringify(colliders);
+function checkPlaque(shape,motif){
+ assert.equal(model.visible,Boolean(shape));
+ assert.deepEqual(parts.map(o=>o.visible),[shape==='oval',shape==='square',motif==='leaf',motif==='branches']);
+ const ids=[];model.traverse(o=>{if(o.geometry)ids.push(o.geometry.uuid)});assert.deepEqual(ids,geometryIds);
+ assert.equal(JSON.stringify(colliders),initialColliders);
+}
 assert(grove.open());assert.equal(n('Craft').open,false);assert.equal(n('Craft').hidden,false);click('oval');assert.match(n('CraftStatus').textContent,/Step 1/);n('Craft').open=true;click('leaf');click('finish');assert.match(n('CraftStatus').textContent,/Step 1/);
-for(const shape of ['oval','square'])for(const motif of ['leaf','branches']){click(shape);assert.equal(n('Craft-'+shape).attrs['aria-pressed'],'true');click(motif);assert.equal(document.activeElement,n('Craft-finish'));click('finish');assert.match(n('CraftStatus').textContent,new RegExp('Finished: '+shape+' plaque with '+motif));const text=n('CraftStatus').textContent;click('oval');click('leaf');click('finish');assert.equal(n('CraftStatus').textContent,text);click('reset');assert.equal(document.activeElement,n('Craft-oval'));assert(n('CraftPreview').hidden);}
+for(const shape of ['oval','square'])for(const motif of ['leaf','branches']){click(shape);checkPlaque(shape,null);assert.equal(n('Craft-'+shape).attrs['aria-pressed'],'true');click(motif);checkPlaque(shape,motif);assert.equal(document.activeElement,n('Craft-finish'));click('finish');checkPlaque(shape,motif);assert.match(n('CraftStatus').textContent,new RegExp('Finished: '+shape+' plaque with '+motif));const text=n('CraftStatus').textContent;click('oval');click('leaf');click('finish');assert.equal(n('CraftStatus').textContent,text);click('reset');checkPlaque(null,null);assert.equal(document.activeElement,n('Craft-oval'));assert(n('CraftPreview').hidden);}
 click('square');n('Close').onclick();click('branches');assert.match(n('CraftStatus').textContent,/Step 2/);grove.open();assert.equal(n('Craft').open,false);n('Craft').open=true;camera.position.set(0,1.75,0);click('branches');assert.match(n('CraftStatus').textContent,/Step 2/);seat=grove.seats[2];click('branches');click('finish');assert.match(n('CraftStatus').textContent,/Finished/);assert.equal(records,0);assert.equal(grove.collection().length,0);
 n('Close').onclick();seat=grove.seats[0];grove.open();assert(n('Craft').hidden);n('Craft').open=true;click('reset');assert.match(n('CraftStatus').textContent,/Finished/);assert.equal(n('CraftStatus').attrs.role,'status');
 console.log('PASS four woodcraft designs, progression and repeat guards, focus, closed/collapsed/distant/wrong-topic guards, craft-bench access and unchanged discoveries/keepsakes. DOM simulation only.');

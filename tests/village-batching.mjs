@@ -67,6 +67,32 @@ new Function('T','enrich','finishGardens','batchStatic','installRewards','instal
 let ms=0;const frame=()=>next(ms+=16);frame();
 const a=window.krownlandia,root=a.scene.getObjectByName('Krownlandia residential villages');const expected=new Map([['b6aca0',46],['c9beb0',24],['a39b8c',6],['b9b1a2',9]]),found=[];root.traverse(o=>{if(o.isMesh&&expected.has(o.material.color?.getHexString()))found.push(o);});assert.equal(found.length,4);for(const mesh of found){assert(mesh.isInstancedMesh);assert.equal(mesh.count,expected.get(mesh.material.color.getHexString()));assert(mesh.castShadow&&mesh.receiveShadow);assert.equal(mesh.material.roughness,.8);}assert.equal(new Set(a.villages.homes.map(h=>h.furniture)).size,15);assert.equal(new Set(a.villages.homes.map(h=>h.porchGlow)).size,15);console.log('PASS: 85 Riverbend stone pieces in four instanced batches, original finish/shadow settings and independent home palettes and lantern materials');
 
+
+// All 15 homes keep the exact colored-box fixtures in one local draw batch each.
+const furnitureBatches=root.children.filter(o=>o.name.startsWith('Home colored furnishings · '));
+assert.equal(furnitureBatches.length,15);assert.equal(new Set(furnitureBatches.map(o=>o.geometry)).size,1);
+const pose=new Real.Matrix4(),pos=new Real.Vector3(),rot=new Real.Quaternion(),scale=new Real.Vector3();
+for(const h of a.villages.homes){
+ const batch=root.getObjectByName('Home colored furnishings · '+h.id),expected=[];
+ for(const side of [-1,1]){
+  const wx=h.x+side*2.9;
+  for(const edge of [-1,1])expected.push([wx+edge*.61,2.1,h.z+3.8,.25,1.42,.05]);
+  expected.push([wx,.98,h.z+4.4,1.7,.38,.5]);
+ }
+ expected.push([h.x,.17,h.z+4.65,1.65,.035,.75],[h.x+2.8,.66,h.z+6.1,2.1,.22,.75]);
+ for(const dx of [-.7,0,.7])expected.push([h.x+2.8+dx,1.09,h.z+5.85,.55,.35,.055]);
+ expected.push([h.x,.65,h.z-2.4,2.7,.4,.85],[h.x-2.7,.82,h.z-.3,1.45,.16,2.6],[h.x+2.8,.55,h.z+1.7,.7,.18,.7]);
+ assert(batch.isInstancedMesh&&batch.castShadow&&batch.receiveShadow&&batch.boundingBox&&batch.boundingSphere);
+ assert.equal(batch.material,h.furniture);assert.equal(batch.count,14);assert.equal(expected.length,14);
+ for(const [i,[x,y,z,w,height,d]] of expected.entries()){
+  batch.getMatrixAt(i,pose);pose.decompose(pos,rot,scale);
+  assert(pos.distanceTo(new Real.Vector3(x,y,z))<1e-5);assert(scale.distanceTo(new Real.Vector3(w,height,d))<1e-5);assert(rot.angleTo(new Real.Quaternion())<1e-5);
+ }
+ assert(batch.boundingBox.min.x>h.x-5&&batch.boundingBox.max.x<h.x+5&&batch.boundingBox.min.z>h.z-4&&batch.boundingBox.max.z<h.z+7);
+ assert.deepEqual(root.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&o.material===h.furniture).map(o=>o.name),['Home ceiling lamp · '+h.id]);
+}
+console.log('PASS: 210 colored home furnishings use 15 local batches with one shared geometry, all original transforms, shadows, bounds and individual palette materials.');
+
 // Count actual writes and collection reads using the production update method.
 let reads=0,items=[];
 const makeVillages=()=>globalThis.installVillages({

@@ -43,6 +43,35 @@ export function installEldergrove({scene,camera,colliders,pause,rewards,getCurre
  box(46,.15,118,4,.2,5,wood);box(46,3.4,118,4.8,.22,5.8,leaf);
  boxBatch('Woodcraft shelter posts',.14,3.4,.14,wood,[44,48].flatMap(x=>[115.5,120.5].map(z=>[x,1.7,z])),true);
  box(46,.9,117,2.5,.18,1.1,wood,true);boxBatch('Woodcraft table legs',.12,.8,.7,wood,[45,47].map(x=>[x,.4,117]));add(new T.CylinderGeometry(.35,.3,.22,12),gold,46,1.1,117);box(45.4,1.1,117,.5,.25,.3,wood);sign('WOODCRAFT',46,2.45,117,3.6);
+ // An optional display model fits on the unused right-hand end of the
+ // existing table; neither the old samples nor its collision bounds change.
+ const plaqueModel=new T.Group();plaqueModel.name='Eldergrove practice plaque';plaqueModel.position.set(46.73,.99,117);root.add(plaqueModel);
+ const plaqueWood=mat('#cc9d64'),inlay=mat('#4c6341');
+ function plaquePart(parent,name,geometry,material,x,y,z){
+  const mesh=new T.Mesh(geometry,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh;
+ }
+ plaquePart(plaqueModel,'Eldergrove plaque stand',new T.BoxGeometry(.49,.08,.30),wood,0,.04,0);
+ const square=plaquePart(plaqueModel,'Eldergrove square plaque',new T.BoxGeometry(.50,.50,.07),plaqueWood,0,.33,0);
+ const oval=plaquePart(plaqueModel,'Eldergrove oval plaque',new T.CylinderGeometry(.28,.28,.07,32),plaqueWood,0,.34,0);
+ oval.rotation.x=Math.PI/2;oval.scale.x=.86;
+ // Flat raised inlays use simple original stylized motifs, not carving instructions.
+ const leafMark=new T.Group();leafMark.name='Eldergrove leaf motif';plaqueModel.add(leafMark);
+ const leafOutline=new T.Shape();leafOutline.moveTo(-.12,-.13);leafOutline.quadraticCurveTo(-.18,.08,.13,.17);leafOutline.quadraticCurveTo(.20,-.09,-.12,-.13);
+ plaquePart(leafMark,'Leaf inlay',new T.ShapeGeometry(leafOutline),inlay,0,.33,.037);
+ function stroke(parent,name,ax,ay,bx,by,material,width=.018){
+  const length=Math.hypot(bx-ax,by-ay),mesh=plaquePart(parent,name,new T.BoxGeometry(width,length,.009),material,(ax+bx)/2,.33+(ay+by)/2,.041);
+  mesh.rotation.z=-Math.atan2(bx-ax,by-ay);
+ }
+ stroke(leafMark,'Leaf vein',-.11,-.12,.10,.12,plaqueWood,.012);
+ const branchMark=new T.Group();branchMark.name='Eldergrove branch motif';plaqueModel.add(branchMark);
+ stroke(branchMark,'Branch stem',-.08,-.17,.07,.14,inlay);
+ stroke(branchMark,'Branch left twig',-.015,-.03,-.15,.08,inlay);
+ stroke(branchMark,'Branch right twig',.026,.05,.15,.11,inlay);
+ stroke(branchMark,'Branch tip',.05,.09,.005,.18,inlay);
+ function showPlaque(shape,motif){
+  plaqueModel.visible=Boolean(shape);square.visible=shape==='square';oval.visible=shape==='oval';
+  leafMark.visible=Boolean(shape)&&motif==='leaf';branchMark.visible=Boolean(shape)&&motif==='branches';
+ }
  const stems=[],herbs=[[],[]];
  for(const x of [25,28]){
   box(x,.45,125,2,.7,1.6,wood,true);
@@ -70,7 +99,7 @@ export function installEldergrove({scene,camera,colliders,pause,rewards,getCurre
  const css=document.createElement('link');css.rel='stylesheet';css.href='eldergrove.css';document.head.append(css);
  const seatTopic=()=>{const i=seats.indexOf(getCurrentSeat());return i<0?-1:i===2?1:0;};
  const canAct=()=>dialog.open&&(nearest()===active||seatTopic()===active);
- const craft=createEldergroveCraft(()=>active===1&&canAct());dialog.append(craft);
+ const craft=createEldergroveCraft(()=>active===1&&canAct(),showPlaque);dialog.append(craft);
  const story=document.createElement('details');story.id='eldergroveBenchStory';
  const storyTitle=document.createElement('summary');storyTitle.textContent='A story to pass along';
  const fiction=document.createElement('p');fiction.id='eldergroveBenchFiction';fiction.textContent='At dusk, two walkers reached the Great Elder Tree with a carved leaf between them. One set it on the bench to mark the end of the walk. The other moved it to the empty seat beside them. “That’s where our next storyteller can sit,” they said.';
@@ -90,10 +119,10 @@ export function installEldergrove({scene,camera,colliders,pause,rewards,getCurre
 }
 
 // Decorative design practice inspired by Eldergrove woodcraft; not tool-use instruction.
-export function createEldergroveCraft(canUse){
+export function createEldergroveCraft(canUse,showPlaque=()=>{}){
  const panel=document.createElement('details');panel.id='eldergroveCraft';
  const summary=document.createElement('summary');summary.textContent='Woodcraft practice · design a plaque';
- const note=document.createElement('p');note.textContent='Eldergrove’s wooden decorative objects inspire this prototype activity. Choose a plaque and a forest motif. This is design practice, not carving instructions. Your design lasts until reload; no points or saved keepsakes are added.';
+ const note=document.createElement('p');note.textContent='Eldergrove’s wooden decorative objects inspire this prototype activity. Choose a plaque and a forest motif. This is design practice, not carving instructions. Close this panel to see the design on the shelter table. Your design lasts until reload; no points or saved keepsakes are added.';
  const preview=document.createElement('div');preview.id='eldergroveCraftPreview';preview.setAttribute('aria-hidden','true');
  const status=document.createElement('p');status.id='eldergroveCraftStatus';status.setAttribute('role','status');
  const controls=document.createElement('div');let shape=null,motif=null,finished=false;
@@ -102,7 +131,7 @@ export function createEldergroveCraft(canUse){
  for(const id of ['leaf','branches'])add(id,id==='leaf'?'Leaf motif':'Branch motif',()=>{motif=id;render();buttons.finish.focus();});
  add('finish','Finish design',()=>{finished=true;render();buttons.reset.focus();});
  add('reset','Start another design',()=>{shape=motif=null;finished=false;render();buttons.oval.focus();});
- function render(){preview.hidden=!shape;preview.className='woodPlaque '+(shape||'');preview.textContent=motif==='leaf'?'Leaf':motif==='branches'?'Branches':'Choose a motif';
+ function render(){showPlaque(shape,motif);preview.hidden=!shape;preview.className='woodPlaque '+(shape||'');preview.textContent=motif==='leaf'?'Leaf':motif==='branches'?'Branches':'Choose a motif';
   status.textContent=finished?'Finished: '+shape+' plaque with '+motif+' motif. This practice design is not a saved keepsake.':!shape?'Step 1 of 2: choose an oval or square plaque.':!motif?'Step 2 of 2: choose a leaf or branch motif.':'Ready: '+shape+' plaque with '+motif+' motif. Finish or change your design.';
   for(const id of ['oval','square']){buttons[id].disabled=finished;buttons[id].setAttribute('aria-pressed',String(shape===id));}
   for(const id of ['leaf','branches']){buttons[id].disabled=finished||!shape;buttons[id].setAttribute('aria-pressed',String(motif===id));}

@@ -7,7 +7,7 @@ const pines = readFileSync(new URL('../dist/whispering-pines.js', import.meta.ur
 assert.match(craft, /id="whispering-pines"[\s\S]*Try it on paper:[\s\S]*<details id="inlay-practice" hidden>/);
 assert.match(craft, /@media print[^\n]+#inlay-practice(?:,#[\w-]+)*\{display:none\}/);
 assert.match(craft, /type="module" src="pinewood-inlay.js"/);
-assert.match(shelf, /href="village-craft-guide.html"[^\n]+pinewood inlay/);
+assert.match(shelf, /href="village-craft-guide.html#whispering-pines"[^\n]+pinewood inlay/);
 assert.match(pines, /craftGuide='\/reports\/village-craft-guide.html'/);
 
 const make = () => ({

@@ -10,6 +10,30 @@ let discoveries=0,seat=null;
 const scene=new T.Scene(),colliders=[];
 const river=installRiverbend({scene,camera,colliders,pause(){},rewards:{state:()=>({claims:[],done:[],saved:true}),completeRiverbend(){discoveries++}},getCurrentSeat:()=>seat});
 const root=scene.getObjectByName('Riverbend riverside preview');
+const model=root.getObjectByName('Riverbend practice pottery'),sample=root.getObjectByName('Riverbend pottery display sample');
+assert(model&&!model.visible&&sample.visible);
+assert.deepEqual(model.position.toArray(),[-40.2,1.9,131.7]);
+const potteryMeshes=[];model.traverse(o=>{if(o.isMesh)potteryMeshes.push(o);});
+const geometryIds=potteryMeshes.map(o=>o.geometry.id);
+model.updateWorldMatrix(true,true);
+for(const shape of ['bowl','vase']){
+ const group=model.getObjectByName('Riverbend practice '+shape);
+ const bounds=new T.Box3().setFromObject(group);
+ assert(bounds.min.y>=1.899&&bounds.max.y<=2.52);
+ assert(bounds.min.x>=-40.55&&bounds.max.x<=-39.85);
+ assert(bounds.min.z>=131.35&&bounds.max.z<=132.05);
+}
+assert(colliders.some(c=>c.x===-41&&c.z===131.7&&c.w===1.75&&c.d===.75));
+function expectPottery(shape='',pattern=''){
+ assert.equal(model.visible,Boolean(shape));assert.equal(sample.visible,!shape);
+ for(const id of ['bowl','vase']){
+  assert.equal(model.getObjectByName('Riverbend practice '+id).visible,id===shape);
+  for(const mark of ['waves','dots'])assert.equal(model.getObjectByName('Riverbend '+id+' '+mark).visible,id===shape&&mark===pattern);
+ }
+ const current=[];model.traverse(o=>{if(o.isMesh)current.push(o.geometry.id);});
+ assert.deepEqual(current,geometryIds,'no geometry allocated during practice');
+}
+expectPottery();
 const posts=root.getObjectByName('Riverbend rail posts');
 const stations=[...Array.from({length:20},(_,i)=>132+2*i),174];
 assert(posts.isInstancedMesh&&posts.castShadow&&posts.receiveShadow);
@@ -45,8 +69,8 @@ study.open=true;$('Close').onclick();assert(river.open());assert(!study.open);
 assert.equal(discoveries,0);click('bowl');assert.match($('CraftStatus').textContent,/Step 1/);
 $('Craft').open=true;click('waves');click('finish');assert.match($('CraftStatus').textContent,/Step 1/);
 for(const shape of ['bowl','vase'])for(const pattern of ['waves','dots']){
- click(shape);assert.equal($('Craft-'+shape).attrs['aria-pressed'],'true');assert.match($('CraftStatus').textContent,/Step 2/);
- click(pattern);assert.equal(potteryLink.href,potteryBase+'-'+shape+'-'+pattern);assert.equal($('Craft-finish').disabled,false);assert($('Vessel').className.includes(pattern));click('finish');assert.match($('CraftStatus').textContent,new RegExp('Finished: your '+shape));
+ click(shape);expectPottery(shape);assert.equal($('Craft-'+shape).attrs['aria-pressed'],'true');assert.match($('CraftStatus').textContent,/Step 2/);
+ click(pattern);expectPottery(shape,pattern);assert.equal(potteryLink.href,potteryBase+'-'+shape+'-'+pattern);assert.equal($('Craft-finish').disabled,false);assert($('Vessel').className.includes(pattern));click('finish');expectPottery(shape,pattern);assert.match($('CraftStatus').textContent,new RegExp('Finished: your '+shape));
  const finished=$('CraftStatus').textContent;click('bowl');click('dots');click('finish');assert.equal($('CraftStatus').textContent,finished);
  assert.equal(document.activeElement,$('Craft-revise'));
  $('Craft').open=false;click('revise');assert.equal($('CraftStatus').textContent,finished);
@@ -57,13 +81,14 @@ for(const shape of ['bowl','vase'])for(const pattern of ['waves','dots']){
  assert.equal($('Craft-'+pattern).attrs['aria-pressed'],'true');
  click('finish');assert.match($('CraftStatus').textContent,/Finished/);
 
- click('reset');assert.equal(potteryLink.href,potteryBase);assert.equal(document.activeElement,$('Craft-bowl'));assert($('Vessel').hidden);
+ click('reset');expectPottery();assert.equal(potteryLink.href,potteryBase);assert.equal(document.activeElement,$('Craft-bowl'));assert($('Vessel').hidden);
 }
-click('vase');$('Close').onclick();click('waves');assert.match($('CraftStatus').textContent,/Step 2/);
+click('vase');expectPottery('vase');$('Close').onclick();expectPottery('vase');click('waves');assert.match($('CraftStatus').textContent,/Step 2/);
 river.open();assert.equal($('Craft').open,false);$('Craft').open=true;camera.position.set(0,1.75,0);click('waves');assert.match($('CraftStatus').textContent,/Step 2/);
-seat=river.seats[0];click('waves');click('finish');assert.match($('CraftStatus').textContent,/Finished: your vase with river waves/);
+seat=river.seats[0];click('waves');click('finish');expectPottery('vase','waves');assert.match($('CraftStatus').textContent,/Finished: your vase with river waves/);
 assert.equal(discoveries,0,'practice does not alter discovery eligibility');
 assert.equal($('CraftStatus').attrs.role,'status');assert.equal($('Vessel').attrs['aria-hidden'],'true');
+console.log('PASS: tabletop display stays within its original footprint; all four designs, finish, reset and closed-panel preview reuse existing geometry.');
 console.log('PASS: four pottery designs, step guards, finish/restart, focus target, collapsed reopen, closed/distant guards, seated use and unchanged discovery eligibility. DOM simulation only.');
 
 // Basket practice is independent of pottery/rewards.
@@ -73,11 +98,17 @@ const basketLink=basket('Guide'), basketBase='/reports/village-craft-guide.html#
 assert.equal(basketLink.href,basketBase);assert.equal(basketLink.target,'_blank');assert.equal(basketLink.rel,'noopener');
 assert.equal(basket('').open,false);bclick('light');assert.match(basket('Status').textContent,/Bands 0/);
 basket('').open=true;bclick('arched');bclick('Finish');assert.match(basket('Status').textContent,/Bands 0/);
+const basketModel=root.getObjectByName('Riverbend practice basket'),basketSample=root.getObjectByName('Riverbend basket display sample');
+assert(!basketModel.visible&&basketSample.visible);
+const basketParts=Array.from({length:4},(_,i)=>basketModel.getObjectByName('Riverbend basket band '+(i+1)));
+const basketGeometry=basketModel.children.map(o=>o.geometry.id);
+const basketBounds=new T.Box3().setFromObject(basketModel);
+assert(basketBounds.min.x>=-41.36&&basketBounds.max.x<=-40.64&&basketBounds.min.y>=1.899&&basketBounds.max.y<=2.56&&basketBounds.min.z>=131.35&&basketBounds.max.z<=132.05);
 for(let n=0;n<16;n++)for(const handle of ['arched','low']){
  const bands=Array.from({length:4},(_,i)=>n&(1<<i)?'dark':'light');
- bands.forEach(bclick);assert.equal(document.activeElement,basket('arched'));
+ bands.forEach((color,i)=>{bclick(color);assert(basketModel.visible&&!basketSample.visible);assert.equal(basketParts.filter(o=>o.visible).length,i+1);assert.equal(basketParts[i].material.color.getHexString(),color==='light'?'d8b77a':'805032');});assert.equal(document.activeElement,basket('arched'));
  bclick('dark');assert.equal(basket('Preview').children.length,4,'fifth band ignored');
- bclick(handle);assert.equal(document.activeElement,basket('Finish'));
+ bclick(handle);for(const id of ['arched','low'])assert.equal(basketModel.getObjectByName('Riverbend basket '+id+' handle').visible,id===handle);assert.equal(document.activeElement,basket('Finish'));
  assert.equal(basket(handle).attrs['aria-pressed'],'true');bclick('Finish');
  assert.equal(basketLink.href,basketBase+'-'+bands.map(color=>color[0]).join('')+'-'+handle);
  assert.equal(document.activeElement,basket('Reset'));assert.match(basket('Status').textContent,new RegExp('Finished basket with a '+handle));
@@ -89,11 +120,11 @@ for(let n=0;n<16;n++)for(const handle of ['arched','low']){
  assert(basket('Edits').open);assert(!basket('Finish').disabled);
  assert.equal(basket(handle).attrs['aria-pressed'],'true');
  const revised=[...bands];revised[1]=revised[1]==='light'?'dark':'light';
- bclick('Edit1');assert(basket('Status').textContent.includes(revised.join(', ')));
+ bclick('Edit1');assert.equal(basketParts[1].material.color.getHexString(),revised[1]==='light'?'d8b77a':'805032');assert(basket('Status').textContent.includes(revised.join(', ')));
  assert(basket('Status').textContent.includes(handle+' handle'));
  bclick('Finish');assert.match(basket('Status').textContent,/Finished basket/);
  assert.equal(basketLink.href,basketBase+'-'+revised.map(color=>color[0]).join('')+'-'+handle);
- bclick('Reset');assert.equal(basketLink.href,basketBase);assert.equal(document.activeElement,basket('light'));assert(basket('Preview').hidden);
+ bclick('Reset');assert.equal(basketLink.href,basketBase);assert.equal(document.activeElement,basket('light'));assert(basket('Preview').hidden);assert(!basketModel.visible&&basketSample.visible);assert.deepEqual(basketModel.children.map(o=>o.geometry.id),basketGeometry);
 }
 for(let i=0;i<4;i++)bclick('light');bclick('low');bclick('Undo');assert.equal(basket('Finish').disabled,true);assert.equal(basket('low').attrs['aria-pressed'],'false');assert.equal(document.activeElement,basket('light'));
 bclick('dark');assert.match(basket('Status').textContent,/Choose a handle/);bclick('arched');bclick('Finish');
