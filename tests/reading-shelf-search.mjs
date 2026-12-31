@@ -28,7 +28,7 @@ search.hidden=true;search.open=false;
 await import('../dist/reports/reading-shelf.js');
 const rows=groups.flatMap(x=>x.list);
 const visible=()=>rows.filter(x=>!x.hidden).map(x=>x.name);
-assert.equal(visible().length,66);assert(!search.hidden&&!search.open);assert.equal(status.textContent,'');
+assert.equal(visible().length,67);assert(!search.hidden&&!search.open);assert.equal(status.textContent,'');
 search.open=true;search.fire('toggle');
 function type(value,opts={}){query.value=value;query.focus();query.fire('input',opts);}
 type('transformer cart');assert.deepEqual(visible(),['Build a model delivery cart']);
@@ -51,6 +51,7 @@ type('history garden origins');assert.deepEqual(visible(),['Making of Krownlandi
 type('architects parade');assert.deepEqual(visible(),['Architects Day: Design a welcome']);
 type('baseball');assert.deepEqual(visible(),['Choose the throw']);
 for(const [query,matches] of [
+ ['Dog Park',['Design a dog park walk']],
  ['Concert Hall',['Rhythm Sampler']],
  ['museum new clue',['Labels for an imaginary house museum']],
  ['BASEBALL stadium',['Choose the throw']],
@@ -87,12 +88,12 @@ const deepLinks=[...nodeByFile.keys()].filter(path=>path.includes('#'));
 assert.equal(deepLinks.length,22);
 for(const link of deepLinks){const [file,anchor]=link.split('#');assert(readFileSync('dist/reports/'+file,'utf8').includes('id="'+anchor+'"'),link);}
 type('eldergrove timber');assert.deepEqual(visible(),['Eldergrove Discovery Walk']);
-clear.fire('click');assert.equal(query.value,'');assert.equal(status.textContent,'');assert.equal(visible().length,66);
+clear.fire('click');assert.equal(query.value,'');assert.equal(status.textContent,'');assert.equal(visible().length,67);
 type('imaginary');
 assert(visible().length>1);assert.equal(status.textContent,visible().length+' matches.');
 type('unmatched');
 assert.equal(visible().length,0);assert(groups.every(g=>g.parentElement.hidden&&g.section.hidden));assert.match(status.textContent,/No matches/);
 search.open=false;search.fire('toggle');
-assert.equal(visible().length,66);assert(groups.every(g=>!g.parentElement.hidden&&!g.section.hidden));assert.equal(query.value,'');
+assert.equal(visible().length,67);assert(groups.every(g=>!g.parentElement.hidden&&!g.section.hidden));assert.equal(query.value,'');
 assert.match(page,/@media print\{[^}]+\}main>section\[hidden\]\{display:block\}main>section li\[hidden\]\{display:list-item\}/);
 console.log('PASS: optional shelf filter keeps reading order and no-script content; partial/multiple terms, status, composition, focus, clearing and closing work without storage or network.');

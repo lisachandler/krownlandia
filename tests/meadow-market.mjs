@@ -60,3 +60,54 @@ press('weaveMarketCheck');assert.match(result.textContent,/Fill all three market
 assert.equal(nodes.get('weavingStatus').textContent,finishedSampler);
 assert.equal(writes,0);
 console.log('PASS loom comparison from the table and directory, row-specific results, reset, inactive guards and no storage writes');
+
+// Both links reflect the same live drafts; partial/finished/reset operations stay independent.
+const marketLink=nodes.get('marketPaper'),loomLink=nodes.get('weavePaper');
+assert.equal(marketLink.href,'/reports/village-craft-guide.html#meadowbrook-market-draft-empty-rggrgg');
+press('market-apples');
+assert.equal(loomLink.href,'/reports/village-craft-guide.html#meadowbrook-draft-a-rggrgg');
+press('market-carrots');press('market-greens');press('marketFinish');
+assert.equal(marketLink.href,'/reports/village-craft-guide.html#meadowbrook-market-draft-acg-rggrgg');
+press('weaveRestart');assert.match(marketLink.href,/-draft-acg-empty$/);
+press('marketReset');assert.equal(marketLink.href,'/reports/village-craft-guide.html#meadowbrook-market');
+assert.equal(loomLink.href,'/reports/village-craft-guide.html#meadowbrook');
+assert.equal(writes,0);
+console.log('PASS: live paired market/loom handoffs update through finish and independent reset.');
+
+// The actual scene uses separate fixed-shape batches per basket, without allocating
+// new geometry on an edit or adding an obstacle to any of the three trays.
+const types=['Apples','Carrots','Leafy greens'],ids=['apples','carrots','greens'];
+const groups=Array.from({length:3},(_,i)=>types.map(type=>scene.getObjectByName('Meadowbrook basket '+(i+1)+' '+type)));
+const basketsModels=Array.from({length:3},(_,i)=>scene.getObjectByName('Meadowbrook market basket '+(i+1)));
+assert(basketsModels.every(b=>b.geometry===basketsModels[0].geometry));
+for(const [i,slot] of groups.entries()){
+ const x=-24+(i-1)*.58;
+ const baseBounds=new T.Box3().setFromObject(basketsModels[i]);
+ assert(baseBounds.min.x>=x-.251&&baseBounds.max.x<=x+.251&&baseBounds.min.z>=89.674&&baseBounds.max.z<=90.326);
+ for(const [j,group] of slot.entries()){
+  assert(group.children.length===2&&group.children.every(m=>m.isInstancedMesh&&m.castShadow&&m.receiveShadow));
+  assert.equal(group.children[0].geometry.type,j===1?'ConeGeometry':'SphereGeometry');
+  assert.equal(group.children[0].count,j===2?9:3);
+  assert(group.children.every((m,k)=>m.geometry===groups[0][j].children[k].geometry));
+  const box=new T.Box3().setFromObject(group);
+  assert(box.min.x>=x-.251&&box.max.x<=x+.251,'within basket width: '+group.name);
+  assert(box.min.z>=89.674&&box.max.z<=90.326,'within basket depth: '+group.name);
+  assert(box.min.y>=1.078&&box.max.y<=1.37,'within tabletop height: '+group.name+' '+box.min.y+' '+box.max.y);
+ }
+}
+const meshIds=groups.flat(2).flatMap(g=>g.children.map(m=>[m.id,m.geometry.id,m.material.id]));
+const activeModels=()=>groups.map(slot=>slot.map(g=>g.visible));
+const expectedModels=choices=>[0,1,2].map(i=>types.map((_,j)=>choices[i]===j));
+for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++){
+ const chosen=[a,b,c];
+ assert.deepEqual(activeModels(),expectedModels([]));
+ chosen.forEach((j,i)=>{press('market-'+ids[j]);assert.deepEqual(activeModels(),expectedModels(chosen.slice(0,i+1)));});
+ press('marketUndo');assert.deepEqual(activeModels(),expectedModels(chosen.slice(0,2)));
+ press('market-'+ids[c]);press('marketFinish');
+ assert.deepEqual(activeModels(),expectedModels(chosen));
+ assert.deepEqual(groups.flat(2).flatMap(g=>g.children.map(m=>[m.id,m.geometry.id,m.material.id])),meshIds);
+ press('marketReset');
+}
+assert.deepEqual(activeModels(),expectedModels([]));
+assert.equal(writes,0);
+console.log('PASS: all 27 market arrangements, distinct recognizable shape geometry, basket bounds, independent visibility, undo/reset and geometry reuse.');

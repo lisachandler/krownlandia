@@ -11,21 +11,41 @@ let seat=null,waterCalls=0,guide=null;
 globalThis.document.querySelector=()=>element('nav');
 const {installFoodGuide}=await import('../dist/food-guide.js');
 const food=installFoodGuide({pause(){},guideTo(){},lounges:{spots:[]}});
-const garden=installProduceGarden({scene:new T.Scene(),camera,colliders:[],pause(){},getCurrentSeat:()=>seat,getRoastedCounter:()=>food.places().find(p=>p.id==="roasted"),rewards:{guideToPoint:p=>guide=p,state:()=>({done:waterCalls?['produce-water']:[],claims:[],saved:true}),completeProduce(){waterCalls++;}}});
+const scene=new T.Scene(),colliders=[];
+const garden=installProduceGarden({scene,camera,colliders,pause(){},getCurrentSeat:()=>seat,getRoastedCounter:()=>food.places().find(p=>p.id==="roasted"),rewards:{guideToPoint:p=>guide=p,state:()=>({done:waterCalls?['produce-water']:[],claims:[],saved:true}),completeProduce(){waterCalls++;}}});
 const node=id=>nodes.get(id),press=id=>node('plot'+id).onclick();
 const layout=()=>[0,1,2].map(i=>node('plotBed'+i).textContent).join('/');
 const first='Carrots/Tomatoes/Leafy greens';
+const names=first.split('/'),models=names.map(name=>scene.getObjectByName('Practice plot '+name));
+assert(models.every(m=>m?.isGroup));
+assert.equal(colliders.length,8,'the tabletop model adds no obstacle');
+const meshIds=models.flatMap(m=>m.children.map(o=>[o.id,o.geometry.id]));
+function modelLayout(){
+ const sorted=[...models].sort((a,b)=>a.position.x-b.position.x);
+ assert.deepEqual(sorted.map(m=>m.position.x),[-38,-37,-36]);
+ for(const m of sorted){
+  const bounds=new T.Box3().setFromObject(m);
+  assert(bounds.min.x>=m.position.x-.271&&bounds.max.x<=m.position.x+.271);
+  assert(bounds.min.y>=1.174&&bounds.max.y<1.65);
+  assert(bounds.min.z>=51.345-1e-5&&bounds.max.z<=51.615+1e-5);
+  assert(m.children.every(o=>o.castShadow&&o.receiveShadow));
+ }
+ assert.deepEqual(models.flatMap(m=>m.children.map(o=>[o.id,o.geometry.id])),meshIds);
+ return sorted.map(m=>m.name.replace('Practice plot ','')).join('/');
+}
+assert.equal(modelLayout(),first);
 assert(garden.open());press('Left');assert.equal(layout(),first);
 node('plotPlanner').open=true;
-const seen=new Set();for(let i=0;i<6;i++){seen.add(layout());press(i%2?'Right':'Left');}
+const seen=new Set();for(let i=0;i<6;i++){seen.add(layout());assert.equal(modelLayout(),layout());press(i%2?'Right':'Left');}
 assert.equal(seen.size,6);assert.equal(layout(),first);
 press('Rotate');assert.equal(layout(),'Leafy greens/Carrots/Tomatoes');assert(node('plotStatus').textContent.includes('Leafy greens, Carrots, Tomatoes'));
 press('Rotate');press('Rotate');assert.equal(layout(),first);
 camera.position.set(0,1.75,0);press('Left');assert.equal(layout(),first);
 for(seat of garden.seats){press('Left');assert.notEqual(layout(),first);press('Reset');assert.equal(layout(),first);}
-press('Right');node('produceClose').onclick();press('Left');assert.equal(layout(),'Carrots/Leafy greens/Tomatoes');
-assert(garden.open());assert.equal(node('plotPlanner').open,false);assert.equal(layout(),first);assert.equal(waterCalls,0);
+press('Right');node('produceClose').onclick();press('Left');assert.equal(layout(),'Carrots/Leafy greens/Tomatoes');assert.equal(modelLayout(),layout());
+assert(garden.open());assert.equal(node('plotPlanner').open,false);assert.equal(layout(),first);assert.equal(modelLayout(),first);assert.equal(waterCalls,0);
 seat=null;camera.position.set(-37,1.75,53);node('produceWater').onclick();node('produceWater').onclick();assert.equal(waterCalls,1);
+console.log('PASS: all six tabletop crop layouts match text, model bounds, independent meshes, shadow flags, original obstacles, close/reopen and reset.');
 console.log('PASS: six layouts, rotation cycle, status text, reset, both seats, closed/collapsed/distant guards and independent one-time watering.');
 
 const walk=()=>node('produceVisitRoasted').onclick();

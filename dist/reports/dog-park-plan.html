@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krownlandia · Design a dog park walk</title>
+<style>
+:root{color-scheme:light;background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
+body{margin:0}main{max-width:44rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.25}a{color:#055576;text-underline-offset:.2em}
+section{border-top:1px solid #a7a394;margin-top:1.4rem;padding-top:.6rem}
+summary{cursor:pointer;font-weight:700;padding:.5rem 0}label{display:block;font-weight:600;margin-top:.6rem}
+select,button{font:inherit;min-height:2.75rem;max-width:100%;margin-bottom:.3rem}button{padding:.25rem .8rem;margin-top:.65rem}
+:focus-visible{outline:3px solid #945312;outline-offset:3px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}caption{text-align:left;margin-bottom:.5rem}td{border:1px solid #827c70;padding:.6rem .35rem;text-align:center;overflow-wrap:break-word}td[data-route]{background:#dbe8cf}td[data-closed]{background:#f4ded1}td[data-yard]{background:#e5e0d4}
+small{display:block;font-weight:600}#route-status{padding:.6rem .8rem;background:#e6eee1;border-left:4px solid #476848}
+@media print{:root{background:white;color:black}main{padding:0}#route-practice,footer{display:none}}
+</style>
+</head>
+<body><main>
+<h1>Design a dog park walk</h1>
+<p>Imagine drawing a small walking loop for a visitor and their dog. Where could they pause, and how could a route change if a path were closed?</p>
+<p>Inspired by the historical Dog Park entry credited to @johnsonlaz (page 11). The open practice garden east of the Library of Alexandria has a prototype loop and two rest benches. Search Dog Park in the Park map. The diagram and path closures below are imaginary, not live closures, real-world directions or animal-care guidance.</p>
+<section aria-labelledby="layout"><h2 id="layout">Read the sketch</h2>
+<p>The eight outer cells form a loop of step-free paths in this imaginary plan. One move between neighboring cells takes one unit. The central yard is separate; do not cross it. Two corner rest spots have seats beside the path.</p>
+<table><caption>Walking loop sketch · north is at the top</caption><tbody>
+<tr><td id="nw">Northwest rest<small></small></td><td id="n">North path<small></small></td><td id="ne">Northeast rest<small></small></td></tr>
+<tr><td id="w">West path<small></small></td><td data-yard>Open yard<small>Not a path</small></td><td id="e">East path<small></small></td></tr>
+<tr><td id="sw">Southwest path<small></small></td><td id="s">Gate<small></small></td><td id="se">Southeast path<small></small></td></tr>
+</tbody></table>
+<p>On paper or aloud, start at the gate. Trace a route to the northwest rest, then trace a route to the northeast rest. Count the moves. For a return trip, retrace your steps.</p>
+<p>Now imagine the west path is closed. Choose a reachable rest spot and explain what changes if the visitor still wants the northwest rest.</p>
+<details><summary>Read a worked comparison</summary><p>With paths open, either rest is three moves from the gate. With the west path closed, northeast is still three moves away via the east path. Northwest is five moves away via northeast and the north path. Both remain reachable without crossing the yard; the shorter return trip is six moves instead of ten.</p></details>
+</section>
+<section aria-labelledby="revise"><h2 id="revise">Revise the walk</h2>
+<p>Try a different closure and compare both rest spots, or imagine both side paths closed. What would a clear sign at the gate say?</p>
+<details id="route-practice" hidden>
+<summary>Try the route planner</summary>
+<label for="rest-choice">Rest spot</label>
+<select id="rest-choice"><option value="nw">Northwest rest</option><option value="ne">Northeast rest</option></select>
+<label for="path-choice">Path availability</label>
+<select id="path-choice"><option value="open">All paths open</option><option value="west">West path closed</option><option value="east">East path closed</option><option value="both">Both side paths closed</option></select>
+<p id="route-status" role="status" aria-atomic="true"></p>
+<button id="route-reset" type="button">Reset sketch</button>
+</details>
+<details><summary>Read an example gate sign</summary><p>“Both side paths are closed today. Neither rest spot is reachable from the gate. Please return another time.” If only one path is closed, name the open route and give the distance to each rest spot instead.</p></details>
+<p>The planner is optional and does not save choices, award points or record a visit.</p>
+</section>
+<footer><p><a href="og-walks-studio.html">OG Walks studio</a> · <a href="reading-shelf.html">Return to the Reading Shelf</a> · <a href="../">Return to Krownlandia Gateway</a></p></footer>
+</main><script type="module" src="dog-park-plan.js"></script></body></html>

@@ -6,7 +6,7 @@ export function enrichCourtyard({scene,stone,trim,gold,navy,colliders}){
  const plants=new T.MeshStandardMaterial({color:'#487744',roughness:.85});
  const petals=new T.MeshStandardMaterial({color:'#fff2dd',roughness:.65,side:T.DoubleSide});
  const waterLight=new T.MeshStandardMaterial({color:'#e6c87f',emissive:'#ffc774',emissiveIntensity:.1});
- const object=new T.Object3D(),flowerData=[],leafData=[],lit=[];
+ const object=new T.Object3D(),flowerGroups=new Map(),lit=[];
  let seed=737;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  function add(geometry,material,x,y,z){const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;root.add(m);return m;}
  function block(x,y,z,w,h,d,m){return add(new T.BoxGeometry(w,h,d),m,x,y,z);}
@@ -27,28 +27,38 @@ export function enrichCourtyard({scene,stone,trim,gold,navy,colliders}){
  }
  radial('Plaza inlay spokes',new T.BoxGeometry(.025,.012,5.45),trim,32,10.7,.127,Math.PI/2);
  radial('Fountain coping blocks',new T.BoxGeometry(.81,.17,.48),stone,48,6.6,.71,Math.PI/2);
+ // Individual planting areas keep their own culling bounds and original global color order.
+ let flowerIndex=0;
+ function addFlower(key,flower){
+  if(!flowerGroups.has(key))flowerGroups.set(key,[]);
+  flowerGroups.get(key).push({...flower,index:flowerIndex++});
+ }
  // Turned stone urns frame the walk without narrowing the central passage.
  const profile=[[.45,0],[.5,.1],[.35,.2],[.24,.45],[.3,.7],[.62,.95],[.72,1.3],[.76,1.4]].map(p=>new T.Vector2(...p));
  for(const x of [-5.7,5.7])for(const z of [21,-20]){
   block(x,.22,z,1.25,.4,1.25,trim);add(new T.LatheGeometry(profile,24),stone,x,.42,z);
   ring(x,1.81,z,.75,.045,gold);colliders.push({x,z,r:.95});
-  for(let i=0;i<24;i++){const a=random()*Math.PI*2,r=Math.sqrt(random())*.64;flowerData.push({x:x+Math.cos(a)*r,y:1.85+random()*.35,z:z+Math.sin(a)*r,scale:.16+random()*.08,a});}
+  for(let i=0;i<24;i++){const a=random()*Math.PI*2,r=Math.sqrt(random())*.64;addFlower(`Urn ${x} ${z}`,{x:x+Math.cos(a)*r,y:1.85+random()*.35,z:z+Math.sin(a)*r,scale:.16+random()*.08,a});}
  }
  // Flowering borders: individual petals, stems and leaves replace flat color alone.
  for(const side of [-1,1])for(const z of [5,-6,-17,-50,-61]){
-  for(let i=0;i<32;i++){const x=side*10+(random()-.5)*3.3,zz=z+(random()-.5)*5.3,y=.95+random()*.45;flowerData.push({x,y,z:zz,scale:.12+random()*.08,a:random()*6.28});}
+  for(let i=0;i<32;i++){const x=side*10+(random()-.5)*3.3,zz=z+(random()-.5)*5.3,y=.95+random()*.45;addFlower(`Border ${side} ${z}`,{x,y,z:zz,scale:.12+random()*.08,a:random()*6.28});}
  }
- for(const f of flowerData)for(let j=0;j<3;j++)leafData.push({x:f.x+Math.cos(f.a+j*2.1)*.12,y:f.y-.16-j*.1,z:f.z+Math.sin(f.a+j*2.1)*.12,a:f.a+j*2.1});
- const petalMesh=new T.InstancedMesh(new T.SphereGeometry(1,7,5),petals,flowerData.length*5);
- const stems=new T.InstancedMesh(new T.CylinderGeometry(.012,.017,.45,5),plants,flowerData.length);
- const leaves=new T.InstancedMesh(new T.SphereGeometry(1,6,4),plants,leafData.length);
- const colors=['#f7e7c9','#eed09a','#d77d9e','#bda2d0'];
- flowerData.forEach((f,i)=>{
-  object.position.set(f.x,f.y-.24,f.z);object.rotation.set(0,0,0);object.scale.set(1,1,1);object.updateMatrix();stems.setMatrixAt(i,object.matrix);
-  for(let j=0;j<5;j++){const a=j/5*Math.PI*2+f.a;object.position.set(f.x+Math.cos(a)*f.scale*.65,f.y,f.z+Math.sin(a)*f.scale*.65);object.rotation.set(0,-a,0);object.scale.set(f.scale,.035,f.scale*.52);object.updateMatrix();petalMesh.setMatrixAt(i*5+j,object.matrix);petalMesh.setColorAt(i*5+j,new T.Color(colors[i%4]));}
- });
- leafData.forEach((l,i)=>{object.position.set(l.x,l.y,l.z);object.rotation.set(.35,l.a,.4);object.scale.set(.15,.025,.065);object.updateMatrix();leaves.setMatrixAt(i,object.matrix);});
- for(const mesh of [petalMesh,stems,leaves]){mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere();root.add(mesh);}
+ const flowerGeometry=[new T.SphereGeometry(1,7,5),new T.CylinderGeometry(.012,.017,.45,5),new T.SphereGeometry(1,6,4)];
+ const colors=['#f7e7c9','#eed09a','#d77d9e','#bda2d0'].map(c=>new T.Color(c));
+ for(const [key,flowers] of flowerGroups){
+  const petalMesh=new T.InstancedMesh(flowerGeometry[0],petals,flowers.length*5);
+  const stems=new T.InstancedMesh(flowerGeometry[1],plants,flowers.length);
+  const leaves=new T.InstancedMesh(flowerGeometry[2],plants,flowers.length*3);
+  flowers.forEach((f,i)=>{
+   object.position.set(f.x,f.y-.24,f.z);object.rotation.set(0,0,0);object.scale.set(1,1,1);object.updateMatrix();stems.setMatrixAt(i,object.matrix);
+   for(let j=0;j<5;j++){const a=j/5*Math.PI*2+f.a;object.position.set(f.x+Math.cos(a)*f.scale*.65,f.y,f.z+Math.sin(a)*f.scale*.65);object.rotation.set(0,-a,0);object.scale.set(f.scale,.035,f.scale*.52);object.updateMatrix();petalMesh.setMatrixAt(i*5+j,object.matrix);petalMesh.setColorAt(i*5+j,colors[f.index%4]);}
+   for(let j=0;j<3;j++){const a=f.a+j*2.1;object.position.set(f.x+Math.cos(a)*.12,f.y-.16-j*.1,f.z+Math.sin(a)*.12);object.rotation.set(.35,a,.4);object.scale.set(.15,.025,.065);object.updateMatrix();leaves.setMatrixAt(i*3+j,object.matrix);}
+  });
+  for(const [name,mesh] of [['petals',petalMesh],['stems',stems],['leaves',leaves]]){
+   mesh.name=key+' '+name;mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingBox();mesh.computeBoundingSphere();root.add(mesh);
+  }
+ }
  // Keep each side in its own culling bounds, sharing immutable geometry.
  function repeated(name,geometry,material,positions){
   const mesh=new T.InstancedMesh(geometry,material,positions.length);mesh.name=name;

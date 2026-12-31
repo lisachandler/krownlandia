@@ -1,5 +1,6 @@
 import {frame} from './school-seating.mjs';
 import assert from 'node:assert/strict';
+import * as T from '../dist/vendor/three.module.js';
 import {readFileSync} from 'node:fs';
 const a=window.krownlandia,$=s=>document.querySelector(s),club=a.clubhouse,p=club.boardPoint;
 const guide=()=>$('#guide').textContent;
@@ -86,6 +87,24 @@ assert.equal(JSON.stringify(a.getState().rewards),progress);
 console.log('PASS: read-only hints for all '+checked+' reachable play histories, including recoverable dead ends, complete boards, and blocked controls.');
 
 const sewing=$('#clubSewing'),stitchStatus=$('#sewingStatus'),short=$('#sewingShort'),long=$('#sewingLong');
+const sampler=a.scene.getObjectByName('Clubhouse stitch sampler');
+assert(sampler?.isGroup);
+const [cloth,...threads]=sampler.children;
+assert.equal(threads.length,6);
+assert.equal(new Set(threads.map(t=>t.geometry)).size,1);
+assert.equal(new Set(threads.map(t=>t.material)).size,1);
+const table=a.scene.getObjectByName('Clubhouse round meeting table');
+a.scene.updateMatrixWorld(true);
+for(const piece of [cloth,...threads]){
+ const bounds=new T.Box3().setFromObject(piece);
+ assert(bounds.min.y>=table.position.y+.1&&bounds.max.y<table.position.y+.24);
+ for(const x of [bounds.min.x,bounds.max.x])for(const z of [bounds.min.z,bounds.max.z])assert(Math.hypot(x-table.position.x,z-table.position.z)<1.8);
+}
+const expectSampler=count=>{
+ assert.equal(sampler.visible,count>0);
+ assert.deepEqual(threads.map(t=>t.visible),threads.map((_,i)=>i<count));
+};
+expectSampler(0);
 const paper=$('#sewingPaperGuide');
 assert(sewing.children.includes(paper));
 assert.equal(paper.href,'reports/village-craft-guide.html#sewing-club');
@@ -94,21 +113,22 @@ assert(!sewing.open);short.onclick();assert.match(stitchStatus.textContent,/Stit
 sewing.open=true;long.onclick();assert.match(stitchStatus.textContent,/does not match.*Stitch 1/);
 const memory=$('#sewingFromMemory');
 assert.equal(memory.checked,false);
-short.onclick();assert.match(stitchStatus.textContent,/Stitch 2 of 6: long/);
+short.onclick();expectSampler(1);assert.match(stitchStatus.textContent,/Stitch 2 of 6: long/);
 memory.checked=true;memory.onchange();
 assert.match(stitchStatus.textContent,/Stitch 2 of 6\. Your stitches: Short/);
-short.onclick();assert.match(stitchStatus.textContent,/does not match.*Stitch 2 of 6\./);
-long.onclick();assert.match(stitchStatus.textContent,/Stitch 3 of 6\. Your stitches: Short, Long/);
+short.onclick();expectSampler(1);assert.match(stitchStatus.textContent,/does not match.*Stitch 2 of 6\./);
+long.onclick();expectSampler(2);assert.match(stitchStatus.textContent,/Stitch 3 of 6\. Your stitches: Short, Long/);
 memory.checked=false;memory.onchange();assert.match(stitchStatus.textContent,/Stitch 3 of 6: short/);
 $('#sewingReset').onclick();
 
 a.camera.position.set(0,1.75,0);short.onclick();assert.match(stitchStatus.textContent,/Stitch 1/);
 a.camera.position.set(p.x,1.75,p.z);
-for(const button of [short,long,short,short,long,short])button.onclick();
+for(const [i,button] of [short,long,short,short,long,short].entries()){button.onclick();expectSampler(i+1);}
+assert.deepEqual(threads.map(t=>t.scale.y),[.12,.27,.12,.12,.27,.12]);
 assert.match(stitchStatus.textContent,/Sampler complete/);
-$('#sewingUndo').onclick();assert.match(stitchStatus.textContent,/Last stitch removed.*Stitch 6/);
-$('#sewingReset').onclick();assert.equal(document.activeElement,short);
-short.onclick();memory.checked=true;memory.onchange();$('#clubhouseClose').onclick();long.onclick();assert.match(stitchStatus.textContent,/Stitch 2/);
-assert(club.open());assert(!sewing.open);assert.match(stitchStatus.textContent,/Stitch 1/);assert.equal(memory.checked,false);
+$('#sewingUndo').onclick();expectSampler(5);assert.match(stitchStatus.textContent,/Last stitch removed.*Stitch 6/);
+$('#sewingReset').onclick();expectSampler(0);assert.equal(document.activeElement,short);
+short.onclick();memory.checked=true;memory.onchange();$('#clubhouseClose').onclick();expectSampler(1);long.onclick();assert.match(stitchStatus.textContent,/Stitch 2/);expectSampler(1);
+assert(club.open());assert(!sewing.open);assert.match(stitchStatus.textContent,/Stitch 1/);assert.equal(memory.checked,false);expectSampler(0);
 assert.equal(JSON.stringify(a.getState().rewards),progress);
 console.log('PASS: Sewing Club wrong choice, complete sampler, undo, reset, closed and remote guards, reopen and unchanged rewards.');

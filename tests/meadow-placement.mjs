@@ -1,3 +1,4 @@
+import {meadowDraftLink,compareMarketLoomRows} from '../dist/reports/meadowbrook-pattern.js';
 import './video-runtime.mjs';
 import {exportBackup,parseBackup,restoreBackup,describeBackupChanges} from '../dist/backup-core.js';
 import {createNeighbors} from '../dist/neighbors-core.js';
@@ -57,7 +58,7 @@ globalThis.installBackup=new Function('exportBackup','parseBackup','restoreBacku
 globalThis.installJournal=new Function(source('journal.js')+';return installJournal;')();
 globalThis.installResidents=new Function('T',source('residents.js')+';return installResidents;')(T);
 globalThis.installTram=new Function('T',source('tram.js')+';return installTram;')(T);
-globalThis.installVillages=new Function('T','batchStatic',source('villages.js')+';return installVillages;')(T,batchStatic);
+globalThis.installVillages=new Function('T','batchStatic','meadowDraftLink','compareMarketLoomRows',source('villages.js')+';return installVillages;')(T,batchStatic,meadowDraftLink,compareMarketLoomRows);
 globalThis.installSeating=new Function(source('seating.js')+';return installSeating;')();
 globalThis.installLounges=new Function('T','STATIONS',source('lounges.js')+';return installLounges;')(T,STATIONS);
 globalThis.installPopcorn=new Function('T',source('popcorn.js')+';return installPopcorn;')(T);
@@ -126,7 +127,7 @@ assert.match(node('guide').textContent,/Meadowbrook weaving table/);
 assert(a.camera.position.equals(marketStart),'selecting directions does not teleport');
 assert.equal(node('weavingStatus').textContent,samplerBefore);
 assert.equal(JSON.stringify(a.getState().rewards),rewardsBeforeRepeat);
-a.villages.open();node('meadowMarket').open=true;assert.match(node('marketStatus').textContent,/Apples, Carrots, Leafy greens/);click('marketReset');assert(loomGuide.hidden&&node('marketVisitLoom').disabled);assert.equal(meshes.filter(m=>m.geometry.type==='SphereGeometry'&&m.position.y===1.3&&m.position.z>=89.9&&m.position.z<90.2&&m.position.x<-23&&m.position.x>-25&&m.visible).length,0);
+a.villages.open();node('meadowMarket').open=true;assert.match(node('marketStatus').textContent,/Apples, Carrots, Leafy greens/);click('marketReset');assert(loomGuide.hidden&&node('marketVisitLoom').disabled);assert(['Apples','Carrots','Leafy greens'].every(type=>[1,2,3].every(i=>!a.scene.getObjectByName('Meadowbrook basket '+i+' '+type).visible)));
 assert.equal(counts()[0],before[0]);assert.equal(counts()[2],before[2]);
 node('villageMenu').close();a.camera.position.set(-28,1.75,92);a.reset();a.villages.openCraft();assert(!a.villages.isOpen,'Not playing guard');
 assert.equal(a.villages.craftPlaces.length,2);assert(a.villages.craftPlaces.every(p=>!a.blocked(p.x,p.z)));

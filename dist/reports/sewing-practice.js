@@ -4,9 +4,11 @@ const pattern = paper?.textContent.match(/\b(?:Short|Long)\b/g);
 if (panel && pattern?.length === 6) {
   const get = key => panel.querySelector('#guide-stitch-' + key);
   const [short, long, undo, reset, status, memory] = ['short', 'long', 'undo', 'reset', 'status', 'memory'].map(get);
+  const cells = Array.from(get('preview').children);
   let count = 0;
   function show(message = '') {
     const done = count === pattern.length;
+    cells.forEach((cell, i) => { cell.dataset.length = i < count ? pattern[i] : ''; });
     short.setAttribute('aria-disabled', String(done));
     long.setAttribute('aria-disabled', String(done));
     undo.setAttribute('aria-disabled', String(!count));

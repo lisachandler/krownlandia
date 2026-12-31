@@ -13,11 +13,13 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 #pottery-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#pottery-practice label{display:block;font-weight:bold}#pottery-practice select{font:inherit;min-height:2.75rem;max-width:100%}#pottery-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#pottery-sketch{display:block;width:min(100%,14rem);height:auto;margin:.5rem 0}
 #weave-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#weave-practice button{font:inherit;min-height:2.75rem}#weave-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #cast-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#cast-practice button{font:inherit;min-height:2.75rem}#cast-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
+#guide-stitch-preview{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35rem;background:#e8d6af;padding:.6rem;border:1px solid #947f60;border-radius:.3rem;max-width:24rem;margin-block:.7rem}#guide-stitch-preview span{display:grid;place-items:center;height:2rem;border-block-end:1px dashed #947f60}#guide-stitch-preview span::before{content:"";display:block;width:0;height:.28rem;border-radius:1rem;background:#9c314a}#guide-stitch-preview [data-length="Short"]::before{width:36%}#guide-stitch-preview [data-length="Long"]::before{width:81%}
 #stitch-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#stitch-practice button{font:inherit;min-height:2.75rem}#stitch-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#stitch-practice button[aria-disabled="true"]{opacity:.65}
 #guide-arch summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#guide-arch-controls{display:flex;flex-wrap:wrap;gap:.5rem}#guide-arch button{font:inherit;min-height:2.75rem}#guide-arch button[aria-disabled="true"]{opacity:.68}#guide-arch :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #plaque-practice summary{font-weight:bold;cursor:pointer;min-height:2.75rem;align-content:center}#plaque-practice label{display:block;font-weight:bold}#plaque-practice select{font:inherit;min-height:2.75rem;max-width:100%}#plaque-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#plaque-sketch{display:block;width:min(100%,10rem);height:auto;margin:.5rem 0}
 #stone-pattern summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#stone-pattern label{display:block;font-weight:bold}#stone-pattern select,#stone-pattern button{font:inherit;min-height:2.75rem;max-width:100%}#stone-repair-controls summary{cursor:pointer;font-weight:bold;padding:.5rem 0}#stone-repair-controls label{display:block}#stone-repair-controls select,#stone-repair-controls button{font:inherit;min-height:2.75rem;max-width:100%}#stone-pattern :focus-visible,#stone-repair-controls :focus-visible{outline:3px solid #945312;outline-offset:3px}
-@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#stone-repair-controls,#guide-arch,#stone-pattern,#plaque-practice,#pottery-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}#sewing-paper-pattern[hidden]{display:block}}
+#basket-practice summary{font-weight:bold;cursor:pointer;padding:.5rem 0}#basket-practice label{display:block;font-weight:bold}#basket-practice select,#basket-practice button{font:inherit;min-height:2.75rem;max-width:100%}#basket-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}#basket-sketch{display:block;width:min(100%,14rem);height:auto;margin:.5rem 0}
+@media print{:root{background:white;color:black}main{padding:0}section{break-inside:avoid}nav,footer,#stone-repair-controls,#guide-arch,#stone-pattern,#plaque-practice,#pottery-practice,#basket-practice,#market-practice,#inlay-practice,#weave-practice,#cast-practice,#stitch-practice{display:none}#sewing-paper-pattern[hidden]{display:block}}
 </style>
 </head>
 <body>
@@ -54,7 +56,7 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <summary>Optional Meadowbrook challenge: from market to loom</summary>
 <p>Choose three produce baskets at the <a href="#meadowbrook-market">market table</a>. Read their contents in order. Use rose for each basket of apples and gold for each basket of carrots or leafy greens. Repeat the three colors once to get six rows at the <a href="#meadowbrook">loom</a>. The optional basket controls at the market table also spell out the six rows.</p>
 <p>Example: Apples, Carrots, Leafy greens becomes rose, gold, gold, rose, gold, gold. Try another arrangement in which the first and last rows match. There is more than one answer.</p>
-<p>In the park, choose <b>Set the table</b> at the market. At the loom, open <b>Compare with your market baskets</b> to check your six rows. The check names any rows that differ and leaves both drafts intact.</p>
+<p>In the park, choose <b>Set the table</b> at the market. At the loom, open <b>Compare with your market baskets</b> to check your six rows. The check names any rows that differ and leaves both drafts intact. From either worktable, <b>Continue market and loom drafts without 3D</b> copies both current sequences into this guide, including unfinished designs. Edit the copies independently; finish state and the in-park undo history are not transferred. The guide is still available by the section links if scripts are unavailable.</p>
 <p>The recorded Meadowbrook description on page 2 mentions produce markets and weaving. The color rule and challenge are prototype choices. You can use paper, say the pattern aloud, or use the two existing worktables in the park. There is no score or saved completion.</p>
 </details>
 <details id="loom-to-market"><summary>Optional Meadowbrook challenge: from loom to market</summary>
@@ -90,12 +92,21 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p>In 3D, the riverside display shows your bands and chosen handle on a miniature basket. Close the panel to see it; start another basket to restore the sample. The model is decorative and lasts until reload.</p>
 <p><b>Try it on paper or aloud:</b> Number four bands from bottom to top. Choose light or dark for each, then choose a low or arched handle. Read the bands from bottom to top and name the handle last.</p>
 <details id="basket-practice" hidden><summary>Plan a basket pattern</summary>
-<p>Choose four bands from bottom to top and pick a handle. The preview reads back your pattern so you or a friend can recreate it. These are prototype choices. Nothing is saved.</p>
+<p>Choose four bands from bottom to top and pick a handle. The sketch and text readback update together. Unchosen bands have dashed outlines. A link from the park carries your current choices, including an unfinished pattern, into this independent copy. These are prototype choices. Nothing is saved.</p>
 <p><label for="basket-band-1">Band 1 (bottom)</label><select id="basket-band-1" data-band><option value="">Empty</option><option value="light">Light</option><option value="dark">Dark</option></select></p>
 <p><label for="basket-band-2">Band 2</label><select id="basket-band-2" data-band><option value="">Empty</option><option value="light">Light</option><option value="dark">Dark</option></select></p>
 <p><label for="basket-band-3">Band 3</label><select id="basket-band-3" data-band><option value="">Empty</option><option value="light">Light</option><option value="dark">Dark</option></select></p>
 <p><label for="basket-band-4">Band 4 (top)</label><select id="basket-band-4" data-band><option value="">Empty</option><option value="light">Light</option><option value="dark">Dark</option></select></p>
 <p><label for="basket-handle">Handle</label><select id="basket-handle"><option value="">None</option><option value="arched">Arched</option><option value="low">Low</option></select></p>
+<svg id="basket-sketch" viewBox="0 0 120 126" aria-hidden="true" focusable="false">
+<path id="basket-sketch-handle" fill="none" stroke="#805032" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#5a3d28" stroke-width="1.5" stroke-linejoin="round">
+<rect data-basket-mark="0" x="22" y="104" width="76" height="16" rx="5"/>
+<rect data-basket-mark="1" x="18" y="88" width="84" height="16" rx="4"/>
+<rect data-basket-mark="2" x="14" y="72" width="92" height="16" rx="4"/>
+<rect data-basket-mark="3" x="10" y="56" width="100" height="16" rx="4"/>
+</g>
+</svg>
 <button id="basket-clear" type="button">Clear pattern</button>
 <p id="basket-description" role="status" aria-atomic="true"></p>
 </details></section>
@@ -244,7 +255,7 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p>The recorded Meadowbrook village description includes produce markets (page 2). These produce choices and the basket exercise come from the prototype, not a historical vendor list.</p>
 <p><b>Try it on paper or aloud:</b> Give three empty baskets the labels first, second, and third. For each basket, choose <b>Apples</b>, <b>Carrots</b>, or <b>Leafy greens</b>. You can repeat a choice. Read the finished table in order so somebody else could recreate it without seeing it.</p>
 <p><b>Try a variation:</b> Change only the middle basket. Tell a partner which basket changed and which two stayed the same. Then try a table with the same produce at both ends and a different choice in the middle.</p>
-<p>In the park, search the Park map for <b>Meadowbrook market table</b> to try this at the worktable. It is practice only; nothing is bought, traded, scored, or saved.</p>
+<p>In the park, search the Park map for <b>Meadowbrook market table</b> to try this at the worktable. It is practice only; nothing is bought, traded, scored, or saved. Each in-park basket displays a distinct miniature shape: round apples with stems, tapered carrots with leaves, or clustered leafy greens. The named choices and ordered reading remain available without relying on color or 3D.</p>
 <details id="market-practice" hidden><summary>Compare baskets or read the loom pattern</summary>
 <p>Fill all three baskets to read the six rows for the <a href="#meadowbrook">Meadowbrook loom</a>. To compare baskets, choose <b>Keep as first arrangement</b>. Then change your choices. The comparison tells you which baskets changed.</p>
 <div role="group" aria-label="Arrange three baskets">
@@ -287,12 +298,13 @@ body{margin:0}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <p><b>Try from memory:</b> Say the pattern once, then cover the line above and repeat the six stitches. In the button sampler below or at the Clubhouse, check <b>Try from memory (hide stitch hints)</b> to hide the pattern and next-stitch cue. Uncheck it at any time to see the hints again without restarting.</p>
 <details id="stitch-practice" hidden>
 <summary>Try the stitch buttons</summary>
-<p>Match the practice pattern. Undo a stitch or start again whenever you like.</p>
+<p>Match the practice pattern. The cloth shows only your accepted stitches, including when hints are hidden. Undo a stitch or start again whenever you like.</p>
 <p><label><input type="checkbox" id="guide-stitch-memory" autocomplete="off"> Try from memory (hide stitch hints)</label></p>
 <button type="button" id="guide-stitch-short">Short stitch</button>
 <button type="button" id="guide-stitch-long">Long stitch</button>
 <button type="button" id="guide-stitch-undo">Undo stitch</button>
 <button type="button" id="guide-stitch-reset">Start again</button>
+<div id="guide-stitch-preview" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <p id="guide-stitch-status" role="status" aria-atomic="true"></p>
 </details>
 </section>

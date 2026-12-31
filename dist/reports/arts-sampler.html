@@ -15,7 +15,17 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 #photo-walk-stops dt{font-weight:bold}#photo-walk-stops dd{margin:0 0 .65rem;break-inside:avoid}#photo-walk-stops small{display:block}
 #shot-order summary{cursor:pointer;font-weight:bold;padding:.5rem 0}#shot-order label{display:block}#shot-order button,#shot-order select{font:inherit;min-height:2.75rem}#shot-order button{margin:.25rem}#shot-order :focus-visible{outline:3px solid #945312;outline-offset:3px}
 #fountain-editor summary{cursor:pointer;font-weight:bold}#fountain-editor label{display:block}#fountain-editor button,#fountain-editor select{font:inherit;min-height:2.75rem}
-@media print{:root{background:white;color:black}main{padding:0}.storyboardFrames svg{background:white;color:#142535}.storyboardFrames .spray,.storyboardFrames svg [fill="#b6eff1"]{stroke:#142535}h2{break-after:avoid}li{break-inside:avoid}nav,footer,#artsSketchpad,#shot-order,#fountain-editor{display:none}}
+#composition-practice summary{cursor:pointer;font-weight:bold;padding:.5rem 0}
+#composition-practice fieldset{border:1px solid #a7a394;margin:.5rem 0;padding:.5rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+#composition-practice label{display:grid;flex:1;min-width:8rem}
+#composition-practice select,#composition-practice button{font:inherit;min-height:2.75rem}
+#composition-practice :focus-visible{outline:3px solid #945312;outline-offset:3px}
+#composition-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:.75rem;background:#fff4d9;border:1px solid #a7a394;border-radius:.4rem}
+#composition-preview span{display:grid;place-items:center;min-height:4rem}
+#composition-preview i{display:block;width:3rem;height:3rem;background:#655f55}
+#composition-preview .rose{background:#b74c72}#composition-preview .gold{background:#a46f11}#composition-preview .teal{background:#247676}
+#composition-preview .circle{border-radius:50%}#composition-preview .triangle{clip-path:polygon(50% 0,0 100%,100% 100%)}#composition-preview .blank{visibility:hidden}
+@media print{:root{background:white;color:black}main{padding:0}.storyboardFrames svg{background:white;color:#142535}.storyboardFrames .spray,.storyboardFrames svg [fill="#b6eff1"]{stroke:#142535}h2{break-after:avoid}li{break-inside:avoid}nav,footer,#artsSketchpad,#shot-order,#fountain-editor,#composition-practice{display:none}}
 </style>
 </head>
 <body>
@@ -37,7 +47,8 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 <li>Choose a color for each shape: rose, gold, or teal. You can use the color names instead of drawing or coloring.</li>
 <li>Describe your design from left to right, naming the shape and color each time. Move one shape or change one color, then describe how the arrangement feels different.</li>
 </ol>
-<p>In the 3D park, search the Park map for <b>composition studio</b> to find the Express Yourself board.</p>
+<details id="composition-practice" hidden><summary>Try the composition here</summary><p>Choose any shapes and colors. A shape without a color uses neutral gray. Changes here are independent of the park and last only until you reload.</p><div id="composition-preview" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div><fieldset><legend>Left position</legend><label>Shape<select data-shape="0"><option value="n">No shape</option><option value="0">Circle</option><option value="1">Triangle</option><option value="2">Square</option></select></label><label>Color<select data-color="0"><option value="n">No color</option><option value="0">Rose</option><option value="1">Gold</option><option value="2">Teal</option></select></label></fieldset><fieldset><legend>Center position</legend><label>Shape<select data-shape="1"><option value="n">No shape</option><option value="0">Circle</option><option value="1">Triangle</option><option value="2">Square</option></select></label><label>Color<select data-color="1"><option value="n">No color</option><option value="0">Rose</option><option value="1">Gold</option><option value="2">Teal</option></select></label></fieldset><fieldset><legend>Right position</legend><label>Shape<select data-shape="2"><option value="n">No shape</option><option value="0">Circle</option><option value="1">Triangle</option><option value="2">Square</option></select></label><label>Color<select data-color="2"><option value="n">No color</option><option value="0">Rose</option><option value="1">Gold</option><option value="2">Teal</option></select></label></fieldset><p id="composition-description" role="status" aria-atomic="true"></p><button type="button" id="composition-reset">Start again</button></details>
+<p>In the 3D park, search the Park map for <b>composition studio</b> to find the Express Yourself board. The outdoor board shows the current composition after you close the optional panel; starting again clears the display. The three named positions, shapes and colors remain available as text.</p>
 </section>
 <section aria-labelledby="storyboard"><h2 id="storyboard">Tell a story in three shots</h2>
 <p>Inspired by KROWN Cinema, credited to @laloreto in the historical inventory (page 10).</p>
@@ -149,5 +160,6 @@ body{margin:0}main{max-width:43rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{li
 </main>
 <script type="module" src="arts-sketchpad.js"></script><script type="module" src="shot-order.js"></script>
 <script type="module" src="fountain-editor.js"></script>
+<script type="module" src="composition-practice.js"></script>
 </body>
 </html>

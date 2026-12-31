@@ -90,7 +90,8 @@ export function installTownSquare({scene,camera,colliders,pause,rewards,getCurre
   planters.flatMap(([x,z])=>Array.from({length:5},(_,i)=>[x+Math.sin(i)*.38,.85,z+Math.cos(i)*.38])));
  box(8,1.5,45,.13,2.8,.13,gold,true);box(8,2.1,45,3.4,1.8,.16,navy,true);sign(['COMMUNITY BOARD','Welcome · Discover · Gather','Read the Town Square story'],8,2.1,45.12,3.2,1.4);
  const boardPoint={x:8,z:47,name:'Town Square community board'},stagePoint={x:-7.5,z:50,name:'Town Square stage'};
- const podcast=installOgWalks({scene,camera,colliders,pause,guideToSquare:()=>rewards.guideToPoint(boardPoint)});
+ const dogPark=installDogParkGarden({scene,camera,colliders,pause,getCurrentSeat,guideToStudio:()=>rewards.guideToPoint(podcast.point)});
+ const podcast=installOgWalks({scene,camera,colliders,pause,guideToSquare:()=>rewards.guideToPoint(boardPoint),guideToDogPark:()=>rewards.guideToPoint(dogPark.point)});
  const near=()=>Math.hypot(camera.position.x-boardPoint.x,camera.position.z-boardPoint.z)<1.8;
  const canRead=()=>near()||seats.includes(getCurrentSeat());
  const dialog=document.createElement('dialog');dialog.id='townSquareMenu';dialog.setAttribute('aria-labelledby','townSquareTitle');const title=document.createElement('h2');title.id='townSquareTitle';title.textContent='Krownlandia Town Square';const intro=document.createElement('p');intro.textContent='A gathering place from the original community places list, contributed by @lisachandler. Rest by the stage, explore nearby places, and imagine what you would bring to a community gathering.';const story=document.createElement('p');story.id='townSquareStory';story.hidden=true;story.textContent='Krownlandia began in the KROWN DAC and Token community in January 2020. Members imagined an ideal town together, contributing places, homes and activities. Town Square was a place for meeting townspeople and celebrating together. This square carries that community idea into the current 3D prototype.';
@@ -165,8 +166,8 @@ export function installTownSquare({scene,camera,colliders,pause,rewards,getCurre
   rhythmNode('p','squareArchitectsDayIntro','Imagine a visible cue for the trumpets and a quieter place to watch the parade. Try it on paper or aloud anytime; this is a design exercise.'),architectsLink);
  const close=document.createElement('button');close.id='townSquareClose';close.textContent='Return to the square';close.onclick=()=>{pause();dialog.close();};dialog.append(title,intro,story,status,actions,directions,bulletin,rhythm,reading,architects,close);document.body.append(dialog);const css=document.createElement('link');css.rel='stylesheet';css.href='town-square.css';document.head.append(css);
  function updateStatus(){const s=rewards.state();status.textContent=s.claims.includes('square:task')?'Welcome reward collected. Enjoy the square.':s.done.includes('square-welcome')?'Welcome explored · 20 task points are ready at the Town Square rewards station.':'Read the community welcome to unlock 20 task points.';if(!s.saved)status.textContent+=' Progress is available for this visit; browser storage is unavailable.';}
- function open(){if(podcast.near)return podcast.open();if(portals.near)return portals.open();if(!canRead()||dialog.open)return false;pause();directions.open=false;bulletin.open=false;rhythm.open=false;reading.open=false;architects.open=false;retell.open=false;pattern=beat=0;showPattern();setStoryVisible(false);updateStatus();dialog.showModal();return true;}
- return {open,seats,boardPoint,stagePoint,podcast,portalPlaces:portals.places,update:calendar.update,get interactLabel(){return podcast.near?'Visit OG Walks studio':portals.near?.name||'Town Square community board'},get near(){return near()||!!portals.near||podcast.near},get isOpen(){return dialog.open||calendar.isOpen||portals.isOpen||podcast.isOpen},get lightsOn(){return lit}};
+ function open(){if(dogPark.near)return dogPark.open();if(podcast.near)return podcast.open();if(portals.near)return portals.open();if(!canRead()||dialog.open)return false;pause();directions.open=false;bulletin.open=false;rhythm.open=false;reading.open=false;architects.open=false;retell.open=false;pattern=beat=0;showPattern();setStoryVisible(false);updateStatus();dialog.showModal();return true;}
+ return {open,seats,boardPoint,stagePoint,podcast,dogPark,portalPlaces:portals.places,update:calendar.update,get interactLabel(){return dogPark.near?'Read Dog Park garden board':podcast.near?'Visit OG Walks studio':portals.near?.name||'Town Square community board'},get near(){return near()||!!portals.near||podcast.near||dogPark.near},get isOpen(){return dialog.open||calendar.isOpen||portals.isOpen||podcast.isOpen||dogPark.isOpen},get lightsOn(){return lit}};
 }
 
 // New places requested by Lisa; managerial credit is not an original-document attribution.
@@ -201,7 +202,7 @@ export function installCommunityPortals({scene,camera,colliders,pause,rewards}){
 }
 
 // Owner-requested prototype set. The window is a viewing point, not a broadcast.
-export function installOgWalks({scene,camera,colliders,pause,guideToSquare}){
+export function installOgWalks({scene,camera,colliders,pause,guideToSquare,guideToDogPark=()=>{}}){
  const root=new T.Group();root.name='OG Walks Podcast Studio';root.position.set(16,0,31);scene.add(root);
  const point={x:16,z:35.8,name:'OG Walks Podcast Studio viewing window'};
  const bounds={x:16,z:31,w:3.65,d:2.65};colliders.push(bounds);
@@ -278,10 +279,64 @@ export function installOgWalks({scene,camera,colliders,pause,guideToSquare}){
   node('p','ogRundownClues','Put the park walk before the guest interview, and end with the closing note. Swap neighboring segments to try an order.'),
   list,swap(0,'Swap first and second'),swap(1,'Swap second and third'),status,
   node('small','ogRundownCredit','Inspired by the Krownlandia airtime puzzle shop, credited to @tytomiwa (historical inventory, page 11). This is a practice schedule.'));
- info.append(title,copy,art,rundown,walk,close);document.body.append(info);
+ const nearby=node('details','ogDogPark','');
+ const garden=node('button','ogWalksDogPark','Walk to the Dog Park garden board');garden.type='button';
+ garden.onclick=()=>{if(!info.open||!near()||!nearby.open)return;pause();guideToDogPark();info.close();};
+ nearby.append(node('summary','ogDogParkTitle','Explore nearby'),garden);
+ info.append(title,copy,art,rundown,nearby,walk,close);document.body.append(info);
  const near=()=>Math.hypot(camera.position.x-point.x,camera.position.z-point.z)<1.7;
  return {point,bounds,get near(){return near()},get isOpen(){return info.open},open(){
   if(!near()||info.open||document.querySelector('dialog[open]')?.open)return false;
-  pause();rundown.open=false;order=start.slice();renderOrder();info.showModal();return true;
+  pause();rundown.open=false;nearby.open=false;order=start.slice();renderOrder();info.showModal();return true;
  }};
+}
+
+// Small open garden interpreting the documented Dog Park idea, not a pet simulation.
+export function installDogParkGarden({scene,camera,colliders,pause,getCurrentSeat=()=>null,guideToStudio}){
+ const root=new T.Group();root.name='Dog Park practice garden';scene.add(root);
+ const mat=color=>new T.MeshStandardMaterial({color,roughness:.88});
+ const grass=mat('#72935a'),path=mat('#cbbd9e'),wood=mat('#805b3d'),navy=mat('#34574b'),gold=mat('#d3b16b');
+ const cube=new T.BoxGeometry(),bounds=[],seats=[];
+ function box(name,m,x,y,z,w,h,d,solid=false){
+  const mesh=new T.Mesh(cube,m);mesh.name=name;mesh.position.set(x,y,z);mesh.scale.set(w,h,d);
+  mesh.castShadow=solid||y>.2;mesh.receiveShadow=true;root.add(mesh);
+  if(solid){const b={x,z,w:w/2+.3,d:d/2+.3};bounds.push(b);colliders.push(b);}
+  return mesh;
+ }
+ // Surveyed footprint x40.5–49.5, z31–43. Flush, open paths; no fenced enclosure.
+ box('Dog Park lawn',grass,45,.03,37,9,.1,12);
+ box('Dog Park north path',path,45,.09,33.4,9,.07,1.8);
+ box('Dog Park south path',path,45,.09,41.6,9,.07,1.8);
+ for(const [side,x] of [['West',41.5],['East',48.5]])
+  box('Dog Park '+side+' path',path,x,.09,37.5,1.8,.07,6.4);
+ for(const [side,x] of [['Northwest',42.5],['Northeast',47.5]]){
+  box(side+' rest seat',wood,x,.55,31.65,1.65,.16,.7,true);
+  box(side+' rest back',navy,x,.99,31.35,1.65,.76,.12);
+  for(const dx of [-.6,.6])box(side+' rest support',gold,x+dx,.3,31.65,.12,.48,.56);
+  seats.push({name:'Dog Park '+side.toLowerCase()+' rest bench',x,z:31.65,y:1.4,yaw:Math.PI,approach:{x,z:33.1},kind:'bench'});
+ }
+ // A small fixed interpretation board, approached from the southern loop.
+ box('Dog Park board support',wood,45,.95,38.6,.18,1.9,.18);
+ box('Dog Park board',navy,45,1.55,38.6,2.2,1.06,.16,true);
+ const canvas=document.createElement('canvas');canvas.width=880;canvas.height=424;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#34574b';ctx.fillRect(0,0,880,424);ctx.fillStyle='#fff2d1';ctx.textAlign='center';
+ ctx.font='bold 69px Georgia';ctx.fillText('DOG PARK',440,115);
+ ctx.font='41px sans-serif';ctx.fillText('Practice garden',440,196);ctx.fillText('Community idea: @johnsonlaz',440,287);ctx.font='32px sans-serif';ctx.fillText('Explore a simple walking loop',440,365);
+ const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+ const sign=new T.Mesh(new T.PlaneGeometry(2.1,1.012),new T.MeshStandardMaterial({map:texture,side:T.DoubleSide}));
+ sign.name='Dog Park garden credit sign';sign.position.set(45,1.55,38.69);root.add(sign);
+ const point={x:45,z:40.2,name:'Dog Park practice garden board'};
+ const near=()=>!getCurrentSeat()&&Math.hypot(camera.position.x-point.x,camera.position.z-point.z)<1.6;
+ const node=(tag,id,text)=>{const el=document.createElement(tag);el.id=id;el.textContent=text;return el;};
+ const dialog=node('dialog','dogParkGarden','');dialog.setAttribute('aria-labelledby','dogParkGardenTitle');
+ const guide=node('a','dogParkGardenGuide','Try the imaginary path closure exercise (new tab)');guide.href='/reports/dog-park-plan.html';guide.target='_blank';guide.rel='noopener';
+ guide.onclick=e=>{if(!dialog.open||!near())e.preventDefault();};
+ const walk=node('button','dogParkGardenStudio','Walk to the OG Walks studio');walk.type='button';
+ walk.onclick=()=>{if(!dialog.open||!near())return;pause();guideToStudio();dialog.close();};
+ const close=node('button','dogParkGardenClose','Return to the garden');close.type='button';close.onclick=()=>dialog.close();
+ dialog.append(node('h2','dogParkGardenTitle','Dog Park practice garden'),
+  node('p','dogParkGardenCredit','Inspired by Dog Park, credited to @johnsonlaz (historical inventory, page 11). The open loop and two rest benches are a new prototype interpretation; there are no simulated pets, fenced exercise areas or rewards.'),
+  node('p','dogParkGardenIntro','Follow either side of the loop to the two benches. Both paths are open here; the separate planning exercise imagines what would happen if paths were closed.'),guide,walk,close);
+ document.body.append(dialog);
+ return {root,point,bounds,seats,get near(){return near()},get isOpen(){return dialog.open},open(){if(!near()||dialog.open||document.querySelector('dialog[open]')?.open)return false;pause();dialog.showModal();return true;}};
 }

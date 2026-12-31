@@ -70,7 +70,38 @@ export function installProduceGarden({scene,camera,colliders,pause,rewards,getCu
  kitchen.onclick=()=>{if(!dialog.open||!notes.open||!canRead())return;const target=getRoastedCounter();if(!target)return;pause();rewards.guideToPoint({x:target.x,z:target.z,name:target.name});dialog.close();};
  const kitchenNote=document.createElement('p');kitchenNote.textContent='For a vegetable bowl, visit Roasted in Krown Palace. You can go before or after watering.';
  notes.append(summary,choices,note,attribution,kitchenNote,kitchen);renderNotes();
- const planner=createPracticePlot(()=>dialog.open&&canRead());
+ // A small movable crop model on the care table, separate from the real beds.
+ const cropNames=['Carrots','Tomatoes','Leafy greens'];
+ const slotX=[-38,-37,-36],modelZ=51.48,tableTop=1.175;
+ const miniSoil=mat('#826144'),miniBed=new T.BoxGeometry(.54,.06,.27);
+ const cropModels=cropNames.map((name,i)=>{
+  const model=new T.Group();model.name='Practice plot '+name;model.position.set(slotX[i],tableTop,modelZ);root.add(model);
+  const piece=(geometry,material,x,y,z,tilt=0)=>{
+   const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.rotation.z=tilt;mesh.castShadow=mesh.receiveShadow=true;model.add(mesh);return mesh;
+  };
+  piece(miniBed,miniSoil,0,.03,0);
+  if(i===0){
+   const carrot=new T.ConeGeometry(.055,.14,8),leaf=new T.BoxGeometry(.018,.1,.026);
+   for(const x of [-.15,0,.15]){
+    const cone=piece(carrot,orange,x,.115,0);cone.rotation.z=Math.PI;
+    for(const tilt of [-.36,0,.36])piece(leaf,green,x,.215,0,tilt);
+   }
+  }else if(i===1){
+   const support=new T.BoxGeometry(.025,.28,.025),foliage=new T.SphereGeometry(.065,9,7),fruit=new T.SphereGeometry(.036,10,7);
+   for(const x of [-.13,.13]){
+    piece(support,wood,x,.2,0);
+    piece(foliage,green,x,.24,0);
+    piece(fruit,red,x+.035,.195,.045);
+    piece(fruit,red,x-.035,.29,.045);
+   }
+  }else{
+   const leaves=new T.SphereGeometry(.075,9,7);
+   for(const x of [-.15,0,.15]){const m=piece(leaves,green,x,.125,0);m.scale.y=.7;}
+  }
+  return model;
+ });
+ function showPracticePlot(order){order.forEach((name,i)=>{cropModels[cropNames.indexOf(name)].position.x=slotX[i];});}
+ const planner=createPracticePlot(()=>dialog.open&&canRead(),showPracticePlot);
  const tend=document.createElement('button');tend.id='produceFindWater';tend.textContent='Walk to the watering bench';tend.onclick=()=>{if(!dialog.open||!canRead())return;pause();rewards.guideToPoint(boardPoint);dialog.close();};dialog.replaceChildren(title,intro,notes,planner.panel,status,water,tend,reward,close);
 
  function render(){soil.color.set(watered()?'#49392e':'#826144');const seated=seats.includes(getCurrentSeat());water.hidden=seated;water.disabled=watered()||seated;tend.hidden=!seated||watered();water.textContent=watered()?'Garden watered':'Water the vegetable beds';const st=rewards.state();reward.textContent=st.claims.includes('produce:task')?'Revisit garden rewards · task claimed':watered()?'Find my 20-point garden reward':'Find garden rewards';status.textContent=st.claims.includes('produce:task')?'Thank you for tending the garden. Your task reward is collected.':watered()?'The beds are watered. Collect 20 task points at the garden rewards station.':seated?'Stand up and follow directions to the watering bench to tend the beds and unlock 20 task points.':'Use the watering can here to tend the beds and unlock 20 task points.';if(!st.saved)status.textContent+=' Progress lasts for this visit; browser storage is unavailable.';}
@@ -79,15 +110,15 @@ export function installProduceGarden({scene,camera,colliders,pause,rewards,getCu
 }
 
 
-function createPracticePlot(canRead){
+function createPracticePlot(canRead,showPracticePlot){
  const el=(tag,id,text)=>{const node=document.createElement(tag);node.id='plot'+id;if(text)node.textContent=text;return node;};
  const panel=el('details','Planner'), summary=el('summary','Summary','Plan a practice plot');
- const note=el('p','Note','Arrange three beds on paper. Swap neighbors to design a layout, or rotate to move each crop one bed to the right. The last crop wraps to the first bed.');
+ const note=el('p','Note','Arrange three imagined beds. Swap neighbors or rotate the crops one bed to the right. The last crop wraps to the first bed. Close the panel to see the miniature layout on the care table; opening the garden panel again restores the starting layout.');
  const list=el('ol','Beds');list.setAttribute('aria-label','Practice beds from left to right');
  const names=['Carrots','Tomatoes','Leafy greens'];let order=[...names];
  const status=el('p','Status');status.setAttribute('role','status');status.setAttribute('aria-atomic','true');
  const beds=names.map((name,i)=>el('li','Bed'+i,name));list.append(...beds);
- function draw(message){beds.forEach((node,i)=>node.textContent=order[i]);status.textContent=message?message+' Left to right: '+order.join(', ')+'.':'';}
+ function draw(message){showPracticePlot(order);beds.forEach((node,i)=>node.textContent=order[i]);status.textContent=message?message+' Left to right: '+order.join(', ')+'.':'';}
  const control=(id,label,change)=>{const b=el('button',id,label);b.type='button';b.onclick=()=>{if(panel.open&&canRead()){change();draw(label+'.');}};return b;};
  const swap=i=>{[order[i],order[i+1]]=[order[i+1],order[i]];};
  const left=control('Left','Swap beds 1 and 2',()=>swap(0)),right=control('Right','Swap beds 2 and 3',()=>swap(1));

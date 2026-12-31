@@ -1,3 +1,4 @@
+import {meadowDraftLink,compareMarketLoomRows} from '../dist/reports/meadowbrook-pattern.js';
 import './video-runtime.mjs';
 import {exportBackup,parseBackup,restoreBackup,describeBackupChanges} from '../dist/backup-core.js';
 import {createNeighbors} from '../dist/neighbors-core.js';
@@ -57,7 +58,7 @@ globalThis.installBackup=new Function('exportBackup','parseBackup','restoreBacku
 globalThis.installJournal=new Function(source('journal.js')+';return installJournal;')();
 globalThis.installResidents=new Function('T',source('residents.js')+';return installResidents;')(T);
 globalThis.installTram=new Function('T',source('tram.js')+';return installTram;')(T);
-globalThis.installVillages=new Function('T','batchStatic',source('villages.js')+';return installVillages;')(T,batchStatic);
+globalThis.installVillages=new Function('T','batchStatic','meadowDraftLink','compareMarketLoomRows',source('villages.js')+';return installVillages;')(T,batchStatic,meadowDraftLink,compareMarketLoomRows);
 globalThis.installSeating=new Function(source('seating.js')+';return installSeating;')();
 globalThis.installLounges=new Function('T','STATIONS',source('lounges.js')+';return installLounges;')(T,STATIONS);
 globalThis.installPopcorn=new Function('T',source('popcorn.js')+';return installPopcorn;')(T);

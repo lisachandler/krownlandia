@@ -47,3 +47,25 @@ assert.match(status.textContent,/Loom rows 1–6, in order: rose, gold, gold, ro
 fill('Leafy greens','Apples','Carrots');
 assert.match(status.textContent,/Loom rows 1–6, in order: gold, rose, gold, gold, rose, gold\.$/);
 console.log('PASS: optional market controls, comparison, six ordered loom rows, clearing and focus; no storage or network.');
+
+const {meadowDraftLink,parseMeadowDraft}=await import('../dist/reports/meadowbrook-pattern.js');
+const combinations=(choices,n)=>n===0?[[]]:combinations(choices,n-1).flatMap(prefix=>choices.map(c=>[...prefix,c]));
+const basketPatterns=Array.from({length:4},(_,i)=>combinations(produce,i)).flat();
+const rowPatterns=Array.from({length:7},(_,i)=>combinations(['rose','gold'],i)).flat();
+for(const baskets of basketPatterns)for(const rows of rowPatterns)for(const target of ['market','loom']){
+ const link=meadowDraftLink(target,baskets,rows);
+ assert.deepEqual(parseMeadowDraft(link.slice(link.indexOf('#'))),baskets.length||rows.length?{target,baskets,rows}:null);
+}
+for(const hash of ['#meadowbrook-market-draft-acgg-r','#meadowbrook-draft-a-rgrgrgr','#meadowbrook-draft-empty-empty','#meadowbrook-draft-ax-r','#meadowbrook-draft-acg-rg!','#meadowbrook-draft-acg-rg-payload','#meadowbrook-draft-acg-rg\n'])assert.equal(parseMeadowDraft(hash),null);
+globalThis.location={hash:'#meadowbrook-market-draft-ac-rg'};
+panel.scrollIntoView=()=>{panel.scrolled=true;};
+await import('../dist/reports/meadowbrook-market.js?handoff');
+assert.deepEqual([first.value,second.value,third.value],['Apples','Carrots','']);
+assert(panel.open&&panel.scrolled&&focused===first);
+assert(reference.hidden&&keep.disabled);
+third.value='Leafy greens';third.events.change();assert.match(status.textContent,/rose, gold, gold, rose, gold, gold/);
+globalThis.location.hash='#meadowbrook-draft-acgx-rg';
+panel.open=false;first.value=second.value=third.value='';
+await import('../dist/reports/meadowbrook-market.js?invalid');
+assert(!panel.open&&first.value===''&&second.value===''&&third.value==='');
+console.log('PASS: 10,160 paired draft links round-trip or stay empty, invalid links rejected, market focus and continuation.');

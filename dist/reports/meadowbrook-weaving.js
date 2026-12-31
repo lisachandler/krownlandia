@@ -1,4 +1,4 @@
-import {compareMarketLoomRows} from './meadowbrook-pattern.js';
+import {compareMarketLoomRows,parseMeadowDraft} from './meadowbrook-pattern.js';
 
 const panel = document.querySelector('#weave-practice');
 if (panel) {
@@ -8,7 +8,8 @@ if (panel) {
   const clearComparison = () => { if (comparison.textContent) comparison.textContent = ''; };
   for (const basket of baskets) basket.addEventListener('change', clearComparison);
   document.getElementById('market-clear').addEventListener('click', clearComparison);
-  const rows = [];
+  const linked = parseMeadowDraft(globalThis.location?.hash);
+  const rows = linked?.rows.slice() || [];
   let seedLength = 0;
   function render() {
     clearComparison();
@@ -47,4 +48,6 @@ if (panel) {
   action(check, () => { comparison.textContent = compareMarketLoomRows(rows, baskets.map(basket => basket.value)); });
   render();
   panel.hidden = false;
+  if (linked) panel.open = linked.target === 'loom' || linked.rows.length > 0;
+  if (linked?.target === 'loom') {panel.scrollIntoView();(rows.length === 6 ? undo : rose).focus();}
 }

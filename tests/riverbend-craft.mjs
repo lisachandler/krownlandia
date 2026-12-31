@@ -106,7 +106,7 @@ const basketBounds=new T.Box3().setFromObject(basketModel);
 assert(basketBounds.min.x>=-41.36&&basketBounds.max.x<=-40.64&&basketBounds.min.y>=1.899&&basketBounds.max.y<=2.56&&basketBounds.min.z>=131.35&&basketBounds.max.z<=132.05);
 for(let n=0;n<16;n++)for(const handle of ['arched','low']){
  const bands=Array.from({length:4},(_,i)=>n&(1<<i)?'dark':'light');
- bands.forEach((color,i)=>{bclick(color);assert(basketModel.visible&&!basketSample.visible);assert.equal(basketParts.filter(o=>o.visible).length,i+1);assert.equal(basketParts[i].material.color.getHexString(),color==='light'?'d8b77a':'805032');});assert.equal(document.activeElement,basket('arched'));
+ bands.forEach((color,i)=>{bclick(color);assert(basketModel.visible&&!basketSample.visible);assert.equal(basketParts.filter(o=>o.visible).length,i+1);assert.equal(basketParts[i].material.color.getHexString(),color==='light'?'d8b77a':'805032');assert.equal(basketLink.href,basketBase+'-'+bands.slice(0,i+1).map(c=>c[0]).join('').padEnd(4,'n')+'-none');});assert.equal(document.activeElement,basket('arched'));
  bclick('dark');assert.equal(basket('Preview').children.length,4,'fifth band ignored');
  bclick(handle);for(const id of ['arched','low'])assert.equal(basketModel.getObjectByName('Riverbend basket '+id+' handle').visible,id===handle);assert.equal(document.activeElement,basket('Finish'));
  assert.equal(basket(handle).attrs['aria-pressed'],'true');bclick('Finish');
@@ -116,7 +116,7 @@ for(let n=0;n<16;n++)for(const handle of ['arched','low']){
  for(const id of ['light','Undo','arched','Finish'])bclick(id);assert.equal(basket('Status').textContent,result);
  assert(!basket('Revise').hidden);
  bclick('Edit1');assert.equal(basket('Status').textContent,result);
- bclick('Revise');assert.equal(basketLink.href,basketBase);assert.equal(document.activeElement,basket('Edit0'));
+ bclick('Revise');assert.equal(basketLink.href,basketBase+'-'+bands.map(color=>color[0]).join('')+'-'+handle);assert.equal(document.activeElement,basket('Edit0'));
  assert(basket('Edits').open);assert(!basket('Finish').disabled);
  assert.equal(basket(handle).attrs['aria-pressed'],'true');
  const revised=[...bands];revised[1]=revised[1]==='light'?'dark':'light';

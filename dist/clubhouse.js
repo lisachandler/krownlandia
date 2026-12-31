@@ -108,8 +108,20 @@ export function installClubhouse({scene,camera,colliders,pause,rewards,getCurren
  const sewingTitle=document.createElement('summary');sewingTitle.textContent='Sewing Club · Stitch sampler';
  const sewingCredit=document.createElement('small');sewingCredit.textContent='Sewing Club · @lisachandler, page 16. The sampler and its Clubhouse placement are prototype choices.';
  const pattern=['Short','Long','Short','Short','Long','Short'];
+ // Display accepted stitches on the existing table without revealing the next length.
+ const sampler=new T.Group();sampler.name='Clubhouse stitch sampler';sampler.position.set(-30,1.15,152);root.add(sampler);
+ const cloth=new T.Mesh(new T.BoxGeometry(2.35,.035,.8),mat('#e8d6af'));cloth.position.y=.027;cloth.receiveShadow=true;sampler.add(cloth);
+ const threadGeometry=new T.CapsuleGeometry(.022,1,4,8);
+ const threadMaterial=mat('#9c314a');
+ const stitches=pattern.map((length,i)=>{
+  const thread=new T.Mesh(threadGeometry,threadMaterial);thread.name='Sampler stitch '+(i+1);
+  thread.position.set((i-2.5)*.36,.066,0);thread.rotation.z=Math.PI/2;thread.scale.y=length==='Short'?.12:.27;
+  thread.castShadow=true;sampler.add(thread);return thread;
+ });
+ sampler.visible=false;stitches.forEach(thread=>thread.visible=false);
  const sewingRules=document.createElement('p');sewingRules.textContent='Follow the practice pattern: '+pattern.join(', ')+'. Pick a stitch length at each step.';
  const guidedText=sewingRules.textContent;
+ const samplerNote=document.createElement('p');samplerNote.textContent='Close the panel to see the accepted stitches on the meeting table. Reopening starts a new sampler.';
  const cluesLabel=document.createElement('label'),clues=document.createElement('input');cluesLabel.className='sewing-memory';
  clues.type='checkbox';clues.id='sewingFromMemory';
  const clueText=document.createElement('span');clueText.textContent='Try from memory (hide stitch hints)';
@@ -121,6 +133,7 @@ export function installClubhouse({scene,camera,colliders,pause,rewards,getCurren
  let stitched=0;
  function drawSewing(note=''){
   const finished=stitched===pattern.length;
+  sampler.visible=stitched>0;stitches.forEach((thread,i)=>thread.visible=i<stitched);
   sewingRules.textContent=clues.checked?'Choose each stitch from memory, or uncheck the option to see the pattern again.':guidedText;
   for(const button of [short,long])button.setAttribute('aria-disabled',String(finished));
   for(const button of [unpick,clear])button.setAttribute('aria-disabled',String(stitched===0));
@@ -134,7 +147,7 @@ export function installClubhouse({scene,camera,colliders,pause,rewards,getCurren
  unpick.onclick=()=>{if(sewingActive()&&stitched){stitched--;drawSewing('Last stitch removed.');}};
  clear.onclick=()=>{if(sewingActive()&&stitched){stitched=0;drawSewing();short.focus();}};
  const paperSampler=document.createElement('a');paperSampler.id='sewingPaperGuide';paperSampler.href='reports/village-craft-guide.html#sewing-club';paperSampler.target='_blank';paperSampler.rel='noopener';paperSampler.textContent='Try the sampler without 3D (new tab)';
- sewing.append(sewingTitle,sewingRules,cluesLabel,short,long,sewingStatus,unpick,clear,sewingCredit,paperSampler);
+ sewing.append(sewingTitle,sewingRules,cluesLabel,short,long,sewingStatus,unpick,clear,samplerNote,sewingCredit,paperSampler);
  const golf=document.createElement('details');golf.id='clubGolf';
  const golfSummary=document.createElement('summary');golfSummary.textContent='Practice golf route';
  const golfRules=document.createElement('p');golfRules.textContent='Choose Short or Long to move one stroke. Try reaching the cup in two strokes, using only short shots, or passing through Far green.';

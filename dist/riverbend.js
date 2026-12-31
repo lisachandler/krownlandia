@@ -207,8 +207,8 @@ function createBasketPractice({canUse,showBasket}) {
   const guideBase = '/reports/village-craft-guide.html#riverbend-baskets';
   guide.target = '_blank'; guide.rel = 'noopener';
   function render() {
-    guide.href = finished ? guideBase + '-' + bands.map(color => color[0]).join('') + '-' + handle : guideBase;
-    guide.textContent = finished ? 'Open this basket pattern without 3D (new tab)' : 'Plan a basket pattern without 3D (new tab)';
+    guide.href = bands.length ? guideBase + '-' + bands.map(color => color[0]).join('').padEnd(4,'n') + '-' + (handle || 'none') : guideBase;
+    guide.textContent = bands.length ? 'Open this basket pattern without 3D (new tab)' : 'Plan a basket pattern without 3D (new tab)';
     bandButtons.forEach(b => { b.disabled = finished || bands.length === 4; });
     handleButtons.forEach((b, i) => { b.disabled = finished || bands.length !== 4; b.setAttribute('aria-pressed', String(handle === handles[i])); });
     undo.disabled = finished || !bands.length;

@@ -1,4 +1,4 @@
-import {marketLoomRows} from './meadowbrook-pattern.js';
+import {marketLoomRows,parseMeadowDraft} from './meadowbrook-pattern.js';
 
 const byId = id => document.getElementById(id);
 const panel = byId('market-practice');
@@ -52,5 +52,14 @@ clear.addEventListener('click', () => {
   slots[0].focus();
 });
 panel.addEventListener('toggle', () => { if (panel.open) update(); });
+const linked = parseMeadowDraft(globalThis.location?.hash);
+if (linked) {
+  slots.forEach((slot,i)=>{slot.value=linked.baskets[i] || '';});
+  panel.open = linked.target === 'market' || linked.baskets.length > 0;
+}
 update();
 panel.hidden = false;
+if (linked?.target === 'market') {
+  panel.scrollIntoView();
+  slots[0].focus();
+}
