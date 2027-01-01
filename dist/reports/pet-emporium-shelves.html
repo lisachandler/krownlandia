@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krownlandia · Plan a Pet Emporium display</title>
+<style>
+:root{color-scheme:light;background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
+body{margin:0}main{max-width:44rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.25}
+section{border-block-start:1px solid #a7a394;padding-block:.65rem}
+summary{cursor:pointer;font-weight:700;min-block-size:2.75rem;padding:.5rem 0;box-sizing:border-box}
+a{color:#055576;text-underline-offset:.2em}select,button{font:inherit;min-block-size:2.75rem;max-inline-size:100%}
+label{display:block;font-weight:600;margin-top:.7rem}
+:focus-visible{outline:3px solid #945312;outline-offset:3px}
+.cards{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));padding:0;list-style:none}
+.cards li,.shelf{border:1px solid #9aa99b;border-radius:.4rem;padding:.7rem;background:#fffdf7}
+.cards strong{display:block;color:#34574b}.shelf{margin-block:.6rem}
+.shelf label{margin:0}.shelf select{width:100%}.shelf p{margin:.4rem 0 0}
+.notice{background:#e6eee1;padding:.8rem 1rem;border-left:4px solid #476848}
+button{margin-block:.6rem;margin-inline-end:.4rem}#shelf-result:empty{display:none}
+@media print{#emporium-practice,footer{display:none}:root{background:white;color:black}main{padding:0}.cards li{break-inside:avoid}}
+</style></head>
+<body><main>
+<h1>Plan a Pet Emporium display</h1>
+<p>Imagine setting out three groups of labeled model cards for visitors to browse. Fit each group on one shelf and leave room for its label.</p>
+<p>Inspired by the historical <b>Pet Emporium with a Vet, Food, Toys and Supplies for Pets</b>, credited to @lisachandler (community inventory, page 10). This is a fictional display-planning puzzle; the card sizes and layouts are new prototype choices. It provides no veterinary, feeding or shopping advice and does not establish a standalone shop.</p>
+<section aria-labelledby="cards"><h2 id="cards">Three display groups</h2>
+<ul class="cards">
+<li><strong>Food</strong> Food tin card · 1 unit<br>Food bag card · 2 units<br><b>Total: 3 units</b></li>
+<li><strong>Toys</strong> Ball card · 1 unit<br>Rope toy card · 3 units<br><b>Total: 4 units</b></li>
+<li><strong>Supplies</strong> Brush card · 2 units<br>Mat card · 3 units<br><b>Total: 5 units</b></li>
+</ul>
+<p>All sizes are imaginary puzzle units and include the label space.</p></section>
+<section aria-labelledby="challenge"><h2 id="challenge">Two shelf plans</h2>
+<p>Use all three groups exactly once. Each shelf can hold one complete group, and its total units cannot exceed the shelf capacity.</p>
+<ol><li><b>Plan A:</b> top 3 units, middle 4 units, bottom 5 units. Find the one arrangement that fits.</li><li><b>Plan B:</b> top 5 units, middle 4 units, bottom 4 units. Find both arrangements that fit.</li></ol>
+<p>Try on paper or aloud. Write or name the group on each shelf from top to bottom and compare the total with the capacity.</p>
+<details><summary>Read the worked solutions</summary><p><b>Plan A:</b> Food, Toys, Supplies. The supplies fill the only shelf wide enough for five units; the food fits the narrow top shelf, leaving toys for the middle.</p><p><b>Plan B:</b> Supplies, Food, Toys or Supplies, Toys, Food. Supplies fit only the top shelf; food and toys fit either remaining four-unit shelf.</p></details></section>
+<details id="emporium-practice" hidden><summary>Try the display planner</summary>
+<label for="emporium-plan">Shelf plan</label><select id="emporium-plan"><option value="A">Plan A · narrow to wide</option><option value="B">Plan B · wide to narrow</option></select>
+<div class="shelf"><label for="emporium-top">Top shelf</label><select id="emporium-top" aria-describedby="emporium-top-read"><option value="">Choose a group</option><option value="food">Food · 3 units</option><option value="toys">Toys · 4 units</option><option value="supplies">Supplies · 5 units</option></select><p id="emporium-top-read"></p></div>
+<div class="shelf"><label for="emporium-middle">Middle shelf</label><select id="emporium-middle" aria-describedby="emporium-middle-read"><option value="">Choose a group</option><option value="food">Food · 3 units</option><option value="toys">Toys · 4 units</option><option value="supplies">Supplies · 5 units</option></select><p id="emporium-middle-read"></p></div>
+<div class="shelf"><label for="emporium-bottom">Bottom shelf</label><select id="emporium-bottom" aria-describedby="emporium-bottom-read"><option value="">Choose a group</option><option value="food">Food · 3 units</option><option value="toys">Toys · 4 units</option><option value="supplies">Supplies · 5 units</option></select><p id="emporium-bottom-read"></p></div>
+<button id="emporium-check" type="button">Check my display</button><button id="emporium-reset" type="button">Start over</button>
+<p id="shelf-result" class="notice" role="status" aria-atomic="true"></p>
+</details>
+<p>No answers are saved, no purchases are available, and no points or keepsakes are awarded.</p>
+<footer><p><a href="dog-park-plan.html#garden-walk">Read about the Dog Park garden</a> · <a href="reading-shelf.html">Return to the Reading Shelf</a> · <a href="../">Return to Krownlandia Gateway</a></p></footer>
+</main><script type="module" src="pet-emporium-shelves.js"></script></body></html>

@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "village": "whispering-pines",
+  "coordinateSystem": "Prototype world x/z, rectangle [minX,minZ,maxX,maxZ]; not historical map coordinates or property boundaries.",
+  "status": "planning-only",
+  "parcels": [
+    {
+      "id": "wp-story-glade",
+      "label": "Whispering Pines story glade",
+      "category": "community",
+      "bounds": [
+        35,
+        165,
+        45,
+        173
+      ],
+      "approach": {
+        "x": 39,
+        "z": 166.5
+      },
+      "mapId": "pines-story",
+      "homeId": null,
+      "note": "Existing story board and bench; the bench approach is x 42, z 168.6. Preserve both ways to read and the existing pine forms."
+    },
+    {
+      "id": "wp-entry-path",
+      "label": "Glade approach from the east–west path",
+      "category": "public-path",
+      "bounds": [
+        37.5,
+        161,
+        40.5,
+        166
+      ],
+      "approach": {
+        "x": 39,
+        "z": 164
+      },
+      "mapId": null,
+      "homeId": null,
+      "note": "Existing three-unit paved connection; keep it open. It meets the glade envelope at the entrance."
+    },
+    {
+      "id": "wp-pine-1",
+      "label": "Story glade pine 1",
+      "category": "protected-landscape",
+      "bounds": [
+        35.3,
+        170.3,
+        37.7,
+        172.7
+      ],
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Existing canopy envelope; overlaps the glade intentionally. Preserve the tree and its current ground clearance."
+    },
+    {
+      "id": "wp-pine-2",
+      "label": "Story glade pine 2",
+      "category": "protected-landscape",
+      "bounds": [
+        42.3,
+        165.3,
+        44.7,
+        167.7
+      ],
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Existing canopy envelope; overlaps the glade intentionally. Preserve the tree and its current ground clearance."
+    },
+    {
+      "id": "wp-pine-3",
+      "label": "Story glade pine 3",
+      "category": "protected-landscape",
+      "bounds": [
+        42.3,
+        170.8,
+        44.7,
+        173.2
+      ],
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Existing canopy envelope; overlaps the glade intentionally. Preserve the tree and its current ground clearance."
+    },
+    {
+      "id": "wp-future-homes",
+      "label": "Future residential area",
+      "category": "residential",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated planning placeholder. No Whispering Pines homes currently exist; Woodland homes remain distinct."
+    },
+    {
+      "id": "wp-future-place",
+      "label": "Future community or shop place",
+      "category": "community-shop",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated planning placeholder; survey a footprint and accessible approach before construction."
+    },
+    {
+      "id": "wp-future-space",
+      "label": "Future public or reserved landscape",
+      "category": "reserved",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated planning placeholder; retain room for shared open space."
+    },
+    {
+      "id": "wp-west-sea-connection",
+      "label": "Future West Sea connection",
+      "category": "public-path",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "The historical map labels a connection to Whispering Pines. No current route or location is assigned here."
+    }
+  ]
+}

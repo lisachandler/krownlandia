@@ -90,7 +90,7 @@ export function installTownSquare({scene,camera,colliders,pause,rewards,getCurre
   planters.flatMap(([x,z])=>Array.from({length:5},(_,i)=>[x+Math.sin(i)*.38,.85,z+Math.cos(i)*.38])));
  box(8,1.5,45,.13,2.8,.13,gold,true);box(8,2.1,45,3.4,1.8,.16,navy,true);sign(['COMMUNITY BOARD','Welcome · Discover · Gather','Read the Town Square story'],8,2.1,45.12,3.2,1.4);
  const boardPoint={x:8,z:47,name:'Town Square community board'},stagePoint={x:-7.5,z:50,name:'Town Square stage'};
- const dogPark=installDogParkGarden({scene,camera,colliders,pause,getCurrentSeat,guideToStudio:()=>rewards.guideToPoint(podcast.point)});
+ const dogPark=installDogParkGarden({scene,camera,colliders,pause,getCurrentSeat,guideToStudio:()=>rewards.guideToPoint(podcast.point),guideToPoint:rewards.guideToPoint});
  const podcast=installOgWalks({scene,camera,colliders,pause,guideToSquare:()=>rewards.guideToPoint(boardPoint),guideToDogPark:()=>rewards.guideToPoint(dogPark.point)});
  const near=()=>Math.hypot(camera.position.x-boardPoint.x,camera.position.z-boardPoint.z)<1.8;
  const canRead=()=>near()||seats.includes(getCurrentSeat());
@@ -292,7 +292,7 @@ export function installOgWalks({scene,camera,colliders,pause,guideToSquare,guide
 }
 
 // Small open garden interpreting the documented Dog Park idea, not a pet simulation.
-export function installDogParkGarden({scene,camera,colliders,pause,getCurrentSeat=()=>null,guideToStudio}){
+export function installDogParkGarden({scene,camera,colliders,pause,getCurrentSeat=()=>null,guideToStudio,guideToPoint}){
  const root=new T.Group();root.name='Dog Park practice garden';scene.add(root);
  const mat=color=>new T.MeshStandardMaterial({color,roughness:.88});
  const grass=mat('#72935a'),path=mat('#cbbd9e'),wood=mat('#805b3d'),navy=mat('#34574b'),gold=mat('#d3b16b');
@@ -313,7 +313,7 @@ export function installDogParkGarden({scene,camera,colliders,pause,getCurrentSea
   box(side+' rest seat',wood,x,.55,31.65,1.65,.16,.7,true);
   box(side+' rest back',navy,x,.99,31.35,1.65,.76,.12);
   for(const dx of [-.6,.6])box(side+' rest support',gold,x+dx,.3,31.65,.12,.48,.56);
-  seats.push({name:'Dog Park '+side.toLowerCase()+' rest bench',x,z:31.65,y:1.4,yaw:Math.PI,approach:{x,z:33.1},kind:'bench'});
+  seats.push({name:'Dog Park '+side.toLowerCase()+' rest bench',x,z:31.65,y:1.4,yaw:Math.PI,approach:{x,z:33.1},kind:'dog-park',id:side.toLowerCase()});
  }
  // A small fixed interpretation board, approached from the southern loop.
  box('Dog Park board support',wood,45,.95,38.6,.18,1.9,.18);
@@ -327,16 +327,31 @@ export function installDogParkGarden({scene,camera,colliders,pause,getCurrentSea
  sign.name='Dog Park garden credit sign';sign.position.set(45,1.55,38.69);root.add(sign);
  const point={x:45,z:40.2,name:'Dog Park practice garden board'};
  const near=()=>!getCurrentSeat()&&Math.hypot(camera.position.x-point.x,camera.position.z-point.z)<1.6;
+ const seated=()=>{const s=getCurrentSeat();return seats.includes(s)&&Math.hypot(camera.position.x-s.x,camera.position.z-s.z)<.2;};
+ const canRead=()=>near()||seated();
  const node=(tag,id,text)=>{const el=document.createElement(tag);el.id=id;el.textContent=text;return el;};
  const dialog=node('dialog','dogParkGarden','');dialog.setAttribute('aria-labelledby','dogParkGardenTitle');
  const guide=node('a','dogParkGardenGuide','Try the imaginary path closure exercise (new tab)');guide.href='/reports/dog-park-plan.html';guide.target='_blank';guide.rel='noopener';
- guide.onclick=e=>{if(!dialog.open||!near())e.preventDefault();};
+ guide.onclick=e=>{if(!dialog.open||!canRead())e.preventDefault();};
  const walk=node('button','dogParkGardenStudio','Walk to the OG Walks studio');walk.type='button';
- walk.onclick=()=>{if(!dialog.open||!near())return;pause();guideToStudio();dialog.close();};
+ walk.onclick=()=>{if(!dialog.open||!canRead())return;pause();guideToStudio();dialog.close();};
+ const destinations=node('details','dogParkGardenDestinations','');
+ destinations.append(node('summary','dogParkGardenRestTitle','Choose where to rest'));
+ for(const seat of seats){
+  const b=node('button','dogParkGardenRest-'+seat.id,'Walk to '+seat.name);b.type='button';
+  b.onclick=()=>{if(!dialog.open||!canRead()||!destinations.open)return;pause();guideToPoint({...seat.approach,name:seat.name});dialog.close();};
+  destinations.append(b);
+ }
+ const emporium=node('details','dogParkEmporium','');
+ emporium.append(node('summary','dogParkEmporiumTitle','Pet Emporium practice'));
+ const shelfLink=node('a','dogParkEmporiumGuide','Plan a Pet Emporium display (new tab)');
+ shelfLink.href='/reports/pet-emporium-shelves.html';shelfLink.target='_blank';shelfLink.rel='noopener';
+ shelfLink.onclick=e=>{if(!dialog.open||!canRead()||!emporium.open)e.preventDefault();};
+ emporium.append(node('p','dogParkEmporiumIntro','Arrange imaginary food, toy and supply cards in a shelf puzzle. Inspired by @lisachandler’s recorded Pet Emporium idea (page 10).'),shelfLink);
  const close=node('button','dogParkGardenClose','Return to the garden');close.type='button';close.onclick=()=>dialog.close();
  dialog.append(node('h2','dogParkGardenTitle','Dog Park practice garden'),
   node('p','dogParkGardenCredit','Inspired by Dog Park, credited to @johnsonlaz (historical inventory, page 11). The open loop and two rest benches are a new prototype interpretation; there are no simulated pets, fenced exercise areas or rewards.'),
-  node('p','dogParkGardenIntro','Follow either side of the loop to the two benches. Both paths are open here; the separate planning exercise imagines what would happen if paths were closed.'),guide,walk,close);
+  node('p','dogParkGardenIntro','Follow either side of the loop to the two benches. Both paths are open here; the separate planning exercise imagines what would happen if paths were closed.'),guide,destinations,emporium,walk,close);
  document.body.append(dialog);
- return {root,point,bounds,seats,get near(){return near()},get isOpen(){return dialog.open},open(){if(!near()||dialog.open||document.querySelector('dialog[open]')?.open)return false;pause();dialog.showModal();return true;}};
+ return {root,point,bounds,seats,get near(){return near()},get isOpen(){return dialog.open},open(){if(!canRead()||dialog.open||document.querySelector('dialog[open]')?.open)return false;pause();destinations.open=false;emporium.open=false;dialog.showModal();return true;}};
 }

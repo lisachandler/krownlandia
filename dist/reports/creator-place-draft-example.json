@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "status": "illustrative-draft-only",
+  "draftId": "example-riverbend-craft-place",
+  "revision": 1,
+  "template": "craft-studio",
+  "title": "Riverbend pattern workshop (example)",
+  "sourceContext": "New prototype example inspired by Riverbend pottery and woven baskets, original description page 3; no new attribution or historical place claim.",
+  "candidateParcelId": "rb-future-place",
+  "placeId": null,
+  "activityId": null,
+  "allocatedFootprint": null,
+  "offering": "Complimentary decorative pottery or basket design practice.",
+  "activity": "Choose one pattern type, complete the permitted choices, and acknowledge finish.",
+  "accessibleEquivalent": "Labeled text choices and ordered readback, no timer or required drawing.",
+  "rewardProposal": {
+    "ruleFamily": "riverbend-pattern-completion",
+    "verifiedRuleId": null,
+    "points": null,
+    "dailyLimit": null,
+    "requiresApproval": true
+  },
+  "assets": [],
+  "reviewGates": {
+    "authorIdentity": "not-established",
+    "parcelPermission": "not-established",
+    "footprintAndPublicRoutes": "not-surveyed",
+    "accessibility": "not-tested",
+    "assetRights": "not-reviewed",
+    "contentModeration": "not-reviewed",
+    "rewardPolicy": "not-approved",
+    "publication": "not-authorized"
+  }
+}

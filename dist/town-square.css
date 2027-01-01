@@ -26,3 +26,7 @@
 #dogParkGarden :focus-visible,#ogDogPark :focus-visible{outline:3px solid #ffe1a0;outline-offset:3px}
 #ogDogPark{margin-block:.5rem}
 #ogDogPark summary{cursor:pointer;min-height:44px;padding:.55rem 0;box-sizing:border-box}
+
+#dogParkGardenDestinations{margin-block:.5rem}#dogParkGardenDestinations summary{cursor:pointer;min-height:44px;padding:.55rem 0;box-sizing:border-box}
+
+#dogParkEmporium{margin-block:.5rem}#dogParkEmporium summary{cursor:pointer;min-height:44px;padding:.55rem 0;box-sizing:border-box}

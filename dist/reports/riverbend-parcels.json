@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "village": "riverbend",
+  "coordinateSystem": "Prototype world x/z, rectangle [minX,minZ,maxX,maxZ]; not historical map coordinates or property boundaries.",
+  "status": "planning-only",
+  "parcels": [
+    {
+      "id": "rb-home-1",
+      "label": "Riverbend · Home 1",
+      "category": "residential",
+      "bounds": [
+        -36,
+        163,
+        -24,
+        176
+      ],
+      "approach": {
+        "x": -30,
+        "z": 174
+      },
+      "mapId": "home-riverbend-1",
+      "homeId": "riverbend-1",
+      "note": "Existing cottage; preserve public walking access and the current home selection."
+    },
+    {
+      "id": "rb-home-2",
+      "label": "Riverbend · Home 2",
+      "category": "residential",
+      "bounds": [
+        -22,
+        163,
+        -10,
+        176
+      ],
+      "approach": {
+        "x": -16,
+        "z": 174
+      },
+      "mapId": "home-riverbend-2",
+      "homeId": "riverbend-2",
+      "note": "Existing cottage; preserve public walking access and the current home selection."
+    },
+    {
+      "id": "rb-home-3",
+      "label": "Riverbend · Home 3",
+      "category": "residential",
+      "bounds": [
+        -8,
+        163,
+        4,
+        176
+      ],
+      "approach": {
+        "x": -2,
+        "z": 174
+      },
+      "mapId": "home-riverbend-3",
+      "homeId": "riverbend-3",
+      "note": "Existing cottage; preserve public walking access and the current home selection."
+    },
+    {
+      "id": "rb-pottery-courtyard",
+      "label": "Riverbend Pottery Courtyard",
+      "category": "community",
+      "bounds": [
+        9,
+        165,
+        19,
+        175
+      ],
+      "approach": {
+        "x": 14,
+        "z": 175
+      },
+      "mapId": "commons-riverbend",
+      "homeId": null,
+      "note": "Existing shared gathering place; preserve seating and access."
+    },
+    {
+      "id": "rb-cottage-path",
+      "label": "Cottage promenade",
+      "category": "public-path",
+      "bounds": [
+        -43,
+        176,
+        13,
+        178
+      ],
+      "approach": {
+        "x": -36,
+        "z": 177
+      },
+      "mapId": null,
+      "homeId": null,
+      "note": "Existing path surface; keep the connection open. Routes may cross other planning envelopes."
+    },
+    {
+      "id": "rb-river-walk",
+      "label": "Riverbend Riverside",
+      "category": "public-path",
+      "bounds": [
+        -45.5,
+        131,
+        -40.5,
+        175
+      ],
+      "approach": {
+        "x": -41,
+        "z": 133.5
+      },
+      "mapId": "riverbend-display",
+      "homeId": null,
+      "note": "Existing riverbank path and discovery display; keep the bridge connection open."
+    },
+    {
+      "id": "rb-water",
+      "label": "River and lantern boats",
+      "category": "protected-landscape",
+      "bounds": [
+        -52,
+        132,
+        -46,
+        174
+      ],
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Existing water surface; never treat as a buildable plot or walking route."
+    },
+    {
+      "id": "rb-future-place",
+      "label": "Future community or shop place",
+      "category": "community-shop",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated planning placeholder; a new site needs a footprint and accessible route survey."
+    },
+    {
+      "id": "rb-future-space",
+      "label": "Future open or reserved space",
+      "category": "reserved",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated planning placeholder; keep future options open without reserving a particular area."
+    }
+  ]
+}

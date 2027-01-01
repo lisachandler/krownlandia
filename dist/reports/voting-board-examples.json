@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "status": "illustrative-drafts-only",
+  "eligibilityPolicy": null,
+  "visibilityPolicy": null,
+  "approvedRoles": null,
+  "questions": [
+    {
+      "exampleKey": "local-example",
+      "scope": "place",
+      "displayLocations": [
+        "Town Square"
+      ],
+      "canonicalQuestionId": null,
+      "placeId": null,
+      "revision": 1,
+      "title": "Which type of gathering would you recommend for a future afternoon activity?",
+      "options": [
+        {
+          "key": "story-circle",
+          "label": "Story circle"
+        },
+        {
+          "key": "paper-craft",
+          "label": "Paper craft table"
+        },
+        {
+          "key": "photo-walk",
+          "label": "Photo walk"
+        }
+      ],
+      "state": "draft",
+      "opensAt": null,
+      "closesAt": null,
+      "abstentionPolicy": null,
+      "review": "not-approved",
+      "publication": "not-authorized",
+      "results": null,
+      "pointsEffect": "none"
+    },
+    {
+      "exampleKey": "park-example",
+      "scope": "park",
+      "displayLocations": [
+        "Town Square",
+        "Library of Alexandria"
+      ],
+      "canonicalQuestionId": null,
+      "placeId": null,
+      "revision": 1,
+      "title": "Which kind of visitor improvement should receive planning attention first?",
+      "options": [
+        {
+          "key": "quiet-rest",
+          "label": "More quiet rest spots"
+        },
+        {
+          "key": "text-activities",
+          "label": "More text-based activities"
+        },
+        {
+          "key": "wayfinding",
+          "label": "More accessible wayfinding"
+        }
+      ],
+      "state": "draft",
+      "opensAt": null,
+      "closesAt": null,
+      "abstentionPolicy": null,
+      "review": "not-approved",
+      "publication": "not-authorized",
+      "results": null,
+      "pointsEffect": "none"
+    }
+  ]
+}
