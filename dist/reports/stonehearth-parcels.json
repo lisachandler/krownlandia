@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "village": "stonehearth",
+  "coordinateSystem": "Prototype world x/z, rectangle [minX,minZ,maxX,maxZ]; not historical map coordinates or property boundaries.",
+  "status": "planning-only",
+  "parcels": [
+    {
+      "id": "sh-masonry-courtyard",
+      "label": "Stonehearth masonry courtyard",
+      "category": "community",
+      "bounds": [
+        -19,
+        137,
+        -11,
+        143
+      ],
+      "approach": {
+        "x": -15,
+        "z": 138
+      },
+      "mapId": "stonehearth-craft",
+      "homeId": null,
+      "note": "Existing level courtyard with workbench, stone backdrop and pattern practice; keep the approach clear."
+    },
+    {
+      "id": "sh-entry-path",
+      "label": "Stonehearth entry path",
+      "category": "public-path",
+      "bounds": [
+        -16.5,
+        130,
+        -13.5,
+        138
+      ],
+      "approach": {
+        "x": -15,
+        "z": 136
+      },
+      "mapId": null,
+      "homeId": null,
+      "note": "Existing three-unit-wide approach from the cross-path; protect public access and turning clearance."
+    },
+    {
+      "id": "sh-future-homes",
+      "label": "Possible future residential area",
+      "category": "residential",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated idea only; no Stonehearth-specific homes currently exist."
+    },
+    {
+      "id": "sh-future-place",
+      "label": "Possible future community or shop place",
+      "category": "community-shop",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated idea only; survey and review before construction."
+    },
+    {
+      "id": "sh-future-reserve",
+      "label": "Possible future shared landscape or reserve",
+      "category": "reserved",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated idea only; retain public paths and landscape before any expansion."
+    }
+  ]
+}

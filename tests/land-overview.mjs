@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {collect,overlaps,render} from '../scripts/build-land-overview.mjs';
+const read=n=>readFileSync(new URL('../dist/reports/'+n,import.meta.url),'utf8');
+const villages=['riverbend','whispering-pines','eldergrove','stonehearth'];
+const catalogs=villages.map(v=>JSON.parse(read(v+'-parcels.json')));
+const records=collect(catalogs),page=read('village-land-overview.html');
+assert.equal(records.length,33);
+assert.equal(records.filter(p=>p.bounds!==null).length,22);
+assert.equal(records.filter(p=>p.bounds===null).length,11);
+assert.equal(page,render(records));
+assert.equal((page.match(/<rect /g)||[]).length,22);
+assert(!/<script\b|<form\b|<iframe\b/i.test(page));
+for(const p of records){
+ const link=p.village+'-land-plan.html#'+p.id;
+ assert(page.includes('href="'+link+'"'));
+ assert(read(p.village+'-land-plan.html').includes('id="'+p.id+'"'));
+}
+const stone=catalogs[3].parcels;
+assert.deepEqual(stone.map(p=>p.id),['sh-masonry-courtyard','sh-entry-path','sh-future-homes','sh-future-place','sh-future-reserve']);
+assert.deepEqual(stone[0].bounds,[-19,137,-11,143]);
+assert.deepEqual(stone[0].approach,{x:-15,z:138});
+assert.deepEqual(stone[1].bounds,[-16.5,130,-13.5,138]);
+assert.deepEqual(stone[1].approach,{x:-15,z:136});
+assert(stone.every(p=>p.homeId===null));
+assert(stone.slice(2).every(p=>p.bounds===null&&p.approach===null&&p.mapId===null));
+assert(read('village-craft-guide.html').includes('href="stonehearth-land-plan.html"'));
+const pairs=overlaps(records);
+assert.equal(pairs.length,11);
+assert.deepEqual(pairs.filter(([a,b])=>a.village!==b.village).map(([a,b])=>[a.id,b.id]),[['wp-entry-path','eg-homes-path']]);
+assert(!pairs.some(([a,b])=>!a.bounds||!b.bounds));
+const copy=()=>structuredClone(catalogs);
+let bad=copy();bad[0].parcels[1].id=bad[0].parcels[0].id;assert.throws(()=>collect(bad),/duplicate/);
+bad=copy();bad[0].parcels.find(p=>p.bounds===null).homeId='invented';assert.throws(()=>collect(bad),/Unlocated/);
+bad=copy();bad[0].parcels[0].bounds=[0,0,0,10];assert.throws(()=>collect(bad),/bounds/);
+bad=copy();bad[0].parcels[0].owner='private-marker';assert(!render(collect(bad)).includes('private-marker'));
+for(const f of [...villages.map(v=>v+'-land-plan.html'),'creator-place-design.html','yet-to-build.html'])assert(read(f).includes('href="village-land-overview.html"'));
+console.log('PASS: 33 unique linked public records; 22 drawn and eleven unlocated; 11 intersections including cross-village path; stale, invalid, and private-field safeguards; no executable markup.');

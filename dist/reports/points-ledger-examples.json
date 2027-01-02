@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "status": "illustrative-only",
+  "participantId": null,
+  "ledgerId": null,
+  "policyRevision": null,
+  "redemptionAuthorization": null,
+  "scope": "one hypothetical park-wide balance",
+  "startingEarned": 0,
+  "startingAvailable": 0,
+  "steps": [
+    {
+      "id": "example-earn-a",
+      "kind": "participation-credit",
+      "label": "Illustrative caf\u00e9 participation",
+      "points": 60,
+      "period": "A",
+      "place": "cafe",
+      "activity": "sample-hospitality",
+      "earnedAfter": 60,
+      "availableAfter": 60
+    },
+    {
+      "id": "example-earn-b",
+      "kind": "participation-credit",
+      "label": "Illustrative Library activity",
+      "points": 40,
+      "period": "B",
+      "place": "library",
+      "activity": "sample-reading",
+      "earnedAfter": 100,
+      "availableAfter": 100
+    },
+    {
+      "id": "example-redeem",
+      "kind": "redemption",
+      "label": "Hypothetical virtual redemption",
+      "points": 30,
+      "period": "B",
+      "earnedAfter": 100,
+      "availableAfter": 70
+    },
+    {
+      "id": "example-redeem",
+      "kind": "retry",
+      "label": "Identical redemption retry",
+      "points": 30,
+      "period": "B",
+      "earnedAfter": 100,
+      "availableAfter": 70
+    },
+    {
+      "id": "example-grant",
+      "kind": "non-earned-credit",
+      "label": "Hypothetical separately approved grant",
+      "points": 15,
+      "period": "B",
+      "earnedAfter": 100,
+      "availableAfter": 85
+    },
+    {
+      "id": "example-correct",
+      "kind": "participation-correction",
+      "label": "Correct 10 points of the caf\u00e9 credit",
+      "points": 10,
+      "target": "example-earn-a",
+      "period": "B",
+      "earnedAfter": 90,
+      "availableAfter": 75
+    },
+    {
+      "id": "example-refund",
+      "kind": "redemption-reversal",
+      "label": "Full reversal of the redemption",
+      "points": 30,
+      "target": "example-redeem",
+      "period": "B",
+      "earnedAfter": 90,
+      "availableAfter": 105
+    },
+    {
+      "id": "example-denied",
+      "kind": "rejected-redemption",
+      "label": "Attempt to redeem 106 points",
+      "points": 106,
+      "period": "B",
+      "earnedAfter": 90,
+      "availableAfter": 105
+    }
+  ],
+  "finalEarnedByPlace": {
+    "cafe": 50,
+    "library": 40
+  },
+  "finalEarnedByPeriod": {
+    "A": 50,
+    "B": 40
+  },
+  "finalEarnedByActivity": {
+    "sample-hospitality": 50,
+    "sample-reading": 40
+  },
+  "availableByPlace": null,
+  "legacyExample": {
+    "deviceLocalPoints": 180,
+    "verifiedEarnedContribution": 0,
+    "availableContribution": 0
+  }
+}

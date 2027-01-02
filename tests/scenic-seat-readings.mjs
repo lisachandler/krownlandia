@@ -14,6 +14,7 @@ const cases = [
   ['scenic-0', 'alexandria readings', 'seatLibraryReading', 'alexandria-readings.html'],
   ['scenic-1', 'eldergrove stories', 'seatEldergroveStory', 'village-craft-guide.html#eldergrove-story'],
   ['scenic-2', 'krownlandia history reading', 'seatBuildersStory', 'making-of-krownlandia.html'],
+  ['riverbend-viewing-bench', 'aqua discovery', 'seatRiverbendStory', 'aqua-discovery-observation.html'],
   ['bridge-bench', 'krown bridge story', 'seatBridgeStory', 'riverbend-discovery-walk.html#bridge-reading'],
 ];
 const initial = JSON.stringify(a.getState().rewards);

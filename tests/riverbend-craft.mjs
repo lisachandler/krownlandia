@@ -59,6 +59,11 @@ const potteryLink=$('PotteryGuide'),potteryBase='/reports/village-craft-guide.ht
 assert.equal(potteryLink.href,potteryBase);assert.equal(potteryLink.target,'_blank');assert.equal(potteryLink.rel,'noopener');
 const study=$('WaterStudy'),studyLink=$('WaterStudyLink');
 assert(study.children.includes(studyLink)&&!study.open);
+const observation=$('ObservationLink'),prompt=$('ObservationPrompt');
+assert(study.children.includes(prompt)&&study.children.some(row=>row.children.includes(observation)));
+assert.match(prompt.textContent,/@kyriakos, historical inventory page 13/);
+assert.equal(observation.href,'/reports/aqua-discovery-observation.html');
+assert.equal(observation.target,'_blank');assert.equal(observation.rel,'noopener');assert.equal(observation.onclick,undefined);
 assert.equal(studyLink.href,'/reports/living-water-study.html');
 assert.equal(studyLink.target,'_blank');assert.equal(studyLink.rel,'noopener');
 const studyPage=readFileSync(new URL('../dist'+studyLink.href,import.meta.url),'utf8');

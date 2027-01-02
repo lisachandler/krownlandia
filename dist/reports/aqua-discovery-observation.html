@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krownlandia · Look closer at the water</title>
+<style>
+:root{color-scheme:light;background:#f5f0e4;color:#25362c;font:100%/1.6 system-ui,sans-serif}
+body{margin:0}main{max-width:44rem;margin:auto;padding:2rem 1.2rem 3rem}h1,h2{line-height:1.25}
+section{border-block-start:1px solid #a7a394;padding-block:.65rem}summary{font-weight:700;cursor:pointer;padding:.65rem 0;min-block-size:2.75rem;box-sizing:border-box}
+a{color:#055576;text-underline-offset:.2em}button,select{font:inherit;min-block-size:2.75rem;max-inline-size:100%}label{font-weight:600}
+:focus-visible{outline:3px solid #945312;outline-offset:3px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));list-style:none;padding:0;gap:.65rem}
+.cards li{border:1px solid #9aa99b;background:#fffdf7;padding:1rem;border-radius:.4rem}.sample{display:block;width:4rem;height:2.5rem;box-sizing:border-box;background:#c9e3dd;border:2px solid #295d64;margin:0 0 .6rem}
+.round{width:2.5rem;border-radius:50%}.long{border-radius:1.25rem}.striped{background:repeating-linear-gradient(90deg,#c9e3dd 0 6px,#295d64 6px 9px)}
+fieldset{border:1px solid #9aa99b;padding:.5rem 1rem;margin-block:1rem}fieldset label{display:flex;align-items:center;gap:.6rem;min-block-size:2.75rem}input[type=checkbox]{width:1.2rem;height:1.2rem;flex:none}
+.notice{background:#e6eee1;border-left:4px solid #476848;padding:.8rem 1rem}#aqua-result:empty{display:none}button{margin:.35rem .35rem .35rem 0}
+@media print{#aqua-practice,footer{display:none}:root{background:white;color:black}main{padding:0}.cards li{break-inside:avoid}}
+</style></head><body><main>
+<h1>Look closer at the water</h1>
+<p>Imagine four illustrated cards in a waterside reading display. When only part of a shape is visible, what can you tell from the evidence? Match every card that could fit a clue, including when there is no match.</p>
+<p>Inspired by the historical <b>Aqua Discovery</b> entry, credited to @kyriakos (community inventory, page 13). The display cards and clues below are new fictional practice choices. They do not identify real fish, establish a historical exhibit or imply that a separate Aqua Discovery venue is built.</p>
+<section aria-labelledby="cards"><h2 id="cards">Four imaginary observation cards</h2>
+<ul class="cards">
+<li><span class="sample round" aria-hidden="true"></span><b>Card A</b><br>Round outline · plain surface</li>
+<li><span class="sample round striped" aria-hidden="true"></span><b>Card B</b><br>Round outline · striped surface</li>
+<li><span class="sample long" aria-hidden="true"></span><b>Card C</b><br>Long outline · plain surface</li>
+<li><span class="sample long striped" aria-hidden="true"></span><b>Card D</b><br>Long outline · striped surface</li>
+</ul><p>Use the words or the shapes. All clues refer only to these four invented cards, not to actual river wildlife.</p></section>
+<section aria-labelledby="cases"><h2 id="cases">Four observations</h2>
+<ol><li><b>Outline only:</b> Round outline. Surface markings are hidden.</li><li><b>Markings only:</b> Striped surface. Outline is hidden.</li><li><b>Two clues:</b> Long outline and plain surface.</li><li><b>Outside the set:</b> Triangular outline. Surface markings are hidden.</li></ol>
+<p>Try on paper or aloud: name every possible card for each clue. If no card fits, say “none of these.” Explain what extra clue could distinguish two matching cards.</p>
+<details><summary>Read the worked answers</summary><ol><li>A and B. Both are round; the surface is unknown.</li><li>B and D. Both are striped; the outline is unknown.</li><li>C only. It is the only long, plain card.</li><li>None. No card in this set is triangular. This tells us nothing about objects outside the set.</li></ol><p>In observation 1, seeing the surface would distinguish A from B. In observation 2, seeing the outline would distinguish B from D.</p></details>
+</section>
+<details id="aqua-practice" hidden><summary>Try the observation cards with controls</summary>
+<p><label for="aqua-case">Observation</label><br><select id="aqua-case"><option value="outline">1. Outline only</option><option value="markings">2. Markings only</option><option value="both">3. Two clues</option><option value="outside">4. Outside the set</option></select></p>
+<p id="aqua-clue" class="notice"></p>
+<fieldset aria-describedby="aqua-clue"><legend>Select every possible card</legend>
+<label><input type="checkbox" id="aqua-a">A · round, plain</label>
+<label><input type="checkbox" id="aqua-b">B · round, striped</label>
+<label><input type="checkbox" id="aqua-c">C · long, plain</label>
+<label><input type="checkbox" id="aqua-d">D · long, striped</label>
+<label><input type="checkbox" id="aqua-none">None of these cards</label>
+</fieldset>
+<button id="aqua-check" type="button">Check the evidence</button><button id="aqua-reset" type="button">Start over</button>
+<p id="aqua-result" class="notice" role="status" aria-atomic="true"></p>
+</details>
+<p>Untimed practice only. No points, saves, keepsakes or wildlife records are created.</p>
+<footer><p><a href="riverbend-discovery-walk.html#riverbend">Return to the Riverbend riverbank reading</a> · <a href="reading-shelf.html">Reading Shelf</a></p></footer>
+</main><script type="module" src="aqua-discovery-observation.js"></script></body></html>

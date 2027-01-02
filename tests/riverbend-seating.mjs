@@ -6,6 +6,12 @@ frame();assert(button.hidden);assert.equal(river.open(),false);$('#riverbendTopi
 a.camera.position.set(seat.approach.x,1.75,seat.approach.z);frame();assert(a.seating.sit());frame();const position=a.camera.position.clone();assert(!button.hidden);
 $('#mapButton').onclick();frame();assert.equal(button.onclick(),false);$('#mapClose').onclick();frame();$('#seatViewOptions').open=true;
 assert(button.onclick());frame();assert(!$('#seatViewOptions').open);assert.equal(river.open(),false);
+const oldRewards=JSON.stringify(a.getState().rewards);
+const water=$('#riverbendWaterStudy'), observation=$('#riverbendObservationLink');
+assert(!water.open);water.open=true;assert.equal(observation.href,'/reports/aqua-discovery-observation.html');
+assert.equal(observation.onclick,undefined);assert.equal(JSON.stringify(a.getState().rewards),oldRewards);
+assert(a.camera.position.equals(position));assert(a.seating.active);
+$('#riverbendClose').onclick();frame();assert(button.onclick());frame();assert(!water.open);
 for(const topic of ['festival','crafts','river']){$('#riverbendTopic-'+topic).onclick();assert(a.camera.position.equals(position));assert(a.seating.active);}
 assert(createRewards(localStorage).state().done.includes('riverbend-board'));assert.equal(a.getState().rewards.points,points);
 $('#riverFestivalStart').onclick();frame();assert(!river.isOpen);assert(river.state().active);assert(a.seating.active);assert(a.camera.position.equals(position));

@@ -126,10 +126,13 @@ export function installRiverbend({scene,camera,colliders,pause,rewards,getCurren
  const basket=createBasketPractice({canUse:()=>dialog.open&&canRead(),showBasket});dialog.append(basket.panel);
  const casting=createCastingPractice(()=>dialog.open&&canRead());dialog.append(casting.panel);
  const waterStudy=document.createElement('details');waterStudy.id='riverbendWaterStudy';waterStudy.open=false;
- const waterTitle=document.createElement('summary');waterTitle.textContent='A still-water study';
+ const waterTitle=document.createElement('summary');waterTitle.textContent='Notice the water · optional';
  const waterPrompt=document.createElement('p');waterPrompt.textContent='Picture the quiet bank, a reflection and a patch of broken light. Which detail would you share with someone who couldn’t see the river? This prototype reading draws on Revitalized Living Water (@Cooprativeos, historical inventory page 15).';
  const waterLink=document.createElement('a');waterLink.id='riverbendWaterStudyLink';waterLink.href='/reports/living-water-study.html';waterLink.target='_blank';waterLink.rel='noopener';waterLink.textContent='Read Three ways to notice water (new tab)';
- waterStudy.append(waterTitle,waterPrompt,waterLink);dialog.append(waterStudy);
+ const observationPrompt=document.createElement('p');observationPrompt.id='riverbendObservationPrompt';observationPrompt.textContent='From the riverbank or bench, describe one detail you can see, such as the outline of a boat or the light on the water. What might you infer from it? Name one thing you cannot tell from that detail alone. You can also imagine the scene or describe it aloud. This practice is inspired by Aqua Discovery (@kyriakos, historical inventory page 13); it does not record answers or award points.';
+ const observationLink=document.createElement('a');observationLink.id='riverbendObservationLink';observationLink.href='/reports/aqua-discovery-observation.html';observationLink.target='_blank';observationLink.rel='noopener';observationLink.textContent='Try the fictional observation cards (new tab)';
+ const observationRow=document.createElement('p');observationRow.append(observationLink);
+ waterStudy.append(waterTitle,waterPrompt,waterLink,observationPrompt,observationRow);dialog.append(waterStudy);
  const previewNote=document.createElement('p');previewNote.textContent='Lantern-boat preview · 36 seconds. Watch from the bank or viewing bench. Night view makes the lanterns brighter. Choose the still view to hold the boats at their starting points. With reduced motion, either option starts still. This scenic preview does not add points.';
  const startButton=document.createElement('button');startButton.id='riverFestivalStart';startButton.textContent='Start lantern-boat preview';startButton.onclick=()=>launch(false);
  const stillButton=document.createElement('button');stillButton.id='riverFestivalStill';stillButton.textContent='View lantern boats still';stillButton.onclick=()=>launch(true);

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "status": "illustrative-only",
+  "policyRevision": null,
+  "accountIds": null,
+  "publicProfileLinks": null,
+  "receivingAddresses": null,
+  "exampleParticipants": [
+    {
+      "alias": "Sample Cedar",
+      "optedIn": true,
+      "credits": [
+        {
+          "place": "cafe",
+          "activity": "sample-hospitality",
+          "period": "A",
+          "points": 60
+        },
+        {
+          "place": "library",
+          "activity": "sample-reading",
+          "period": "B",
+          "points": 40
+        }
+      ],
+      "correction": {
+        "creditIndex": 0,
+        "points": 10,
+        "postedPeriod": "B"
+      },
+      "redemption": 30
+    },
+    {
+      "alias": "Sample Birch",
+      "optedIn": true,
+      "credits": [
+        {
+          "place": "cafe",
+          "activity": "sample-hospitality",
+          "period": "A",
+          "points": 50
+        },
+        {
+          "place": "library",
+          "activity": "sample-reading",
+          "period": "B",
+          "points": 20
+        }
+      ],
+      "correction": null,
+      "redemption": 0
+    },
+    {
+      "alias": null,
+      "optedIn": false,
+      "credits": null,
+      "correction": null,
+      "redemption": null
+    }
+  ],
+  "boards": [
+    {
+      "key": "park-earned",
+      "caption": "Park · all-time earned",
+      "rows": [
+        [
+          1,
+          "Sample Cedar",
+          90
+        ],
+        [
+          2,
+          "Sample Birch",
+          70
+        ]
+      ]
+    },
+    {
+      "key": "park-balance",
+      "caption": "Park · available at sample revision",
+      "rows": [
+        [
+          1,
+          "Sample Birch",
+          70
+        ],
+        [
+          2,
+          "Sample Cedar",
+          60
+        ]
+      ]
+    },
+    {
+      "key": "cafe-period-a",
+      "caption": "Lisa’s Coffee Shop · hospitality · period A earned",
+      "rows": [
+        [
+          1,
+          "Sample Birch",
+          50
+        ],
+        [
+          1,
+          "Sample Cedar",
+          50
+        ]
+      ]
+    },
+    {
+      "key": "library-period-b",
+      "caption": "Library of Alexandria · reading · period B earned",
+      "rows": [
+        [
+          1,
+          "Sample Cedar",
+          40
+        ],
+        [
+          2,
+          "Sample Birch",
+          20
+        ]
+      ]
+    }
+  ]
+}

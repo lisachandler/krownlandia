@@ -84,3 +84,20 @@ for(let i=0;i<residential.length;i++)for(let j=i+1;j<residential.length;j++)asse
 assert(a.blocked(-49,153),'water remains inaccessible');assert(!/<script\b|<form\b|<iframe\b/i.test(page));assert(page.includes('riverbend-parcels.json'));
 for(const name of ['riverbend-discovery-walk.html','yet-to-build.html'])assert(fs.readFileSync(new URL('../dist/reports/'+name,import.meta.url),'utf8').includes('href="riverbend-land-plan.html"'));
 console.log('PASS: nine planning IDs, preserved home and courtyard references, six clear existing approaches, protected water, two unlocated placeholders, read-only linked catalog');
+
+const eldCatalog=JSON.parse(fs.readFileSync(new URL('../dist/reports/eldergrove-parcels.json',import.meta.url),'utf8'));
+const eldPage=fs.readFileSync(new URL('../dist/reports/eldergrove-land-plan.html',import.meta.url),'utf8');
+const pinesCatalog=JSON.parse(fs.readFileSync(new URL('../dist/reports/whispering-pines-parcels.json',import.meta.url),'utf8'));
+assert.equal(eldCatalog.schemaVersion,1);assert.equal(eldCatalog.status,'planning-only');assert.equal(eldCatalog.village,'eldergrove');
+const ep=eldCatalog.parcels;
+assert.equal(ep.length,10);
+const allIds=[...ids,...pinesCatalog.parcels.map(p=>p.id),...ep.map(p=>p.id)];assert.equal(new Set(allIds).size,allIds.length);
+const eh=a.villages.homes.filter(h=>h.village==='eldergrove');
+assert.deepEqual(ep.filter(p=>p.category==='residential').map(p=>p.homeId),eh.map(h=>h.id));
+for(const h of eh){const p=ep.find(p=>p.homeId===h.id);assert.equal(p.mapId,'home-'+h.id);assert.deepEqual(p.approach,h.door);assert(inBounds(h,p.bounds));assert(inBounds(h.mailbox,p.bounds));}
+const ec=a.villages.commons.find(c=>c.id==='eldergrove'),eTable=ep.find(p=>p.id==='eg-woodland-table');assert.equal(eTable.mapId,'commons-eldergrove');assert.deepEqual(eTable.bounds,[ec.x-5,ec.z-5,ec.x+5,ec.z+5]);assert.deepEqual(eTable.approach,{x:ec.x,z:ec.z+5});
+for(const point of a.eldergrove.points){const p=ep.find(p=>p.mapId==='eldergrove-'+point.id);assert.deepEqual(p.approach,{x:point.x,z:point.z});}
+for(const p of ep){assert.match(p.id,/^eg-[a-z0-9-]+$/);assert(eldPage.includes('id="'+p.id+'"'));assert(eldPage.includes('<code>'+p.id+'</code>'));assert(eldPage.includes(p.label));if(p.bounds){assert(p.bounds.every(Number.isFinite));assert(p.bounds[0]<p.bounds[2]&&p.bounds[1]<p.bounds[3]);assert(inBounds(p.approach,p.bounds));assert(!a.blocked(p.approach.x,p.approach.z),'clear Eldergrove parcel '+p.id);if(p.id!=='eg-homes-path')assert(planner.route({x:2.2,z:161},p.approach).length,'reachable Eldergrove parcel '+p.id);}else{assert(['community-shop','reserved'].includes(p.category));assert.equal(p.approach,null);assert.equal(p.mapId,null);assert.equal(p.homeId,null);}assert(!Object.hasOwn(p,'owner'));}
+assert(!/<script\b|<form\b|<iframe\b/i.test(eldPage));assert(eldPage.includes('eldergrove-parcels.json'));
+for(const name of ['eldergrove-discovery-walk.html','yet-to-build.html'])assert(fs.readFileSync(new URL('../dist/reports/'+name,import.meta.url),'utf8').includes('href="eldergrove-land-plan.html"'));
+console.log('PASS: ten Eldergrove planning IDs unique across three catalogs, preserved homes and discovery references, eight clear existing approaches, two unlocated placeholders and linked read-only catalog');

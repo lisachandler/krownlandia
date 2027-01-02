@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "village": "eldergrove",
+  "coordinateSystem": "Prototype world x/z, rectangle [minX,minZ,maxX,maxZ]; not historical map coordinates or property boundaries.",
+  "status": "planning-only",
+  "parcels": [
+    {
+      "id": "eg-home-1",
+      "label": "Eldergrove · Home 1",
+      "category": "residential",
+      "bounds": [
+        9,
+        147,
+        21,
+        160
+      ],
+      "approach": {
+        "x": 15,
+        "z": 158
+      },
+      "mapId": "home-eldergrove-1",
+      "homeId": "eldergrove-1",
+      "note": "Existing timber home; preserve porch, mailbox, door, local home selection and walking access."
+    },
+    {
+      "id": "eg-home-2",
+      "label": "Eldergrove · Home 2",
+      "category": "residential",
+      "bounds": [
+        23,
+        147,
+        35,
+        160
+      ],
+      "approach": {
+        "x": 29,
+        "z": 158
+      },
+      "mapId": "home-eldergrove-2",
+      "homeId": "eldergrove-2",
+      "note": "Existing timber home; preserve porch, mailbox, door, local home selection and walking access."
+    },
+    {
+      "id": "eg-home-3",
+      "label": "Eldergrove · Home 3",
+      "category": "residential",
+      "bounds": [
+        37,
+        147,
+        49,
+        160
+      ],
+      "approach": {
+        "x": 43,
+        "z": 158
+      },
+      "mapId": "home-eldergrove-3",
+      "homeId": "eldergrove-3",
+      "note": "Existing timber home; preserve porch, mailbox, door, local home selection and walking access."
+    },
+    {
+      "id": "eg-woodland-table",
+      "label": "Eldergrove Woodland Table",
+      "category": "community",
+      "bounds": [
+        -23,
+        150,
+        -13,
+        160
+      ],
+      "approach": {
+        "x": -18,
+        "z": 160
+      },
+      "mapId": "commons-eldergrove",
+      "homeId": null,
+      "note": "Existing shared benches and gathering area; keep approach and seating clear."
+    },
+    {
+      "id": "eg-homes-path",
+      "label": "Eldergrove homes path",
+      "category": "public-path",
+      "bounds": [
+        0,
+        159,
+        50,
+        163
+      ],
+      "approach": {
+        "x": 2.2,
+        "z": 161
+      },
+      "mapId": null,
+      "homeId": null,
+      "note": "Existing paved east–west connection from the tram stop; shared access remains open."
+    },
+    {
+      "id": "eg-tree-clearing",
+      "label": "Great Elder Tree clearing",
+      "category": "protected-landscape",
+      "bounds": [
+        20.5,
+        107,
+        47.5,
+        131
+      ],
+      "approach": {
+        "x": 35,
+        "z": 121
+      },
+      "mapId": "eldergrove-tree",
+      "homeId": null,
+      "note": "Existing clearing envelope; shelter, garden, paths and tree canopy intentionally overlap it. Keep the tree, vegetation and storytelling benches."
+    },
+    {
+      "id": "eg-woodcraft",
+      "label": "Eldergrove woodcraft shelter",
+      "category": "community",
+      "bounds": [
+        43.6,
+        115.1,
+        48.4,
+        120.9
+      ],
+      "approach": {
+        "x": 46,
+        "z": 119
+      },
+      "mapId": "eldergrove-craft",
+      "homeId": null,
+      "note": "Existing open craft shelter and practice plaque; protect the table approach."
+    },
+    {
+      "id": "eg-herb-garden",
+      "label": "Eldergrove herb garden",
+      "category": "community",
+      "bounds": [
+        24,
+        122.8,
+        29,
+        125.8
+      ],
+      "approach": {
+        "x": 26.5,
+        "z": 122.8
+      },
+      "mapId": "eldergrove-herbs",
+      "homeId": null,
+      "note": "Existing fictional interpretation garden; preserve the display and clear approach."
+    },
+    {
+      "id": "eg-future-place",
+      "label": "Future community or shop place",
+      "category": "community-shop",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated planning placeholder; survey and review before construction."
+    },
+    {
+      "id": "eg-future-reserve",
+      "label": "Future shared landscape or reserve",
+      "category": "reserved",
+      "bounds": null,
+      "approach": null,
+      "mapId": null,
+      "homeId": null,
+      "note": "Unlocated planning placeholder; keep space for public forest and future needs."
+    }
+  ]
+}

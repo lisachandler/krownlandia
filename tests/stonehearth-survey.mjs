@@ -71,6 +71,13 @@ const a=window.krownlandia;
 
 // Verify actual scene fixtures against the surveyed specification.
 const patch={minX:-19,maxX:-11,minZ:137,maxZ:143};
+const catalog=JSON.parse(fs.readFileSync(new URL('../dist/reports/stonehearth-parcels.json',import.meta.url),'utf8'));
+const [courtyard,entry]=catalog.parcels;
+assert.deepEqual(courtyard.bounds,[patch.minX,patch.minZ,patch.maxX,patch.maxZ]);
+assert.deepEqual(courtyard.approach,{x:a.stonehearth.point.x,z:a.stonehearth.point.z});
+assert.deepEqual(entry.bounds,[-16.5,130,-13.5,138]);
+assert.deepEqual(entry.approach,{x:-15,z:136});
+assert(catalog.parcels.every(p=>p.homeId===null));
 const proposed=[{x:-15,z:140,w:1.8,d:.9},{x:-15,z:142.4,w:3,d:.5},{x:-18,z:138,w:.4,d:.4}];
 const targets=[{x:-15,z:138,name:'workbench approach'},{x:-15,z:136,name:'courtyard entry'}];
 function overlaps(c,p){if(c.r){const x=Math.max(p.minX,Math.min(c.x,p.maxX)),z=Math.max(p.minZ,Math.min(c.z,p.maxZ));return Math.hypot(x-c.x,z-c.z)<c.r+.3;}return c.x+c.w>p.minX&&c.x-c.w<p.maxX&&c.z+c.d>p.minZ&&c.z-c.d<p.maxZ;}
